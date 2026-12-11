@@ -50,7 +50,10 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "jest"
+    "test": "jest",
+    "server:dev": "npm --prefix server run dev",
+    "server:test": "npm --prefix server test",
+    "server:typecheck": "npm --prefix server run typecheck"
   },
   "private": true,
   "jest": {
@@ -59,8 +62,8 @@
       "<rootDir>/tests/setupEnv.ts"
     ],
     "testMatch": [
-      "**/tests/**/*.test.ts",
-      "**/tests/**/*.test.tsx"
+      "<rootDir>/tests/**/*.test.ts",
+      "<rootDir>/tests/**/*.test.tsx"
     ],
     "clearMocks": true
   }

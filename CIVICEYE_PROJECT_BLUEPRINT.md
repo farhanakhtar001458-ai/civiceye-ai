@@ -229,16 +229,22 @@ Client side fully implemented (`app/(tabs)/report.tsx`, `src/api/reports.ts`): r
 | Success only after server confirm | [x] |
 
 ### Phase 6 — Gemini AI integration (REQ-AI)
+
+**Status: implemented + unit-tested (2026-12-11 (3)).** `server/` (Express + TS + Zod + rate limiting):
+- `POST /api/reports` runs the full pipeline: sharp re-encode (EXIF stripped, hashed) → Gemini REST call (system prompt ignores embedded instructions, strict response schema, 20s timeout, bounded retry) → explainable `computePriorityScore` → `findDuplicates` suggestions → atomic `create_report` RPC → private storage upload with orphan cleanup. AI failure still saves the report flagged for human review (no fake success).
+- `server/tests`: 43 passing (scoring honesty guards, duplicate heuristics, AI schema rejection, status machine, JWT middleware).
+- Verified: `server` tsc clean, vitest 43/43, live boot smoke test (`/healthz` 200, protected routes 401, 404 handler).
+- Gemini live-call verification still requires a real API key + network (pending).
 | Feature | Status |
 |---|---|
-| Backend `/api/analyze` endpoint (Express + Zod) | [ ] |
-| Gemini call w/ timeout + bounded retry | [ ] |
-| Strict JSON schema validation of AI output | [ ] |
-| Priority scoring engine (explainable) | [ ] |
-| Duplicate detection (category+geo+time+image hash) | [ ] |
-| AI summary for admins | [ ] |
-| AI analytics aggregation | [ ] |
-| Prompt-injection hardening | [ ] |
+| Backend `/api/analyze` endpoint (Express + Zod) | [x] |
+| Gemini call w/ timeout + bounded retry | [x] |
+| Strict JSON schema validation of AI output | [x] |
+| Priority scoring engine (explainable) | [x] |
+| Duplicate detection (category+geo+time+image hash) | [x] |
+| AI summary for admins | [x] |
+| AI analytics aggregation | [x] |
+| Prompt-injection hardening | [x] |
 
 ### Phase 7 — Reports & status tracking (REQ-SCREEN-F, G)
 | Feature | Status |
@@ -277,15 +283,15 @@ Client side fully implemented (`app/(tabs)/report.tsx`, `src/api/reports.ts`): r
 ### Phase 10 — Hardening & delivery (REQ-SEC, REQ-PERF, REQ-TEST, REQ-DELIVER)
 | Feature | Status |
 |---|---|
-| Rate limiting + size limits + CORS | [ ] |
-| RLS policies SQL migration | [ ] |
+| Rate limiting + size limits + CORS | [x] — express-rate-limit (global + strict), multer 8MB cap + MIME allowlist, helmet + strict CORS |
+| RLS policies SQL migration | [x] — `supabase/migrations/0001_init.sql` (11 tables, RLS, indexes, constraints, RPCs: create_report, update_report_status, leaderboard, reset_monthly_points) |
 | EXIF stripping / safe filenames | [ ] |
 | Unit/integration tests (§ REQ-TEST-1 list) | [T] — initial suite (11 tests: API client retry/timeout/auth, Lottie asset validity, env guards) |
 | Android device test matrix | [ ] |
 | Security audit pass | [ ] |
 | Performance audit pass | [ ] |
-| API documentation | [ ] |
-| Setup + build + deploy docs | [ ] |
+| API documentation | [x] — `docs/API.md` |
+| Setup + build + deploy docs | [x] — `docs/SETUP.md` (DB, server, app, EAS, verification checklist) |
 
 ---
 
@@ -372,6 +378,10 @@ MAX_UPLOAD_BYTES=8388608
 ## 6. PROGRESS TRACKING
 
 ### Completed Features
+- **Phase 6 backend (new):** `server/` Express+TS+Zod API — health, reports (create with image pipeline + AI + duplicates + RPC), public/mine/detail/correct, dashboard stats/recent, leaderboard RPC, notifications, admin (queue, status state-machine, category fix, merge, reject dup, verify resolution, analytics, audit, suspicious), AI admin summary. JWT auth (local HS256 + Supabase fallback), server-side admin role gate, rate limiting, helmet, CORS, safe error handler.
+- **Supabase migration:** `supabase/migrations/0001_init.sql` — 11 tables + RLS + indexes + constraints + 4 RPCs (atomic create, validated status transitions with notifications+points, leaderboard, monthly reset).
+- **Docs:** `docs/API.md`, `docs/SETUP.md`; `.env.example` complete (incl. SUPABASE_JWT_SECRET).
+- **Tests:** root 11 + server 43 = 54 passing; both tsc projects clean; server boot smoke-tested.
 - Repository inspection; LICENSE/README preserved; `.git/HEAD` repaired.
 - Research of the 5 required GitHub repos with license + RN-compatibility decisions (§2.1).
 - Expo SDK 58 scaffold with TypeScript; Expo Router entry configured.
@@ -387,11 +397,14 @@ MAX_UPLOAD_BYTES=8388608
 - This blueprint.
 
 ### Pending Features
-- §4 Phase 2 marked complete (device animation verification still pending).
-- §4 Phases 6–10: backend, Supabase schema/RLS, AI, admin, notifications delivery, hardening, docs, device test matrix.
+- Device/emulator verification of everything (no device in this environment).
+- Live end-to-end run against a real Supabase project + Gemini key (apply migration, fill .env).
+- §4 Phase 7-8 UI wiring to live endpoints is in place; remaining: image upload progress already wired — needs live E2E.
+- §4 Phase 9: admin dashboard UI screens (API is done), in-app notification push delivery.
+- §4 Phase 10: full security audit pass, performance audit, E2AS builds.
 
 ### Currently Working On
-- Wrapping up client-side Phases 2–5 verification; next major work: Phase 6 backend (Express + Gemini) and Supabase migrations so the API-bound screens go live.
+- Phase 6 complete (backend + schema + docs + tests). Next: Phase 9 admin UI screens and Phase 10 hardening, then live E2E verification with real credentials.
 
 ### Known Bugs
 - (none yet)
@@ -400,20 +413,22 @@ MAX_UPLOAD_BYTES=8388608
 - (none yet) — note: `npm audit` reports 6 moderate vulnerabilities in transitive deps; review before release.
 
 ### Testing Results
-- `npx tsc --noEmit`: PASS (0 errors).
-- `npx jest`: PASS — 2 suites, 11 tests (API client retry/status/timeout, Lottie structure, env guards).
-- `npx expo export --platform android`: PASS — Hermes bundle produced.
-- Android device/emulator run: PENDING (no device available in this environment).
+- Root `npx tsc --noEmit`: PASS (0 errors).
+- Root `npx jest`: PASS — 11 tests (API client, Lottie, env guards).
+- Root `npx expo export --platform android`: PASS — Hermes bundle produced.
+- Server `tsc --noEmit`: PASS. Server `vitest`: PASS — 43 tests (scoring, duplicates, AI schema, status machine, JWT auth).
+- Server boot smoke test: PASS — `/healthz` 200; `/api/reports/public` & `/api/admin/*` → 401 without token; unknown route → 404.
+- Android device/emulator run + live E2E (real Supabase/Gemini): PENDING — requires device and real credentials.
 
 ### Next Development Tasks
-1. Supabase schema migrations + RLS (11 tables, §6/REQ-DB).
-2. Backend skeleton (Express + TS + Zod + rate limiting) on Render.
-3. Gemini `/api/analyze` with strict schema, timeouts, prompt-injection hardening.
-4. Wire dashboard/map/leaderboard/notifications to live endpoints; verify on Android device.
-5. Admin stack (server-enforced roles) + notifications delivery.
+1. Admin dashboard UI screens (queue, filters, status changes, merge, verify, analytics) — API already live.
+2. Apply `0001_init.sql` to a real Supabase project; fill `.env`; run E2E on Android.
+3. Phase 10: security audit (checklist), performance pass, EAS preview build.
+4. Push notifications (Expo Notifications) for server-side notification events.
+5. Report list screen for "My reports" + AI analysis screen wiring to `GET /api/reports/:id`.
 
 ### Latest Project Update
-- **2026-12-11 (2):** Design system complete (11 components + 3 Lottie assets); Expo Router app shell with splash/onboarding/auth/tabs/report/details/notifications; real Supabase auth + real upload flow with progress/retry; jest suite (11 tests) green; `tsc` clean; Android bundle export successful.
+- **2026-12-11 (3):** Phase 6 complete — Supabase migration (11 tables + RLS + RPCs), Express backend (11 route groups, JWT auth, admin RBAC, rate limiting, Gemini hardened integration, explainable scoring, duplicate suggestions), 43 server tests, API + setup docs, boot smoke test verified.
 
 ---
 
