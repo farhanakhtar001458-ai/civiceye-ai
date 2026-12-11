@@ -8,7 +8,6 @@
     "icon": "./assets/icon.png",
     "scheme": "civiceye",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true
     },
