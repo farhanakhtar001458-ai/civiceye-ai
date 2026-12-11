@@ -1,0 +1,163 @@
+import React, { useEffect } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
+import type { BottomTabBarProps } from 'expo-router/tabs';
+
+import { motion, radius, useTheme } from '../../theme';
+import { useMotionEnabled } from '../../hooks/useMotion';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/**
+ * Glass bottom tab bar with a springing pill indicator, icon pop and label fade.
+ * Fully driven by Reanimated shared values on the UI thread — route changes
+ * never jank. Honors reduced-motion (instant swaps instead of springs).
+ *
+ * Usage with Expo Router:
+ *   <Tabs tabBar={(props) => <AnimatedTabs {...props} />}>…
+ */
+export function AnimatedTabs({ state, descriptors, navigateToTab, insets }: BottomTabBarProps) {
+  const { colors } = useTheme();
+  const motionEnabled = useMotionEnabled();
+
+  const count = state.routes.length;
+  const indicator = useSharedValue(state.index);
+
+  useEffect(() => {
+    indicator.value = motionEnabled ? withSpring(state.index, motion.spring) : state.index;
+    return () => cancelAnimation(indicator);
+  }, [state.index, motionEnabled, indicator]);
+
+  const indicatorStyle = useAnimatedStyle(() => {
+    const slot = 100 / count;
+    return {
+      left: `${indicator.value * slot + slot * 0.15}%`,
+      width: `${slot * 0.7}%`,
+    };
+  });
+
+  return (
+    <View
+      style={[
+        styles.bar,
+        {
+          backgroundColor: colors.tabBar,
+          borderColor: colors.glassBorder,
+          paddingBottom: Math.max(insets.bottom, 10),
+        },
+      ]}
+    >
+      <Animated.View style={[styles.indicator, { backgroundColor: colors.accentSoft }, indicatorStyle]} />
+      {state.routes.map((route, index) => {
+        const options = descriptors[route.key].options;
+        const label =
+          (typeof options.tabBarLabel === 'string' && options.tabBarLabel) ||
+          options.title ||
+          route.name;
+
+        return (
+          <TabItem
+            key={route.key}
+            routeName={route.name}
+            label={label}
+            focused={state.index === index}
+            icon={options.tabBarIcon}
+            activeColor={colors.accent}
+            inactiveColor={colors.textMuted}
+            onPress={() => {
+              if (state.index !== index) {
+                if (motionEnabled) Haptics.selectionAsync().catch(() => undefined);
+                navigateToTab(route.key);
+              }
+            }}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+function TabItem({
+  routeName,
+  label,
+  focused,
+  icon,
+  activeColor,
+  inactiveColor,
+  onPress,
+}: {
+  routeName: string;
+  label: string;
+  focused: boolean;
+  icon: BottomTabBarProps['descriptors'][string]['options']['tabBarIcon'];
+  activeColor: string;
+  inactiveColor: string;
+  onPress: () => void;
+}) {
+  const motionEnabled = useMotionEnabled();
+  const progress = useSharedValue(focused ? 1 : 0.92);
+
+  useEffect(() => {
+    progress.value = motionEnabled ? withSpring(focused ? 1 : 0.92, motion.spring) : focused ? 1 : 0.92;
+    return () => cancelAnimation(progress);
+  }, [focused, motionEnabled, progress]);
+
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: progress.value }],
+    opacity: 0.65 + (progress.value - 0.92) * (0.35 / 0.08),
+  }));
+  const labelStyle = useAnimatedStyle(() => ({
+    opacity: Math.max(0, Math.min(1, (progress.value - 0.92) / 0.08)),
+  }));
+
+  return (
+    <AnimatedPressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={label}
+      testID={`tab-${routeName}`}
+      onPress={onPress}
+      style={[styles.tab, iconStyle]}
+    >
+      <View style={styles.iconWrap}>
+        {icon?.({ focused, color: focused ? activeColor : inactiveColor, size: 22 })}
+      </View>
+      <Animated.Text
+        numberOfLines={1}
+        style={[styles.label, { color: focused ? activeColor : inactiveColor }, labelStyle]}
+      >
+        {label}
+      </Animated.Text>
+    </AnimatedPressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    borderTopWidth: StyleSheet.hairlineWidth * 1.5,
+    paddingTop: 10,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+  },
+  indicator: {
+    position: 'absolute',
+    top: 6,
+    bottom: 6,
+    borderRadius: radius.md,
+  },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+  },
+  iconWrap: { alignItems: 'center', justifyContent: 'center', height: 26 },
+  label: { fontSize: 11, fontWeight: '600', marginTop: 4 },
+});
