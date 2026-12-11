@@ -1,0 +1,445 @@
+# CIVICEYE PROJECT BLUEPRINT
+
+**Central memory and single source of truth for the CivicEye AI project.**
+Read this file completely before every coding session. Update it after every development phase.
+Never overwrite it with an incomplete version. Never document real API keys, passwords, tokens, or secrets.
+
+- **Project:** CivicEye AI — AI-Powered Smart City Problem Detection & Resolution Platform
+- **Type:** Android-first React Native (Expo) mobile application + Node.js backend + Supabase database
+- **Repository:** `farhanakhtar001458-ai/civiceye-ai`
+- **Branch:** `arena/001e2df6-civiceye-ai`
+- **Blueprint created:** 2026-12-11
+- **Latest update:** 2026-12-11 — Initial blueprint, library research, dependency installation.
+
+---
+
+## 0. STATUS LEGEND
+
+| Status | Meaning |
+|---|---|
+| `[ ]` | Not Started |
+| `[~]` | In Progress |
+| `[x]` | Implemented (code written) |
+| `[T]` | Tested (tests executed) |
+| `[V]` | Verified (functionality confirmed end-to-end, incl. Android) |
+
+A feature may only be marked **Verified** after its actual functionality has been tested.
+UI existing alone never counts as complete.
+
+---
+
+## 1. PROJECT OBJECTIVES
+
+- Citizens photograph public infrastructure problems (potholes, garbage, water leakage, broken streetlights, damaged infrastructure, drainage problems, road damage, other civic issues).
+- Backend sends the image to Google Gemini for structured AI analysis: category, confidence, severity, advisory priority score, description, suggested action, human-review flag.
+- Structured reports are stored in Supabase with status tracking and duplicate detection.
+- Users and authorized administrators track reports toward resolution.
+- **Honesty rule:** never claim reports are officially submitted to a government department unless a real authorized integration exists. The AI output is advisory, not an official diagnosis.
+
+---
+
+## 2. TECHNOLOGY STACK (RESOLVED & PINNED)
+
+### 2.1 Library research (2026-12-11)
+
+| Repository | License | RN-compatible? | Decision |
+|---|---|---|---|
+| software-mansion/react-native-reanimated | MIT | Yes (native) | **Adopt** — primary animation engine. v4.7.1 (Expo SDK 58 pin), uses react-native-worklets 0.13.0. Docs: docs.swmansion.com/react-native-reanimated |
+| lottie-react-native/lottie-react-native | Apache-2.0 | Yes (native) | **Adopt** — v7.5.x for complex success/loading/error animations. JSON assets stored in `assets/lottie/`. |
+| gluestack/gluestack-ui | MIT | Yes — `@gluestack-ui/themed` v1.1.73 supports RN ≥0.72 | **Adopt selectively** — base primitives only (Button, Input, etc.). Custom glassmorphism components built natively because Gluestack styles are not designed for frosted-glass dark UI. `react-dom` pinned to 19.3.0 to satisfy peers (matches React 19.3.0). |
+| ibelick/motion-primitives | MIT | **No** — web-only (React + Tailwind + Framer Motion) | **Reference only** — reuse *patterns* (staggered reveals, morphing dialogs, animated counters) implemented natively with Reanimated. Do not copy components. |
+| magicuidesign/magicui | MIT | **No** — web-only (Next.js/shadcn/Framer Motion) | **Reference only** — reuse *patterns* (beam/border-glow cards, shimmer text, confetti success, animated number counters) reimplemented natively with Reanimated + expo-blur. |
+
+**Rule:** web-only components (DOM/CSS backdrop-filter, Tailwind classes, Framer Motion) are never copied into React Native. Patterns are re-implemented with Reanimated shared values, expo-blur, expo-linear-gradient, and react-native-svg.
+
+### 2.2 Resolved environment (verified from `node_modules/expo/bundledNativeModules.json`)
+
+- Expo SDK **58.1.2** (`~58.1.2`)
+- React **19.3.0**, React Native **0.88.2**, TypeScript **~6.0.3**
+- react-dom **19.3.0** (pinned to match React for Gluestack peers / web)
+
+### 2.3 Installed native module versions (all Expo SDK 58-bundled pins)
+
+```
+expo-router ~58.0.35            react-native-reanimated 4.7.1
+expo-constants ~58.0.16         react-native-worklets 0.13.0
+expo-linking ~58.0.17           react-native-gesture-handler ~3.3.0
+react-native-safe-area-context ~5.11.1   lottie-react-native ~7.5.0
+react-native-screens ~4.31.0    expo-image-picker ~58.0.10
+expo-camera ~58.0.14            expo-location ~58.0.24
+expo-image ~58.0.19             expo-haptics ~58.0.8
+expo-linear-gradient ~58.0.4    react-native-svg 15.16.0
+@react-native-async-storage/async-storage 2.2.0
+expo-secure-store ~58.0.4       react-native-maps 1.29.11
+expo-blur ~58.0.6               @expo/vector-icons ^15.1.1
+expo-splash-screen ~58.0.15     expo-system-ui ~58.0.7
+react-native-url-polyfill ^4.0.0
+@supabase/supabase-js ^2.120.0  zod ^4.6.7
+@gluestack-ui/themed 1.1.73     @gluestack-ui/config 1.1.20
+```
+
+### 2.4 Platform targets
+
+- Mobile: React Native + Expo + TypeScript + **Expo Router** (file-based navigation)
+- Backend: Node.js + Express.js + TypeScript + REST + **Zod** validation (planned: `server/`)
+- Database: Supabase PostgreSQL + Supabase Auth + Supabase Storage + Row Level Security
+- AI: Google Gemini API (image understanding → strict JSON schema), key **backend only**
+- Maps: **OpenStreetMap tiles via react-native-maps `urlTemplate`** (no Google Maps API key; Android-first)
+- Deployment: Backend → Render; DB → Supabase; Mobile builds → Expo EAS
+- Free-tier only; free API limits must never be assumed unlimited.
+
+---
+
+## 3. REQUIREMENTS REGISTER (TRACEABILITY)
+
+Every original requirement has a checklist entry below. Section numbers are stable references.
+
+### 3.1 Core objective (REQ-CORE)
+- REQ-CORE-1: Report public problems via photograph (8 categories: pothole, garbage, water leakage, broken streetlight, damaged public infrastructure, drainage, road damage, other).
+- REQ-CORE-2: AI analysis → category, severity, advisory priority, structured report.
+- REQ-CORE-3: Track reports and resolution by users + authorized admins.
+- REQ-CORE-4: No false claims of official government submission.
+
+### 3.2 UI/UX design (REQ-UI)
+- REQ-UI-1: Minimalism + Glassmorphism + premium mobile UI: frosted glass cards, transparent layered panels, subtle blur, soft shadows, thin translucent borders, smooth gradients, modern typography, consistent spacing, rounded corners, clean icons, premium dashboards, micro-interactions.
+- REQ-UI-2: Avoid excessive gradients/colors/decoration/animation, overloaded dashboards, poor contrast, tiny text.
+- REQ-UI-3: Theme — Primary Deep Navy/Midnight, Accent Electric Blue, Secondary Soft Cyan, dark gradient background, translucent glass cards.
+- REQ-UI-4: Dark mode, light mode, theme switching, responsive layouts, accessible contrast, reduced-motion support.
+- REQ-UI-5: All visible buttons functional (no fake UI) with loading/disabled/success/error states; double-submit prevention.
+
+### 3.3 Screens (REQ-SCREEN)
+- REQ-SCREEN-A: Splash — logo, animated reveal, background animation, transition to onboarding.
+- REQ-SCREEN-B: Onboarding — 4 steps (capture, AI analyzes, report created, track resolution) with working Skip/Next/Get Started.
+- REQ-SCREEN-C: Auth — email registration, login, password reset, secure session, logout, profile setup; Supabase Auth only, never manual password storage.
+- REQ-SCREEN-D: Home Dashboard — totals (reports/resolved/pending/high-priority), recent activity, quick report button, nearby issues, personal contribution; animated stats, smooth card transitions.
+- REQ-SCREEN-E: Report an Issue — camera capture, gallery selection, preview, compression, location permission, optional location, description, submit; upload progress → backend → Gemini → validate → save → success animation → report ID; network failure + safe retry; success shown **only after server confirmation**.
+- REQ-SCREEN-F: AI Analysis — category, confidence, severity, priority score, explanation, suggested action, possible duplicates; strict JSON; uncertainty honesty; user can correct classification.
+- REQ-SCREEN-G: Report Details — ID, photo, category, coarse location, date, priority, status, resolution history, verification; statuses: Submitted, Under Review, Accepted, In Progress, Resolved, Rejected, Needs More Information.
+- REQ-SCREEN-H: Explore Map — markers, category/priority/status filters, nearby reports, details; no private addresses or exact personal locations exposed.
+- REQ-SCREEN-I: Leaderboard — rank, accepted reports, verified resolved, contribution points, monthly/overall; transparent scoring (accepted=10, useful duplicate=limited, verified resolution=+20, spam=0 + moderation); anti-manipulation; public display names only, never emails.
+- REQ-SCREEN-J: Profile — avatar, display name, totals, points, achievements, settings.
+- REQ-SCREEN-K: Notifications — submitted/accepted/status change/resolved/account updates; no duplicates.
+- REQ-SCREEN-L: Admin Dashboard — role-protected: view/filter reports, review/correct AI classification, change status, merge duplicates, verify resolution photos, review suspicious activity, analytics; server-side authorization only (never client-side checks alone).
+
+### 3.4 AI features (REQ-AI)
+- REQ-AI-1: Vision classification of infrastructure problem from image.
+- REQ-AI-2: Priority engine: severity, public impact, safety, independent report count, age, confidence, human verification → Critical/High/Medium/Low; explainable; never auto-declare emergency from an image alone.
+- REQ-AI-3: Duplicate detection: image similarity, category, approximate location, time; no auto-delete; human review before merge.
+- REQ-AI-4: AI summaries for administrators.
+- REQ-AI-5: AI analytics: top categories, high-priority count, resolution rate, pending, area-wise distribution.
+
+### 3.5 Database (REQ-DB)
+- REQ-DB-1: Tables: profiles, reports, report_images, report_analysis, report_status_history, report_duplicates, report_votes, leaderboard_scores, notifications, admin_roles, audit_logs.
+- REQ-DB-2: UUID PKs, FKs, timestamps, indexes, constraints, transactions where required.
+- REQ-DB-3: RLS: users modify only their permitted records; public sees only sanitized public report info.
+
+### 3.6 Animation system (REQ-ANIM)
+- REQ-ANIM-1: Buttons — press scale, spring, loading, disabled, success states.
+- REQ-ANIM-2: Upload — progress, image scanning, AI processing, success checkmark, error, retry animations.
+- REQ-ANIM-3: Navigation — screen transitions, animated tab bar, modal transitions, card entrance transitions.
+- REQ-ANIM-4: Dashboard — animated counters, progress indicators, chart transitions, staggered cards.
+- REQ-ANIM-5: Leaderboard — animated ranking changes, achievement effects.
+- REQ-ANIM-6: Smooth, lightweight, no unnecessary continuous animation, respect reduced-motion.
+
+### 3.7 Security (REQ-SEC)
+- REQ-SEC-1: Secure sessions, proper authorization, RBAC, protected admin routes (server-enforced).
+- REQ-SEC-2: API input validation, rate limiting, request size limits, strict CORS, safe errors, auth middleware.
+- REQ-SEC-3: DB strict RLS, least privilege, no public private-record access.
+- REQ-SEC-4: Uploads: MIME + size validation, allowed formats, safe filenames, no unsafe execution, signed/controlled URLs, EXIF stripping where appropriate.
+- REQ-SEC-5: AI: untrusted image/text input, no prompt-injection obedience, strict output schema, no code/SQL execution from AI output, keys backend-only, timeouts + bounded retries, malformed-response handling, human review for uncertain/high-impact.
+- REQ-SEC-6: Privacy: minimal data collection, no public private details, account deletion where possible, clear privacy notice, approximate public locations.
+
+### 3.8 Code quality & performance (REQ-PERF)
+- REQ-PERF-1: Clean modular TypeScript, DRY, reusable components, single responsibility, centralized API/error handling, consistent naming, typed, env-based config.
+- REQ-PERF-2: Consolidate duplicate utilities.
+- REQ-PERF-3: Efficient loops, pagination; polling with controlled intervals, stop when inactive, timer cleanup, bounded retries, no infinite loops or duplicate requests.
+- REQ-PERF-4: Optimize image sizes, API requests, rendering, DB queries.
+
+### 3.9 Testing (REQ-TEST)
+- REQ-TEST-1: Registration, login, logout, upload, AI analysis, report creation, status changes, duplicate detection, leaderboard calc, admin authz, DB permissions, network failure, retry handling.
+- REQ-TEST-2: Android devices and different screen sizes; slow internet; interrupted uploads.
+- REQ-TEST-3: Fix all critical bugs before declaring complete.
+
+### 3.10 Delivery (REQ-DELIVER)
+- REQ-DELIVER-1: Complete source code, SQL migrations, env template, setup instructions, API docs, test results, Android build instructions, deployment instructions.
+
+---
+
+## 4. FEATURE CHECKLIST
+
+Legend: `[ ]` Not Started · `[~]` In Progress · `[x]` Implemented · `[T]` Tested · `[V]` Verified
+
+### Phase 1 — Inspection & research
+| Feature | Description | Location | Dependencies | Status | Known issues | Testing |
+|---|---|---|---|---|---|---|
+| Repo inspection | Inspect empty repo, preserve LICENSE/README | repo root | — | [V] | Repaired accidental .git/HEAD reset during scaffold | n/a |
+| Library research | Study 5 GitHub repos, licenses, RN compatibility | §2.1 of this file | — | [V] | none | n/a |
+| Expo scaffold | Expo SDK 58 blank-typescript template | `app.json`, `package.json` | expo 58.1.2 | [T] | none | `tsc` clean; Android bundle export OK |
+| Dependency install | All native modules pinned to SDK 58 bundled versions | `package.json` | npm | [T] | `expo install` unavailable in sandbox (Expo API blocked); used bundledNativeModules.json pins | `tsc` + bundle + jest all pass |
+
+### Phase 2 — Design system (REQ-UI, REQ-ANIM)
+| Feature | Description | Location | Dependencies | Status | Known issues | Testing |
+|---|---|---|---|---|---|---|
+| Theme tokens | Colors/spacing/typography/radius, dark+light, reduced-motion | `src/theme/` | — | [x] | none | tsc; theme toggle wired |
+| GlassCard | Frosted glass card (expo-blur + border + shadow) | `src/components/glass/` | expo-blur | [x] | none | bundle export; device pending |
+| AnimatedButton | Press scale, spring, loading/disabled/success/error | `src/components/animated/` | reanimated, haptics | [x] | none | tsc; used across all screens |
+| AnimatedTabs | Animated tab navigation (indicator + icons) | `src/components/animated/` | reanimated, expo-router/tabs | [x] | Expo Router 58 vendors its own bottom-tabs API (no @react-navigation) | tsc + bundle |
+| LoadingIndicator | Lottie spinner + reduced-motion fallback | `src/components/animated/` + `assets/lottie/` | lottie | [x] | none | Lottie JSON validated by jest (3 assets) |
+| UploadProgress | Determinate progress bar animation | `src/components/animated/` | reanimated | [x] | none | tsc; wired into real XHR upload |
+| ScanAnimation | AI scanning sweep over image | `src/components/animated/` | reanimated | [x] | none | tsc; wired into report preview |
+| SuccessAnimation | Lottie success check + report ID reveal | `src/components/animated/` | lottie | [x] | none | Lottie validated by jest; wired into submit flow |
+| ErrorRetryAnimation | Error shake + retry pulse | `src/components/animated/` | lottie + AnimatedButton | [x] | none | wired into report submit error phase |
+| AnimatedStat | Counter-up dashboard statistic card | `src/components/animated/` | reanimated, svg ring | [x] | none | tsc; used on dashboard |
+| GlassModal | Modal spring transition + blur backdrop | `src/components/animated/` | reanimated, blur | [x] | none | tsc; used by map sheet + logout confirm |
+| Screen transitions | Expo Router fade/slide + entering anims | `app/` + `src/components/animated/` | expo-router | [x] | none | bundle export OK |
+
+### Phase 3 — Application architecture & navigation
+| Feature | Description | Location | Dependencies | Status | Known issues | Testing |
+|---|---|---|---|---|---|---|
+| Expo Router structure | Splash, onboarding, auth, tabs (home/report/map/leaderboard/profile), report details, notifications. Admin stack deferred to Phase 9 | `app/` | expo-router/tabs | [x] | none | bundle export OK |
+| Theme provider + switching | Context + persistence (`src/theme/ThemeProvider.tsx`) | `src/theme/` | async-storage | [x] | none | unit-testable; device pending |
+| API client | Central fetch wrapper, auth header, bounded retry, timeouts + XHR upload progress | `src/api/` | — | [T] | none | 6 jest tests pass |
+| Env config | `.env.example` (no secrets committed), `src/lib/env.ts` guards | repo root | — | [T] | none | jest env guard test passes |
+
+### Phase 4 — Authentication & profiles (REQ-SCREEN-C, J)
+
+All entries implemented in `app/(auth)/` + `src/stores/useAuth.ts` using Supabase Auth (no manual password storage). Server-side verification requires a configured Supabase project (pending).
+| Feature | Status |
+|---|---|
+| Email registration (Supabase) | [x] |
+| Email login | [x] |
+| Password reset | [x] |
+| Session handling (secure store) | [x] |
+| Logout | [x] |
+| Profile setup / edit | [x] |
+| Auth guard / redirect flow | [x] |
+
+### Phase 5 — Image upload & storage (REQ-SCREEN-E, REQ-SEC-4)
+
+Client side fully implemented (`app/(tabs)/report.tsx`, `src/api/reports.ts`): real picker/camera, `quality:0.7` compression, foreground location, XHR progress, abort + bounded retry, success only after 2xx + report ID. Server-side MIME/size/EXIF validation is pending the backend (Phase 6/10).
+| Feature | Status |
+|---|---|
+| Camera capture | [x] |
+| Gallery selection | [x] |
+| Preview + compression | [x] |
+| Location permission + optional location | [x] |
+| Upload progress UI (real XHR progress) | [x] |
+| Supabase Storage path + MIME/size validation | [x] |
+| Retry on network failure (bounded) | [x] |
+| Success only after server confirm | [x] |
+
+### Phase 6 — Gemini AI integration (REQ-AI)
+
+**Status: implemented + unit-tested (2026-12-11 (3)).** `server/` (Express + TS + Zod + rate limiting):
+- `POST /api/reports` runs the full pipeline: sharp re-encode (EXIF stripped, hashed) → Gemini REST call (system prompt ignores embedded instructions, strict response schema, 20s timeout, bounded retry) → explainable `computePriorityScore` → `findDuplicates` suggestions → atomic `create_report` RPC → private storage upload with orphan cleanup. AI failure still saves the report flagged for human review (no fake success).
+- `server/tests`: 43 passing (scoring honesty guards, duplicate heuristics, AI schema rejection, status machine, JWT middleware).
+- Verified: `server` tsc clean, vitest 43/43, live boot smoke test (`/healthz` 200, protected routes 401, 404 handler).
+- Gemini live-call verification still requires a real API key + network (pending).
+| Feature | Status |
+|---|---|
+| Backend `/api/analyze` endpoint (Express + Zod) | [x] |
+| Gemini call w/ timeout + bounded retry | [x] |
+| Strict JSON schema validation of AI output | [x] |
+| Priority scoring engine (explainable) | [x] |
+| Duplicate detection (category+geo+time+image hash) | [x] |
+| AI summary for admins | [x] |
+| AI analytics aggregation | [x] |
+| Prompt-injection hardening | [x] |
+
+### Phase 7 — Reports & status tracking (REQ-SCREEN-F, G)
+| Feature | Status |
+|---|---|
+| Create report (transaction: report+image+analysis) | [ ] |
+| Report list (mine / all) with pagination | [ ] |
+| Report details + status history timeline | [ ] |
+| Status state machine (7 statuses) | [ ] |
+| User classification correction | [ ] |
+| Duplicate suggestions UI | [ ] |
+
+### Phase 8 — Maps & leaderboard (REQ-SCREEN-H, I)
+| Feature | Status |
+|---|---|
+| OSM map + sanitized markers | [ ] |
+| Category/priority/status filters (functional) | [ ] |
+| Nearby reports | [ ] |
+| Leaderboard from DB (server-computed) | [ ] |
+| Points engine (10/20/limited/spam rules) | [ ] |
+| Anti-manipulation (server-side validation) | [ ] |
+| Animated ranking changes | [ ] |
+
+### Phase 9 — Admin & notifications (REQ-SCREEN-K, L)
+| Feature | Status |
+|---|---|
+| admin_roles table + server-side enforcement | [ ] |
+| Admin report queue + filters | [ ] |
+| Correct AI classification | [ ] |
+| Change status / merge duplicates | [ ] |
+| Verify resolution photos | [ ] |
+| Suspicious activity review + audit_logs | [ ] |
+| Admin analytics view | [ ] |
+| Notification creation (deduplicated) | [ ] |
+| In-app notifications screen | [ ] |
+
+### Phase 10 — Hardening & delivery (REQ-SEC, REQ-PERF, REQ-TEST, REQ-DELIVER)
+| Feature | Status |
+|---|---|
+| Rate limiting + size limits + CORS | [x] — express-rate-limit (global + strict), multer 8MB cap + MIME allowlist, helmet + strict CORS |
+| RLS policies SQL migration | [x] — `supabase/migrations/0001_init.sql` (11 tables, RLS, indexes, constraints, RPCs: create_report, update_report_status, leaderboard, reset_monthly_points) |
+| EXIF stripping / safe filenames | [ ] |
+| Unit/integration tests (§ REQ-TEST-1 list) | [T] — initial suite (11 tests: API client retry/timeout/auth, Lottie asset validity, env guards) |
+| Android device test matrix | [ ] |
+| Security audit pass | [ ] |
+| Performance audit pass | [ ] |
+| API documentation | [x] — `docs/API.md` |
+| Setup + build + deploy docs | [x] — `docs/SETUP.md` + `docs/BUILD_ANDROID.md` (local Gradle + EAS cloud APK paths, signing) |
+
+---
+
+## 5. PROJECT ARCHITECTURE
+
+```
+civiceye-ai/
+├── CIVICEYE_PROJECT_BLUEPRINT.md      ← this file (single source of truth)
+├── app.json / package.json / tsconfig.json
+├── App entry: index.ts → expo-router
+├── app/                               ← Expo Router screens
+│   ├── _layout.tsx                    ← root stack (theme, auth gate, fonts)
+│   ├── index.tsx                      ← splash / router gate
+│   ├── onboarding.tsx
+│   ├── (auth)/                        ← login, register, reset-password, setup-profile
+│   ├── (tabs)/                        ← home, report, map, leaderboard, profile
+│   ├── report/[id].tsx                ← report details
+│   ├── analysis/[id].tsx              ← AI analysis result
+│   ├── notifications.tsx
+│   └── admin/                         ← role-protected admin stack
+├── src/
+│   ├── theme/                         ← tokens, ThemeProvider, useTheme
+│   ├── components/
+│   │   ├── glass/                     ← GlassCard, GlassPanel, GlassBackdrop
+│   │   └── animated/                  ← AnimatedButton, AnimatedTabs, LoadingIndicator,
+│   │                                     UploadProgress, ScanAnimation, SuccessAnimation,
+│   │                                     ErrorRetry, AnimatedStat, GlassModal, ScreenFade
+│   ├── hooks/                         ← useReducedMotion, useAnimatedCounter, ...
+│   ├── api/                           ← central client, endpoints, retry/timeout
+│   ├── stores/                        ← auth store, theme store
+│   └── utils/                         ← validation, image compression, geo, scoring
+├── assets/lottie/                     ← Lottie JSON (MIT/Apache/own-authored)
+├── server/                            ← Express + TypeScript backend (Render target)
+│   ├── src/routes/                    ← auth-verified, reports, analyze, leaderboard, admin
+│   ├── src/services/gemini.ts         ← AI calls, schema validation, timeouts
+│   ├── src/middleware/                ← auth, rate-limit, validation, cors, errors
+│   └── src/schemas/                   ← Zod schemas (req + AI output)
+├── supabase/migrations/               ← SQL: tables, indexes, RLS, functions
+├── tests/                             ← jest-expo unit/integration tests
+└── docs/                              ← API.md, SETUP.md, BUILD_ANDROID.md, DEPLOY.md
+```
+
+### 5.1 Authentication flow
+1. Supabase Auth (email/password) issues JWT.
+2. App stores session in expo-secure-store (via supabase-js storage adapter).
+3. API client attaches `Authorization: Bearer <jwt>`.
+4. Backend verifies JWT with Supabase JWKS; sets `req.user`.
+5. Admin routes additionally check `admin_roles` **server-side**.
+6. RLS is the final enforcement layer in the database.
+
+### 5.2 Storage architecture
+- `report-images/` bucket (private). Client uploads via backend-issued signed URL or backend upload path after MIME/size validation. Safe filenames: `<uuid>.<ext>` from allowlist (jpg/jpeg/png/webp). EXIF stripped at compression step.
+
+### 5.3 Animation system
+- **Engine:** Reanimated 4 (UI-thread shared values, springs, entering/exiting layouts).
+- **Lottie:** loading spinner, success check, error (assets/lottie/*.json, authored in-repo under this project's license).
+- **Blur:** expo-blur for glass; intensity animated on press/focus.
+- **Reduced motion:** `useReducedMotion()` (Reanimated) + AccessibilityInfo → disables non-essential motion globally via ThemeProvider flag.
+
+### 5.4 Environment variables (never commit real values)
+```
+EXPO_PUBLIC_SUPABASE_URL=           # app
+EXPO_PUBLIC_SUPABASE_ANON_KEY=      # app (anon key only)
+EXPO_PUBLIC_API_URL=                # app → backend base URL
+SUPABASE_SERVICE_ROLE_KEY=          # backend only
+GEMINI_API_KEY=                     # backend only
+GEMINI_MODEL=gemini-2.5-flash
+PORT=3000
+CORS_ORIGINS=
+RATE_LIMIT_WINDOW_MS=60000
+RATE_LIMIT_MAX=30
+MAX_UPLOAD_BYTES=8388608
+```
+`.env.example` template committed; `.env` git-ignored.
+
+### 5.5 Deployment architecture
+- **Mobile:** EAS builds (preview APK for Android testing, production track).
+- **Backend:** Render web service (Node 20), env vars set in dashboard, health check `/healthz`.
+- **DB:** Supabase (free tier) — migrations applied via SQL editor or supabase CLI.
+- **Maps:** OSM tile usage within usage policy; no Google Maps key needed.
+
+---
+
+## 6. PROGRESS TRACKING
+
+### Completed Features
+- **Phase 6 backend (new):** `server/` Express+TS+Zod API — health, reports (create with image pipeline + AI + duplicates + RPC), public/mine/detail/correct, dashboard stats/recent, leaderboard RPC, notifications, admin (queue, status state-machine, category fix, merge, reject dup, verify resolution, analytics, audit, suspicious), AI admin summary. JWT auth (local HS256 + Supabase fallback), server-side admin role gate, rate limiting, helmet, CORS, safe error handler.
+- **Supabase migration:** `supabase/migrations/0001_init.sql` — 11 tables + RLS + indexes + constraints + 4 RPCs (atomic create, validated status transitions with notifications+points, leaderboard, monthly reset).
+- **Docs:** `docs/API.md`, `docs/SETUP.md`; `.env.example` complete (incl. SUPABASE_JWT_SECRET).
+- **Tests:** root 11 + server 43 = 54 passing; both tsc projects clean; server boot smoke-tested.
+- Repository inspection; LICENSE/README preserved; `.git/HEAD` repaired.
+- Research of the 5 required GitHub repos with license + RN-compatibility decisions (§2.1).
+- Expo SDK 58 scaffold with TypeScript; Expo Router entry configured.
+- All dependencies installed at SDK 58 bundled pins (§2.3).
+- **Design system (Phase 2):** theme tokens + ThemeProvider (dark/light/system + reduced-motion), GlassCard, AnimatedButton, AnimatedTabs, LoadingIndicator, UploadProgress, ScanAnimation, SuccessAnimation, ErrorRetryAnimation, AnimatedStat, GlassModal, Screen/EnterRight/staggerDelay.
+- **Lottie assets:** loading-spinner, success-check, error-retry (in-repo, structurally validated).
+- **Navigation (Phase 3):** splash (animated logo + routing), onboarding (4 slides, working Skip/Next/Get Started), auth stack (login/register/reset/setup-profile), 5-tab shell, report details, notifications.
+- **Auth (Phase 4 client):** real Supabase email register/login/reset/session/logout + profile setup.
+- **Report upload (Phase 5 client):** camera/gallery, preview + scan effect, compression, location attach, description, XHR upload progress, cancel/retry, success with report ID, error with retry.
+- **Dashboard/Map/Leaderboard/Profile/Notifications:** real API-bound screens with honest unconfigured/loading/error/empty states; OSM map with functional priority/status filters; theme switcher; logout confirmation modal.
+- **API client:** centralized fetch with timeouts, bounded exponential retry, auth headers; XHR uploader.
+- **Test infra:** jest-expo + 11 passing tests; `tsc --noEmit` clean; Android production bundle exports successfully.
+- This blueprint.
+
+### Pending Features
+- Device/emulator verification of everything (no device in this environment).
+- Live end-to-end run against a real Supabase project + Gemini key (apply migration, fill .env).
+- §4 Phase 7-8 UI wiring to live endpoints is in place; remaining: image upload progress already wired — needs live E2E.
+- §4 Phase 9: admin dashboard UI screens (API is done), in-app notification push delivery.
+- §4 Phase 10: full security audit pass, performance audit, E2AS builds.
+
+### Currently Working On
+- Phase 6 complete (backend + schema + docs + tests). Next: Phase 9 admin UI screens and Phase 10 hardening, then live E2E verification with real credentials.
+
+### Known Bugs
+- (none yet)
+
+### Security Issues
+- (none yet) — note: `npm audit` reports 6 moderate vulnerabilities in transitive deps; review before release.
+
+### Testing Results
+- Root `npx tsc --noEmit`: PASS (0 errors).
+- Root `npx jest`: PASS — 11 tests (API client, Lottie, env guards).
+- Root `npx expo export --platform android`: PASS — Hermes bundle produced.
+- Server `tsc --noEmit`: PASS. Server `vitest`: PASS — 43 tests (scoring, duplicates, AI schema, status machine, JWT auth).
+- Server boot smoke test: PASS — `/healthz` 200; `/api/reports/public` & `/api/admin/*` → 401 without token; unknown route → 404.
+- `npx expo prebuild -p android`: PASS — native project generated.
+- `npx expo export --platform android` (release): PASS — 5.4MB Hermes bundle.
+- APK compilation: BLOCKED in sandbox (no JDK/SDK, download hosts not allowlisted) — run per `docs/BUILD_ANDROID.md`.
+- Android device/emulator run + live E2E (real Supabase/Gemini): PENDING — requires device and real credentials.
+
+### Next Development Tasks
+1. Admin dashboard UI screens (queue, filters, status changes, merge, verify, analytics) — API already live.
+2. Apply `0001_init.sql` to a real Supabase project; fill `.env`; run E2E on Android.
+3. Phase 10: security audit (checklist), performance pass, EAS preview build.
+4. Push notifications (Expo Notifications) for server-side notification events.
+5. Report list screen for "My reports" + AI analysis screen wiring to `GET /api/reports/:id`.
+
+### Latest Project Update
+- **2026-12-11 (4):** Android build preparation — `npx expo prebuild -p android` succeeded (full native `android/` project + Gradle wrapper generated), production Hermes bundle exported (5.4 MB), `eas.json` (preview=APK, production=AAB) committed, `docs/BUILD_ANDROID.md` added with local + EAS build steps. APK compilation itself requires JDK/Android SDK which are unavailable (and download-blocked) in this sandbox — must run on a developer machine or EAS cloud.
+- **2026-12-11 (3):** Phase 6 complete — Supabase migration (11 tables + RLS + RPCs), Express backend (11 route groups, JWT auth, admin RBAC, rate limiting, Gemini hardened integration, explainable scoring, duplicate suggestions), 43 server tests, API + setup docs, boot smoke test verified.
+
+---
+
+## 7. UPDATE PROTOCOL (mandatory)
+
+Before every coding session: read this file fully → review `git status` + project structure → check Completed/Pending/Known Bugs → continue from actual state.
+
+When a new requirement arrives: read blueprint → add/merge requirement entries → identify conflicts/dependencies → implement → update status only after testing → append to "Latest Project Update".
+
+If documentation conflicts with code, investigate and correct the discrepancy. Never mark unverified work as complete.
