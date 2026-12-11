@@ -291,7 +291,7 @@ Client side fully implemented (`app/(tabs)/report.tsx`, `src/api/reports.ts`): r
 | Security audit pass | [ ] |
 | Performance audit pass | [ ] |
 | API documentation | [x] — `docs/API.md` |
-| Setup + build + deploy docs | [x] — `docs/SETUP.md` (DB, server, app, EAS, verification checklist) |
+| Setup + build + deploy docs | [x] — `docs/SETUP.md` + `docs/BUILD_ANDROID.md` (local Gradle + EAS cloud APK paths, signing) |
 
 ---
 
@@ -418,6 +418,9 @@ MAX_UPLOAD_BYTES=8388608
 - Root `npx expo export --platform android`: PASS — Hermes bundle produced.
 - Server `tsc --noEmit`: PASS. Server `vitest`: PASS — 43 tests (scoring, duplicates, AI schema, status machine, JWT auth).
 - Server boot smoke test: PASS — `/healthz` 200; `/api/reports/public` & `/api/admin/*` → 401 without token; unknown route → 404.
+- `npx expo prebuild -p android`: PASS — native project generated.
+- `npx expo export --platform android` (release): PASS — 5.4MB Hermes bundle.
+- APK compilation: BLOCKED in sandbox (no JDK/SDK, download hosts not allowlisted) — run per `docs/BUILD_ANDROID.md`.
 - Android device/emulator run + live E2E (real Supabase/Gemini): PENDING — requires device and real credentials.
 
 ### Next Development Tasks
@@ -428,6 +431,7 @@ MAX_UPLOAD_BYTES=8388608
 5. Report list screen for "My reports" + AI analysis screen wiring to `GET /api/reports/:id`.
 
 ### Latest Project Update
+- **2026-12-11 (4):** Android build preparation — `npx expo prebuild -p android` succeeded (full native `android/` project + Gradle wrapper generated), production Hermes bundle exported (5.4 MB), `eas.json` (preview=APK, production=AAB) committed, `docs/BUILD_ANDROID.md` added with local + EAS build steps. APK compilation itself requires JDK/Android SDK which are unavailable (and download-blocked) in this sandbox — must run on a developer machine or EAS cloud.
 - **2026-12-11 (3):** Phase 6 complete — Supabase migration (11 tables + RLS + RPCs), Express backend (11 route groups, JWT auth, admin RBAC, rate limiting, Gemini hardened integration, explainable scoring, duplicate suggestions), 43 server tests, API + setup docs, boot smoke test verified.
 
 ---
