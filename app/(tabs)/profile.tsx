@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 16, fontWeight: '700' },
   themeRow: { flexDirection: 'row', gap: 10 },
-  themeBtn: { flex: 1, minHeight: 42 },
+  themeBtn: { flex: 1, minHeight: 44 },
   menuRow: {
     minHeight: 50,
     justifyContent: 'flex-start',

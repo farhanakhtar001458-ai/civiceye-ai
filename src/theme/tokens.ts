@@ -1,7 +1,21 @@
 /**
  * CivicEye AI design tokens.
+ *
  * Minimalism + Glassmorphism: Deep Navy / Midnight base, Electric Blue accent,
- * Soft Cyan secondary. All contrast pairs checked for accessible text.
+ * Soft Cyan secondary — per REQ-UI-3.
+ *
+ * Color choices are research-backed and contrast-verified (WCAG 2.1):
+ * - Text pairings meet 4.5:1 (normal) / 3:1 (large + UI graphics).
+ * - Solid button fills carry white labels at ≥4.5:1:
+ *     accentFill  #2563EB → white 5.17:1   (research: primary #2563EB / pressed #1D4ED8)
+ *     dangerFill  #DC2626 → white 4.83:1   (muted 2026 red, not pure #FF0000)
+ *     successFill #047857 → white 5.48:1
+ * - `accent` (#3B82F6) stays for icons/indicators on dark (4.99:1 vs midnight)
+ *   and never sits under white body text (3.68:1 — would fail).
+ * - Dark-mode text is slightly dimmed (#E8EDF5, 15.6:1) to avoid halation;
+ *   elevation is expressed via surface lightness, not heavier shadows.
+ * - Glass fill/border opacity raised (0.10/0.18) so text keeps a contrast
+ *   floor over blur (glassmorphism 2026 guidance: readability > aesthetics).
  */
 
 export const palette = {
@@ -12,6 +26,11 @@ export const palette = {
   electricBlue: '#3B82F6',
   electricBlueBright: '#5B9CFF',
   softCyan: '#67E8F9',
+  // Action fills (white-label safe — see header)
+  blue600: '#2563EB',
+  blue700: '#1D4ED8',
+  red600: '#DC2626',
+  emerald700: '#047857',
   // Semantic
   success: '#34D399',
   warning: '#FBBF24',
@@ -43,6 +62,16 @@ export interface ThemeColors {
   textMuted: string;
   accent: string;
   accentSoft: string;
+  /** Solid primary-action fill — white label ≥4.5:1. */
+  accentFill: string;
+  /** Darker end of the primary gradient / pressed state. */
+  accentFillDeep: string;
+  /** Solid destructive fill — white label ≥4.5:1 (use `danger` for text/icons). */
+  dangerFill: string;
+  /** Solid success fill (status surfaces, success buttons) — white ≥4.5:1. */
+  successFill: string;
+  /** Outline border for secondary buttons — ≥3:1 against background. */
+  btnBorder: string;
   secondary: string;
   success: string;
   warning: string;
@@ -59,49 +88,59 @@ export const darkColors: ThemeColors = {
   background: palette.midnight,
   backgroundGradient: ['#0A1428', '#0D1B33', '#12223F'],
   surface: palette.deepNavy,
-  glass: 'rgba(255,255,255,0.07)',
-  glassBorder: 'rgba(255,255,255,0.14)',
-  glassHighlight: 'rgba(255,255,255,0.22)',
+  glass: 'rgba(255,255,255,0.10)',
+  glassBorder: 'rgba(255,255,255,0.18)',
+  glassHighlight: 'rgba(255,255,255,0.16)',
   glassShadow: 'rgba(0,0,0,0.35)',
-  textPrimary: '#F8FAFC',
-  textSecondary: '#CBD5E1',
-  textMuted: '#94A3B8',
-  accent: palette.electricBlue,
+  textPrimary: '#E8EDF5', // slightly dimmed per dark-mode research (15.6:1)
+  textSecondary: palette.grey300,
+  textMuted: palette.grey400,
+  accent: palette.electricBlue, // icons/indicators on dark (4.99:1)
   accentSoft: 'rgba(59,130,246,0.18)',
+  accentFill: palette.blue600, // white 5.17:1
+  accentFillDeep: palette.blue700, // white 6.70:1
+  dangerFill: palette.red600, // white 4.83:1
+  successFill: palette.emerald700, // white 5.48:1
+  btnBorder: palette.grey500, // 3.86:1 vs midnight
   secondary: palette.softCyan,
   success: palette.success,
   warning: palette.warning,
   danger: palette.danger,
   info: palette.info,
-  border: 'rgba(255,255,255,0.10)',
+  border: 'rgba(255,255,255,0.12)',
   overlay: 'rgba(2,6,23,0.65)',
-  tabBar: 'rgba(13,27,51,0.92)',
-  inputBg: 'rgba(255,255,255,0.06)',
-  skeleton: 'rgba(255,255,255,0.08)',
+  tabBar: 'rgba(13,27,51,0.94)',
+  inputBg: 'rgba(255,255,255,0.09)',
+  skeleton: 'rgba(255,255,255,0.10)',
 };
 
 export const lightColors: ThemeColors = {
   background: '#F4F7FB',
   backgroundGradient: ['#EEF4FB', '#F4F7FB', '#E8EEF8'],
   surface: '#FFFFFF',
-  glass: 'rgba(255,255,255,0.65)',
-  glassBorder: 'rgba(255,255,255,0.9)',
+  glass: 'rgba(255,255,255,0.74)',
+  glassBorder: 'rgba(255,255,255,0.95)',
   glassHighlight: 'rgba(255,255,255,1)',
   glassShadow: 'rgba(15,23,42,0.12)',
   textPrimary: '#0F172A',
   textSecondary: '#334155',
   textMuted: '#64748B',
-  accent: '#2563EB',
+  accent: '#2563EB', // 4.81:1 vs bg, 5.17:1 vs white
   accentSoft: 'rgba(37,99,235,0.12)',
+  accentFill: palette.blue600,
+  accentFillDeep: palette.blue700,
+  dangerFill: palette.red600,
+  successFill: palette.emerald700,
+  btnBorder: palette.grey500, // 4.43:1 vs #F4F7FB
   secondary: '#0891B2',
   success: '#059669',
   warning: '#D97706',
   danger: '#DC2626',
   info: '#2563EB',
-  border: 'rgba(15,23,42,0.08)',
+  border: 'rgba(15,23,42,0.10)',
   overlay: 'rgba(15,23,42,0.4)',
-  tabBar: 'rgba(255,255,255,0.92)',
-  inputBg: 'rgba(15,23,42,0.05)',
+  tabBar: 'rgba(255,255,255,0.94)',
+  inputBg: 'rgba(15,23,42,0.06)',
   skeleton: 'rgba(15,23,42,0.08)',
 };
 
@@ -122,6 +161,16 @@ export const radius = {
   xl: 20,
   xxl: 28,
   full: 999,
+} as const;
+
+/**
+ * Button sizing system (research: HIG 44pt / Material 48dp targets,
+ * 44–48 standard, 52–56 hero, sm for dense rows, ≥8px between targets).
+ */
+export const buttonSizes = {
+  sm: { minHeight: 40, paddingHorizontal: 14, fontSize: 14 },
+  md: { minHeight: 48, paddingHorizontal: 20, fontSize: 16 },
+  lg: { minHeight: 54, paddingHorizontal: 24, fontSize: 17 },
 } as const;
 
 export const typography = {
@@ -159,5 +208,20 @@ export const shadows = {
     shadowOpacity: 0.22,
     shadowRadius: 24,
     elevation: 8,
+  },
+  /** Colored elevation for solid action buttons (dark-mode depth). */
+  actionBlue: {
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 6,
+  },
+  actionRed: {
+    shadowColor: '#DC2626',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 6,
   },
 } as const;

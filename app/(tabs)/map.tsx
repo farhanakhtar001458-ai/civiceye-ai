@@ -163,7 +163,7 @@ export default function ExploreMap() {
                   onPress={() => setPriority(p)}
                   style={styles.chip}
                   textStyle={{
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: '700',
                     color: priority === p ? '#FFF' : colors.textSecondary,
                   }}
@@ -181,7 +181,7 @@ export default function ExploreMap() {
                   onPress={() => setStatus(s)}
                   style={styles.chip}
                   textStyle={{
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: '700',
                     color: status === s ? '#FFF' : colors.textSecondary,
                   }}
@@ -253,8 +253,8 @@ const styles = StyleSheet.create({
   filters: { position: 'absolute', top: spacing.lg, left: spacing.lg, right: spacing.lg },
   filterCard: { paddingVertical: 12 },
   filterHead: { fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 6 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minHeight: 32, paddingHorizontal: 12, borderRadius: radius.full },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: radius.full },
   mapNotice: {
     position: 'absolute',
     bottom: spacing.xl,
