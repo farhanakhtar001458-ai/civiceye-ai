@@ -2,6 +2,8 @@
  * Report submission with real XMLHttpRequest upload progress.
  * Success is ONLY reported after the server responds 2xx with a saved report.
  */
+import { Platform } from 'react-native';
+
 import { env } from '../lib/env';
 
 export interface SubmitReportResult {
@@ -36,7 +38,60 @@ function guessMime(uri: string): string {
   return 'image/jpeg';
 }
 
-export function submitReport({
+function extForMime(mime: string): string {
+  if (mime === 'image/png') return 'png';
+  if (mime === 'image/webp') return 'webp';
+  return 'jpg';
+}
+
+/**
+ * Builds the multipart body in a platform-correct way:
+ * - Web: DOM FormData only accepts string | Blob — the React Native
+ *   { uri, type, name } file object throws
+ *   "Failed to execute 'append' on 'FormData': parameter 2 is not of type 'Blob'".
+ *   We fetch the picker's blob:/data: URI into a real Blob instead.
+ * - Native: React Native's FormData accepts { uri, type, name } at runtime
+ *   (the DOM lib types only model string | Blob, hence the cast).
+ */
+async function buildForm({
+  imageUri,
+  imageMimeType,
+  description,
+  latitude,
+  longitude,
+}: Omit<SubmitReportInput, 'token' | 'onProgress' | 'signal'>): Promise<FormData> {
+  const form = new FormData();
+  form.append('description', description);
+  if (latitude !== undefined && longitude !== undefined) {
+    form.append('latitude', String(latitude));
+    form.append('longitude', String(longitude));
+  }
+
+  const stamp = Date.now();
+
+  if (Platform.OS === 'web') {
+    let blob: Blob;
+    try {
+      blob = await fetch(imageUri).then((r) => r.blob());
+    } catch {
+      throw new Error('Could not read the selected image. Try a different photo.');
+    }
+    const mime = blob.type || imageMimeType || guessMime(imageUri);
+    form.append('image', blob, `report-${stamp}.${extForMime(mime)}`);
+  } else {
+    const fileName = `report-${stamp}.${extForMime(imageMimeType || guessMime(imageUri))}`;
+    const file = {
+      uri: imageUri,
+      type: imageMimeType || guessMime(imageUri),
+      name: fileName,
+    } as unknown as Blob;
+    form.append('image', file, fileName);
+  }
+
+  return form;
+}
+
+export async function submitReport({
   imageUri,
   imageMimeType,
   description,
@@ -47,8 +102,10 @@ export function submitReport({
   signal,
 }: SubmitReportInput): Promise<SubmitReportResult> {
   if (!env.apiBaseUrl.startsWith('http')) {
-    return Promise.reject(new Error('Backend URL is not configured (EXPO_PUBLIC_API_URL).'));
+    throw new Error('Backend URL is not configured (EXPO_PUBLIC_API_URL).');
   }
+
+  const form = await buildForm({ imageUri, imageMimeType, description, latitude, longitude });
 
   return new Promise<SubmitReportResult>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -102,22 +159,6 @@ export function submitReport({
         return;
       }
       signal.addEventListener('abort', () => xhr.abort(), { once: true });
-    }
-
-    const form = new FormData();
-    // React Native's FormData accepts { uri, type, name } file objects at
-    // runtime; the DOM lib types only model string | Blob, hence the cast.
-    const fileName = `report-${Date.now()}.jpg`;
-    const file = {
-      uri: imageUri,
-      type: imageMimeType || guessMime(imageUri),
-      name: fileName,
-    } as unknown as Blob;
-    form.append('image', file, fileName);
-    form.append('description', description);
-    if (latitude !== undefined && longitude !== undefined) {
-      form.append('latitude', String(latitude));
-      form.append('longitude', String(longitude));
     }
 
     xhr.send(form);
