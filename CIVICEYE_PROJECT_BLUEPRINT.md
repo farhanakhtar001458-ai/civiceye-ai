@@ -7,9 +7,9 @@ Never overwrite it with an incomplete version. Never document real API keys, pas
 - **Project:** CivicEye AI — AI-Powered Smart City Problem Detection & Resolution Platform
 - **Type:** Android-first React Native (Expo) mobile application + Node.js backend + Supabase database
 - **Repository:** `farhanakhtar001458-ai/civiceye-ai`
-- **Branch:** `arena/001e2df6-civiceye-ai`
+- **Branch:** `arena/7cf9a2bf-civiceye-ai`
 - **Blueprint created:** 2026-12-11
-- **Latest update:** 2026-12-11 — Initial blueprint, library research, dependency installation.
+- **Latest update:** 2026-12-11 — Web build + Vercel deployment (WhatsApp-shareable link); maps platform-split for web.
 
 ---
 
@@ -431,6 +431,7 @@ MAX_UPLOAD_BYTES=8388608
 5. Report list screen for "My reports" + AI analysis screen wiring to `GET /api/reports/:id`.
 
 ### Latest Project Update
+- **2026-12-11 (5): WhatsApp-shareable web version deployed.** `app.json` web → `bundler: "metro"`, `output: "single"`; `@lottiefiles/dotlottie-react` added (lottie-react-native web peer dep). **Critical web crash found & fixed:** `react-native-maps` calls `requireNativeComponent('AIRMap')` at module load, which does not exist in react-native-web → would white-screen the app. Fix: platform-split module `src/lib/maps.tsx` (native re-export of react-native-maps) / `src/lib/maps.web.tsx` (real OpenStreetMap raster tiles + projected report markers, zero new deps, OSM attribution); `app/(tabs)/map.tsx` now imports the wrapper. Gotcha: both files must share the `.tsx` extension — Metro tries `.ts` platform variants before `.tsx`, so `maps.ts` silently shadows `maps.web.tsx`. Verified: web bundle has 0 `requireNativeComponent` references from maps, `tsc` 0, jest 11/11, android export still builds. **Deployed to Vercel** (project `civiceye-ai` `prj_RpEnT87E7g0jlzNjr9FZCIwluICV`, GitHub-linked, build `npx expo export --platform web` → `dist`, Node 26): **https://civiceye-ai-farhanakhtar001458-ai.vercel.app** (production alias, promoted from commit `d0965fa` on `arena/7cf9a2bf-civiceye-ai`). Caveats: `EXPO_PUBLIC_*` env vars not yet set on Vercel → backend-dependent screens show honest "not configured" states; OSM map tiles require internet; deployment protection not enabled (hobby plan, public link OK for sharing).
 - **2026-12-11 (4):** Android build preparation — `npx expo prebuild -p android` succeeded (full native `android/` project + Gradle wrapper generated), production Hermes bundle exported (5.4 MB), `eas.json` (preview=APK, production=AAB) committed, `docs/BUILD_ANDROID.md` added with local + EAS build steps. APK compilation itself requires JDK/Android SDK which are unavailable (and download-blocked) in this sandbox — must run on a developer machine or EAS cloud.
 - **2026-12-11 (3):** Phase 6 complete — Supabase migration (11 tables + RLS + RPCs), Express backend (11 route groups, JWT auth, admin RBAC, rate limiting, Gemini hardened integration, explainable scoring, duplicate suggestions), 43 server tests, API + setup docs, boot smoke test verified.
 
