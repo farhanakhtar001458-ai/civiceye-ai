@@ -71,6 +71,7 @@ reportsRouter.post(
         description: body.description,
       });
 
+      if (!ai.ok) console.error('[ai] analysis unavailable, using fallback category:', ai.reason);
       const category = ai.ok ? ai.analysis.category : 'Other Civic Issue';
       const safetyImpact = categoryHasSafetyImpact(category);
 

@@ -1,7 +1,12 @@
 import { Router } from 'express';
 
 import { loadConfig } from '../config';
+import { analyzeImage } from '../services/gemini';
 import { supabaseAdmin } from '../services/supabase';
+
+/** 1×1 red PNG — enough to exercise the exact production analyzeImage path. */
+const TINY_PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 export const healthRouter = Router();
 
@@ -21,10 +26,12 @@ export interface DiagnosticsReport {
     jwtSecretSet: boolean;
     key: Record<string, unknown>;
     geminiKeySet: boolean;
+    geminiModel: string;
   };
   rpc?: { ok: boolean; error?: string; rows?: number };
   storage?: { ok: boolean; error?: string };
   gemini?: { ok: boolean; error?: string };
+  aiProbe?: { ok: boolean; error?: string };
 }
 
 /**
@@ -81,6 +88,7 @@ export async function deepDiagnostics(): Promise<DiagnosticsReport> {
       jwtSecretSet: Boolean(config.SUPABASE_JWT_SECRET),
       key: describeKey(config.SUPABASE_SERVICE_ROLE_KEY),
       geminiKeySet: Boolean(config.GEMINI_API_KEY),
+      geminiModel: config.GEMINI_MODEL,
     };
 
     try {
@@ -124,6 +132,24 @@ export async function deepDiagnostics(): Promise<DiagnosticsReport> {
       }
     } else {
       out.gemini = { ok: false, error: 'GEMINI_API_KEY not set (AI analysis uses fallback)' };
+    }
+
+    // Full-path AI probe: runs the exact analyzeImage() used by report
+    // submission (image + system prompt + Zod schema). Its reason pinpoints
+    // where the real pipeline breaks (HTTP, timeout, schema, safety…).
+    if (config.GEMINI_API_KEY) {
+      try {
+        const result = await withTimeout(
+          analyzeImage({ imageBase64: TINY_PNG_BASE64, mimeType: 'image/png', description: 'probe' }),
+          30_000,
+          'ai probe',
+        );
+        out.aiProbe = result.ok ? { ok: true } : { ok: false, error: result.reason };
+      } catch (e) {
+        out.aiProbe = { ok: false, error: e instanceof Error ? e.message : String(e) };
+      }
+    } else {
+      out.aiProbe = { ok: false, error: 'GEMINI_API_KEY not set' };
     }
   } catch (e) {
     out.status = 'error';
