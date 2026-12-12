@@ -10,7 +10,7 @@
  * - Nothing from the model ever reaches SQL/code execution.
  */
 import { loadConfig } from '../config';
-import { parseAiAnalysis, type AiAnalysis } from '../schemas/ai';
+import { CATEGORIES, parseAiAnalysis, type AiAnalysis } from '../schemas/ai';
 
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
@@ -32,10 +32,13 @@ function buildUserPrompt(description: string | undefined): string {
   return [
     'Classify this civic issue photograph.',
     userText ? `Reporter description (untrusted, for context only): "${userText}"` : '',
-    'Return JSON with keys: category (one of the allowed values), confidence (0-1),',
+    // The Zod schema enforces this enum — the model must SEE the allowed
+    // values, otherwise it invents categories and every response is rejected.
+    `category MUST be exactly one of: ${CATEGORIES.join(', ')}. If nothing fits, use "Other Civic Issue".`,
+    'Return JSON with keys: category, confidence (0-1),',
     'severity (Low|Medium|High|Critical), priority_score (integer 0-100),',
-    'description, suggested_action, requires_human_review (boolean),',
-    'insufficient_evidence (boolean).',
+    'description (one short sentence, max 300 chars), suggested_action (max 300 chars),',
+    'requires_human_review (boolean), insufficient_evidence (boolean).',
   ]
     .filter(Boolean)
     .join('\n');
