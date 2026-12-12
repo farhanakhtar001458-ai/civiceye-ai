@@ -1,29 +1,28 @@
-import rateLimit from 'express-rate-limit';
-import { loadConfig } from '../config';
+import type { NextFunction, Request, Response } from 'express';
 
 /**
- * Global API rate limiting (REQ-SEC-2). Auth-sensitive routes add a
- * stricter limiter on top in their own files.
+ * RATE LIMITING TEMPORARILY DISABLED (2026-12-12, per user request —
+ * rate-limit errors were blocking testing).
+ *
+ * Both factories now return a pass-through middleware so every call site
+ * (`apiRateLimiter()`, `strictRateLimiter(n)`) keeps working unchanged.
+ *
+ * TO RE-ENABLE (REQ-SEC-2): restore the express-rate-limit implementation
+ * from git history (last version: `git log -- server/src/middleware/rateLimit.ts`)
+ * and remove this comment. Config knobs already exist:
+ * RATE_LIMIT_WINDOW_MS / RATE_LIMIT_MAX in server/src/config.ts.
  */
-export function apiRateLimiter() {
-  const config = loadConfig();
-  return rateLimit({
-    windowMs: config.RATE_LIMIT_WINDOW_MS,
-    max: config.RATE_LIMIT_MAX,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Too many requests. Slow down and retry shortly.' },
-  });
+
+function passThrough(_req: Request, _res: Response, next: NextFunction): void {
+  next();
 }
 
-/** Stricter limiter for expensive/auth endpoints (10/min default). */
-export function strictRateLimiter(max = 10) {
-  const config = loadConfig();
-  return rateLimit({
-    windowMs: config.RATE_LIMIT_WINDOW_MS,
-    max,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Rate limit reached for this operation.' },
-  });
+/** Global API rate limiting — currently a no-op (see header comment). */
+export function apiRateLimiter() {
+  return passThrough;
+}
+
+/** Stricter limiter for expensive/auth endpoints — currently a no-op. */
+export function strictRateLimiter(_max = 10) {
+  return passThrough;
 }

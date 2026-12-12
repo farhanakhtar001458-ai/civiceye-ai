@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, marginTop: 6, lineHeight: 19 },
   scopeRow: { flexDirection: 'row', gap: 10, marginBottom: spacing.lg },
-  scopeBtn: { flex: 1, minHeight: 42 },
+  scopeBtn: { flex: 1, minHeight: 44 },
   notice: { alignItems: 'center' },
   noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10 },
   noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },

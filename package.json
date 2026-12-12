@@ -6,6 +6,7 @@
     "@expo/vector-icons": "^15.1.1",
     "@gluestack-ui/config": "^1.1.20",
     "@gluestack-ui/themed": "^1.1.73",
+    "@lottiefiles/dotlottie-react": "^0.13.5",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.2",

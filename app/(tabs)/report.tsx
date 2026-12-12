@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   changeImage: { marginTop: 8, minHeight: 40 },
   locRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   locLabel: { flex: 1, fontSize: 14, fontWeight: '500' },
-  locBtn: { minHeight: 36, paddingHorizontal: 14 },
+  locBtn: { minHeight: 40, paddingHorizontal: 14 },
   privacyNote: { fontSize: 12, marginTop: 10, lineHeight: 17 },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
   textarea: {

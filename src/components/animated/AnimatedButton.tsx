@@ -1,13 +1,15 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
+  View,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -17,18 +19,24 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
-import { motion, radius, useTheme } from '../../theme';
+import { buttonSizes, motion, radius, shadows, useTheme } from '../../theme';
 import { useMotionEnabled } from '../../hooks/useMotion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export type AnimatedButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type AnimatedButtonStatus = 'idle' | 'loading' | 'success' | 'error';
+export type AnimatedButtonSize = 'sm' | 'md' | 'lg';
 
 interface AnimatedButtonProps {
   label: string;
   onPress: () => void | Promise<void>;
   variant?: AnimatedButtonVariant;
+  /**
+   * sm 40px (dense rows/chips) · md 48px (default) · lg 54px (hero CTA).
+   * Research: HIG ≥44pt, Material ≥48dp, 44–48 standard, 52–56 hero.
+   */
+  size?: AnimatedButtonSize;
   status?: AnimatedButtonStatus;
   /** Label shown while status === 'loading'. */
   loadingLabel?: string;
@@ -45,14 +53,23 @@ interface AnimatedButtonProps {
 
 /**
  * The app's standard action button.
- * - Press: scale 0.96 spring response on the UI thread.
+ *
+ * Design (research: Apple HIG, WCAG 2.1, Material, 2026 color guidance):
+ * - One primary per view: solid accent gradient + white label (5.17:1–6.70:1),
+ *   colored elevation so it reads as raised on dark surfaces.
+ * - Secondary: outlined (btnBorder ≥3:1) — visibly weaker than primary.
+ * - Ghost: text-only for tertiary actions (Skip, Forgot password).
+ * - Danger: solid dangerFill (white 4.83:1) — never primary-styled.
+ * - Press: scale 0.97 spring + darken overlay (tactile feedback, 100–200ms).
  * - Loading: spinner + label swap; input locked (prevents double submit).
- * - Success/error: tinted status surface with a brief pop.
+ * - Disabled: 45% opacity, no elevation, still visible (no mystery-meat).
+ * - Success/error: accessible solid fills with a brief pop.
  */
 export function AnimatedButton({
   label,
   onPress,
   variant = 'primary',
+  size = 'md',
   status = 'idle',
   loadingLabel,
   disabled = false,
@@ -67,8 +84,12 @@ export function AnimatedButton({
   const motionEnabled = useMotionEnabled();
 
   const scale = useSharedValue(1);
+  const press = useSharedValue(0); // 0 rest → 1 pressed (darken overlay)
   const glow = useSharedValue(0);
-  const locked = status === 'loading' || disabled;
+  // Explicit `: boolean` annotations stop TS from narrowing `status` through
+  // these aliases (aliased-condition CFA), which breaks later comparisons.
+  const locked: boolean = status === 'loading' || disabled;
+  const dims = buttonSizes[size];
 
   // Brief pop when entering success/error state.
   useEffect(() => {
@@ -87,18 +108,22 @@ export function AnimatedButton({
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
-    opacity: 1 - glow.value * 0.12,
+    opacity: 1 - glow.value * 0.1,
   }));
+
+  const overlayStyle = useAnimatedStyle(() => ({ opacity: press.value * 0.16 }));
 
   const handlePressIn = useCallback(() => {
     if (locked || !motionEnabled) return;
-    scale.value = withSpring(0.96, motion.springSnappy);
-  }, [locked, motionEnabled, scale]);
+    scale.value = withSpring(0.97, motion.springSnappy);
+    press.value = withTiming(1, { duration: motion.quick });
+  }, [locked, motionEnabled, scale, press]);
 
   const handlePressOut = useCallback(() => {
     if (!motionEnabled) return;
     scale.value = withSpring(1, motion.spring);
-  }, [motionEnabled, scale]);
+    press.value = withTiming(0, { duration: motion.quick });
+  }, [motionEnabled, scale, press]);
 
   const handlePress = useCallback(async () => {
     if (locked) return; // double-submit guard
@@ -108,31 +133,53 @@ export function AnimatedButton({
     await onPress();
   }, [locked, haptic, onPress]);
 
+  // Loading keeps the resting fill so the button never flashes transparent.
+  const solidPrimary: boolean = variant === 'primary' && (status === 'idle' || status === 'loading');
+  const solidDanger: boolean = (variant === 'danger' || status === 'error') && status !== 'success';
+  const solidSuccess: boolean = status === 'success';
+
+  // Solid fills carry white labels at ≥4.5:1 (see tokens.ts).
   const bg =
-    status === 'success'
-      ? colors.success
+    solidSuccess
+      ? colors.successFill
       : status === 'error'
-        ? colors.danger
-        : variant === 'primary'
-          ? colors.accent
-          : variant === 'danger'
-            ? colors.danger
+        ? colors.dangerFill
+        : solidPrimary
+          ? colors.accentFill
+          : solidDanger
+            ? colors.dangerFill
             : 'transparent';
 
-  const border =
-    variant === 'secondary'
-      ? colors.glassBorder
-      : variant === 'ghost'
-        ? 'transparent'
-        : 'transparent';
-
   const fg =
-    variant === 'primary' || variant === 'danger' || status === 'success' || status === 'error'
+    solidPrimary || solidDanger || solidSuccess || status === 'error'
       ? '#FFFFFF'
-      : colors.textPrimary;
+      : variant === 'ghost'
+        ? colors.accent // ghost links read as interactive (4.99:1 dark / 4.81:1 light)
+        : colors.textPrimary;
 
   const showSpinner = status === 'loading';
   const displayLabel = showSpinner ? (loadingLabel ?? 'Please wait…') : label;
+
+  const content = (
+    <>
+      {showSpinner ? (
+        <ActivityIndicator color={fg} size="small" style={styles.spinner} />
+      ) : (
+        icon
+      )}
+      <Text
+        style={[styles.label, { color: fg, fontSize: dims.fontSize }, icon ? styles.labelWithIcon : null, textStyle]}
+        numberOfLines={1}
+      >
+        {displayLabel}
+      </Text>
+      {/* Press darken overlay — tactile feedback on every variant (research). */}
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, styles.pressOverlay, overlayStyle]}
+      />
+    </>
+  );
 
   return (
     <AnimatedPressable
@@ -146,42 +193,57 @@ export function AnimatedButton({
       disabled={locked}
       style={[
         styles.base,
-        { backgroundColor: bg, borderColor: border },
-        variant === 'secondary' && { backgroundColor: colors.inputBg, borderWidth: 1 },
-        variant === 'ghost' && { backgroundColor: 'transparent' },
+        { minHeight: dims.minHeight, paddingHorizontal: dims.paddingHorizontal },
+        variant === 'secondary' && {
+          backgroundColor: colors.inputBg,
+          borderColor: colors.btnBorder,
+          borderWidth: 1.5,
+        },
+        variant === 'ghost' && styles.ghost,
+        solidPrimary && shadows.actionBlue,
+        solidDanger && shadows.actionRed,
         locked && status !== 'loading' && styles.disabled,
         locked && status === 'loading' && styles.loading,
         animatedStyle,
         style,
       ]}
     >
-      {showSpinner ? (
-        <ActivityIndicator color={fg} size="small" style={styles.spinner} />
+      {solidPrimary ? (
+        // Gradient primary — depth without excess (research: restrained elevation).
+        <LinearGradient
+          colors={[colors.accent, colors.accentFillDeep]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
       ) : (
-        icon
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: bg }]} pointerEvents="none" />
       )}
-      <Text
-        style={[styles.label, { color: fg }, icon ? styles.labelWithIcon : null, textStyle]}
-        numberOfLines={1}
-      >
-        {displayLabel}
-      </Text>
+      {content}
     </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: 20,
+    borderRadius: radius.md, // one radius system: buttons 12 · cards 16 · chips pill
+    borderWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  ghost: {
+    backgroundColor: 'transparent',
+    minHeight: 40,
+  },
+  pressOverlay: {
+    backgroundColor: '#000',
+    borderRadius: radius.md,
   },
   label: {
-    fontSize: 16,
     fontWeight: '600',
     letterSpacing: 0.2,
   },
@@ -192,7 +254,9 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.45,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   loading: {
     opacity: 0.85,

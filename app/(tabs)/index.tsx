@@ -40,7 +40,7 @@ interface RecentActivity {
 }
 
 export default function Dashboard() {
-  const { colors, resolved } = useTheme();
+  const { colors } = useTheme();
   const motionEnabled = useMotionEnabled();
   const { session } = useAuth();
 
@@ -114,7 +114,7 @@ export default function Dashboard() {
         {/* Quick report CTA */}
         <Animated.View entering={motionEnabled ? FadeInDown.duration(340).delay(80) : undefined}>
           <LinearGradient
-            colors={[colors.accent, resolved === 'dark' ? '#1D4ED8' : '#1D4ED8']}
+            colors={[colors.accentFill, colors.accentFillDeep]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.cta}
