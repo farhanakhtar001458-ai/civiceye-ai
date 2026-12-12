@@ -20,9 +20,11 @@ export interface DiagnosticsReport {
     storageBucket: string;
     jwtSecretSet: boolean;
     key: Record<string, unknown>;
+    geminiKeySet: boolean;
   };
   rpc?: { ok: boolean; error?: string; rows?: number };
   storage?: { ok: boolean; error?: string };
+  gemini?: { ok: boolean; error?: string };
 }
 
 /**
@@ -78,6 +80,7 @@ export async function deepDiagnostics(): Promise<DiagnosticsReport> {
       storageBucket: config.STORAGE_BUCKET,
       jwtSecretSet: Boolean(config.SUPABASE_JWT_SECRET),
       key: describeKey(config.SUPABASE_SERVICE_ROLE_KEY),
+      geminiKeySet: Boolean(config.GEMINI_API_KEY),
     };
 
     try {
@@ -102,6 +105,25 @@ export async function deepDiagnostics(): Promise<DiagnosticsReport> {
       out.storage = list.error ? { ok: false, error: list.error.message } : { ok: true };
     } catch (e) {
       out.storage = { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+
+    // Gemini connectivity (read-only models list; never sends the key anywhere
+    // except Google's own endpoint). Missing key is reported, not an error —
+    // AI analysis degrades to the safe fallback category.
+    if (config.GEMINI_API_KEY) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(
+          config.GEMINI_API_KEY,
+        )}`;
+        const res = await withTimeout(fetch(url), 8000, 'gemini probe');
+        out.gemini = res.ok
+          ? { ok: true }
+          : { ok: false, error: `HTTP ${res.status} ${res.statusText}`.trim() };
+      } catch (e) {
+        out.gemini = { ok: false, error: e instanceof Error ? e.message : String(e) };
+      }
+    } else {
+      out.gemini = { ok: false, error: 'GEMINI_API_KEY not set (AI analysis uses fallback)' };
     }
   } catch (e) {
     out.status = 'error';

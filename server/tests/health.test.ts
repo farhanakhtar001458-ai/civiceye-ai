@@ -78,9 +78,32 @@ describe('deepDiagnostics', () => {
       urlHost: 'unit-test.supabase.co',
       jwtSecretSet: true,
       key: { kind: 'legacy-jwt' },
+      geminiKeySet: false,
     });
+    expect(out.gemini).toEqual({ ok: false, error: 'GEMINI_API_KEY not set (AI analysis uses fallback)' });
     expect(json).not.toContain(process.env.SUPABASE_SERVICE_ROLE_KEY);
     expect(json).not.toContain(process.env.SUPABASE_JWT_SECRET);
+  });
+
+  it('probes Gemini only when a key is configured, without leaking it', async () => {
+    process.env.GEMINI_API_KEY = 'fake-gemini-key-0123456789';
+    resetConfigCache();
+    mocks.rpc.mockResolvedValue({ data: [], error: null });
+    mocks.list.mockResolvedValue({ data: [], error: null });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, statusText: 'OK' });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const out = await deepDiagnostics();
+      expect(out.gemini).toEqual({ ok: true });
+      expect(out.config?.geminiKeySet).toBe(true);
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(String(fetchMock.mock.calls[0][0])).toContain('generativelanguage.googleapis.com');
+      expect(JSON.stringify(out)).not.toContain('fake-gemini-key-0123456789');
+    } finally {
+      vi.unstubAllGlobals();
+      delete process.env.GEMINI_API_KEY;
+      resetConfigCache();
+    }
   });
 
   it('surfaces Supabase errors from failed probes', async () => {
