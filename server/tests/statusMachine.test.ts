@@ -4,6 +4,7 @@ import {
   allowedTransitions,
   isReportStatus,
   isValidTransition,
+  shortestPath,
 } from '../src/services/statusMachine';
 
 describe('status machine', () => {
@@ -48,5 +49,30 @@ describe('status machine', () => {
       expect(Array.isArray(allowedTransitions(s))).toBe(true);
     }
     expect(allowedTransitions('Submitted')).toContain('Under Review');
+  });
+});
+
+describe('shortestPath', () => {
+  it('walks Submitted → In Progress in three steps', () => {
+    expect(shortestPath('Submitted', 'In Progress')).toEqual([
+      'Under Review',
+      'Accepted',
+      'In Progress',
+    ]);
+  });
+
+  it('walks Submitted → Accepted in two steps (auto-approve)', () => {
+    expect(shortestPath('Submitted', 'Accepted')).toEqual(['Under Review', 'Accepted']);
+  });
+
+  it('walks Accepted → Resolved in two steps', () => {
+    expect(shortestPath('Accepted', 'Resolved')).toEqual(['In Progress', 'Resolved']);
+  });
+
+  it('returns [] for same status and null when unreachable', () => {
+    expect(shortestPath('Resolved', 'Resolved')).toEqual([]);
+    // Nothing ever transitions back into Submitted — the only dead end.
+    expect(shortestPath('Rejected', 'Submitted')).toBeNull();
+    expect(shortestPath('Resolved', 'Submitted')).toBeNull();
   });
 });

@@ -8,12 +8,13 @@ import { requireAuth } from '../middleware/auth';
 import { strictRateLimiter } from '../middleware/rateLimit';
 import { HttpError } from '../middleware/error';
 import { processImage } from '../services/image';
-import { analyzeImage } from '../services/gemini';
+import { analyzeImage, compareWorkPhotos } from '../services/gemini';
 import {
   categoryHasSafetyImpact,
   computePriorityScore,
 } from '../services/scoring';
 import { findDuplicates, type ReportCandidate } from '../services/duplicates';
+import { shortestPath, type ReportStatus } from '../services/statusMachine';
 import { supabaseAdmin } from '../services/supabase';
 import { CATEGORIES } from '../schemas/ai';
 
@@ -63,6 +64,24 @@ reportsRouter.post(
       // 2. Duplicate candidates (same category is checked after AI; we query
       //    broadly by geo/time first, then filter in scoring).
       const geoCandidates = await fetchDuplicateCandidates(body.latitude, body.longitude);
+
+      // 2b. Progress-photo check: if this photo updates an EXISTING open
+      //     issue nearby, AI moves that report's status (In Progress /
+      //     Resolved) instead of creating a duplicate. Never blocks
+      //     submission — any failure falls through to the normal flow.
+      if (body.latitude !== undefined && body.longitude !== undefined) {
+        const progressUpdate = await tryProgressPhotoUpdate({
+          freshB64: processed.buffer.toString('base64'),
+          freshMime: processed.mimeType,
+          description: body.description,
+          latitude: body.latitude,
+          longitude: body.longitude,
+        });
+        if (progressUpdate) {
+          res.json(progressUpdate);
+          return;
+        }
+      }
 
       // 3. AI analysis — advisory, schema-validated, may fail safely.
       const ai = await analyzeImage({
@@ -158,10 +177,34 @@ reportsRouter.post(
         await supabaseAdmin().from('report_duplicates').insert(rows);
       }
 
+      // 7b. Auto-approve: AI-reviewed High/Critical reports skip the human
+      //     queue (two-step state machine: Submitted → Under Review →
+      //     Accepted). Medium/Low stay for admin review. Failure keeps the
+      //     report Submitted — never blocks the reporter.
+      let autoApproved = false;
+      if (scoreResult.level === 'High' || scoreResult.level === 'Critical') {
+        try {
+          for (const step of ['Under Review', 'Accepted'] as const) {
+            const { error: approveErr } = await supabaseAdmin().rpc('update_report_status', {
+              p_report_id: reportId,
+              p_new_status: step,
+              p_note: `Auto-approved by AI (priority ${scoreResult.level})`,
+              p_actor: null,
+              p_verify_resolution: false,
+            });
+            if (approveErr) throw approveErr;
+          }
+          autoApproved = true;
+        } catch (approveErr) {
+          console.error('[auto-approve] failed:', approveErr instanceof Error ? approveErr.message : approveErr);
+        }
+      }
+
       res.status(201).json({
         id: reportId,
         priority: scoreResult.level,
         priority_score: scoreResult.score,
+        auto_approved: autoApproved,
         ai_analysis: analysisPayload
           ? {
               category: analysisPayload.category,
@@ -225,6 +268,138 @@ async function fetchDuplicateCandidates(
   }));
 }
 
+interface OpenNearbyReport {
+  id: string;
+  category: string;
+  description: string | null;
+  status: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+/** Open (not Resolved/Rejected) reports within ~800m, nearest first. */
+async function fetchOpenNearby(latitude: number, longitude: number): Promise<OpenNearbyReport[]> {
+  const dLat = 0.007; // ~780m
+  const dLon = 0.007 / Math.max(0.1, Math.cos((latitude * Math.PI) / 180));
+  const { data, error } = await supabaseAdmin()
+    .from('reports')
+    .select('id, category, description, status, latitude, longitude')
+    .not('status', 'in', '("Resolved","Rejected")')
+    .gte('latitude', latitude - dLat)
+    .lte('latitude', latitude + dLat)
+    .gte('longitude', longitude - dLon)
+    .lte('longitude', longitude + dLon)
+    .limit(20);
+  if (error) return [];
+  const rows = (data ?? []) as OpenNearbyReport[];
+  const dist = (r: OpenNearbyReport) =>
+    (r.latitude ?? 999 - latitude) ** 2 + (r.longitude ?? 999 - longitude) ** 2;
+  return rows.sort((a, b) => dist(a) - dist(b));
+}
+
+interface ProgressPhotoInput {
+  freshB64: string;
+  freshMime: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * AI progress-photo pipeline: compare the fresh photo with nearby open
+ * issues; on a confident match, walk the status machine to In Progress or
+ * Resolved (verified resolution awards +20 pts via the RPC).
+ * Returns the API response payload, or null to fall through to a normal
+ * new-report submission.
+ */
+async function tryProgressPhotoUpdate(input: ProgressPhotoInput): Promise<Record<string, unknown> | null> {
+  try {
+    const nearby = await fetchOpenNearby(input.latitude, input.longitude);
+    if (nearby.length === 0) return null;
+
+    const { data: images } = await supabaseAdmin()
+      .from('report_images')
+      .select('report_id, storage_path, mime_type')
+      .in('report_id', nearby.map((n) => n.id));
+    const imageByReport = new Map(
+      (images ?? []).map((img) => [img.report_id as string, img as { storage_path: string; mime_type: string | null }]),
+    );
+
+    // Compare against at most the two nearest issues that have photos.
+    const candidates = nearby.filter((n) => imageByReport.has(n.id)).slice(0, 2);
+    for (const candidate of candidates) {
+      const imageRow = imageByReport.get(candidate.id)!;
+      const { data: blob } = await supabaseAdmin()
+        .storage.from(config.STORAGE_BUCKET)
+        .download(imageRow.storage_path);
+      if (!blob) continue;
+
+      const existingB64 = Buffer.from(await blob.arrayBuffer()).toString('base64');
+      const compare = await compareWorkPhotos({
+        existing: {
+          imageBase64: existingB64,
+          mimeType: imageRow.mime_type || 'image/jpeg',
+          category: candidate.category,
+          description: candidate.description ?? undefined,
+        },
+        fresh: {
+          imageBase64: input.freshB64,
+          mimeType: input.freshMime,
+          description: input.description,
+        },
+      });
+      if (!compare.ok) {
+        console.error('[progress-photo] compare failed:', compare.reason);
+        continue;
+      }
+      if (!compare.data.same_issue || compare.data.confidence < 0.6 || compare.data.work_status === 'none') {
+        continue;
+      }
+
+      const target: ReportStatus = compare.data.work_status === 'resolved' ? 'Resolved' : 'In Progress';
+      const path = shortestPath(candidate.status as ReportStatus, target);
+      if (!path || path.length === 0) continue;
+
+      const note =
+        target === 'Resolved'
+          ? 'AI progress photo: issue verified resolved'
+          : 'AI progress photo: work in progress detected';
+      let finalStatus = candidate.status;
+      for (const step of path) {
+        const { error } = await supabaseAdmin().rpc('update_report_status', {
+          p_report_id: candidate.id,
+          p_new_status: step,
+          p_note: note,
+          p_actor: null,
+          p_verify_resolution: step === 'Resolved',
+        });
+        if (error) {
+          console.error('[progress-photo] status step failed:', error.message);
+          break;
+        }
+        finalStatus = step;
+      }
+      if (finalStatus === candidate.status) continue; // nothing applied — try next
+
+      return {
+        id: candidate.id,
+        updated_existing: true,
+        status: finalStatus,
+        auto_approved: false,
+        ai_analysis: null,
+        message:
+          target === 'Resolved'
+            ? 'AI verified this existing issue is resolved — +20 points awarded to the reporter.'
+            : 'AI detected work in progress on an existing issue — status updated to In Progress.',
+      };
+    }
+    return null;
+  } catch (e) {
+    console.error('[progress-photo] failed:', e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------
 // GET /api/reports/public — sanitized, coarsened, filterable
 // ---------------------------------------------------------------
@@ -233,7 +408,7 @@ reportsRouter.get('/public', requireAuth, async (req, res, next) => {
     const { category, priority, status } = req.query;
     let query = supabaseAdmin()
       .from('reports')
-      .select('id, category, priority, status, latitude, longitude, created_at')
+      .select('id, category, priority, status, latitude, longitude, created_at, report_images(storage_path)')
       .order('created_at', { ascending: false })
       .limit(300);
 
@@ -245,18 +420,41 @@ reportsRouter.get('/public', requireAuth, async (req, res, next) => {
     const { data, error } = await query;
     if (error) throw new HttpError(502, 'Could not load public reports');
 
-    res.json(
-      (data ?? []).map((r) => ({
-        id: r.id,
-        category: r.category,
-        priority: r.priority,
-        status: r.status,
-        // Coarse public precision — never exact personal locations.
-        latitude: coarsen(r.latitude),
-        longitude: coarsen(r.longitude),
-        created_at: r.created_at,
-      })),
+    // Signed (expiring) thumbnails for map markers — private bucket stays private.
+    const rows = (data ?? []) as Array<{
+      id: string;
+      category: string;
+      priority: string;
+      status: string;
+      latitude: number | null;
+      longitude: number | null;
+      created_at: string;
+      report_images?: Array<{ storage_path: string }>;
+    }>;
+    const publicReports = await Promise.all(
+      rows.map(async (r) => {
+        let imageUrl: string | null = null;
+        const storagePath = r.report_images?.[0]?.storage_path;
+        if (storagePath) {
+          const { data: signed } = await supabaseAdmin()
+            .storage.from(config.STORAGE_BUCKET)
+            .createSignedUrl(storagePath, 3600);
+          imageUrl = signed?.signedUrl ?? null;
+        }
+        return {
+          id: r.id,
+          category: r.category,
+          priority: r.priority,
+          status: r.status,
+          // Coarse public precision — never exact personal locations.
+          latitude: coarsen(r.latitude),
+          longitude: coarsen(r.longitude),
+          created_at: r.created_at,
+          image_url: imageUrl,
+        };
+      }),
     );
+    res.json(publicReports);
   } catch (e) {
     next(e);
   }
@@ -340,7 +538,13 @@ reportsRouter.get('/:id', requireAuth, async (req, res, next) => {
             requires_human_review: analysisRes.data.requires_human_review,
           }
         : null,
-      status_history: historyRes.data ?? [],
+      // Normalized: the RPC stores from/to/changed_by; the client renders
+      // {status, changed_at, note} (raw rows rendered "Invalid Date").
+      status_history: (historyRes.data ?? []).map((h) => ({
+        status: h.to_status,
+        changed_at: h.created_at,
+        note: h.note,
+      })),
       duplicate_suggestions: (dupRes.data ?? []).map((d) => ({
         report_id:
           d.primary_report_id === id ? d.duplicate_report_id : d.primary_report_id,

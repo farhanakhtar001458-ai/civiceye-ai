@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,6 +35,7 @@ interface ReportDetails {
     requires_human_review?: boolean;
   } | null;
   status_history?: StatusEvent[];
+  is_owner?: boolean;
 }
 
 const STATUS_STEPS = [
@@ -196,6 +197,38 @@ export default function ReportDetailsScreen() {
           ) : null}
         </GlassCard>
 
+        {/* Location — where the issue was reported */}
+        {report.latitude != null && report.longitude != null ? (
+          <GlassCard style={styles.card} enterDelay={motionEnabled ? 140 : -1}>
+            <View style={styles.locRow}>
+              <Ionicons name="location" size={18} color={colors.accent} />
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary, flex: 1 }]}>
+                Location
+              </Text>
+              <AnimatedButton
+                testID="report-open-map"
+                label="Open in Maps"
+                variant="secondary"
+                size="sm"
+                onPress={() =>
+                  Linking.openURL(
+                    `https://www.openstreetmap.org/?mlat=${report.latitude}&mlon=${report.longitude}#map=17/${report.latitude}/${report.longitude}`,
+                  ).catch(() => undefined)
+                }
+              />
+            </View>
+            <Text style={[styles.locCoords, { color: colors.textSecondary }]} testID="report-coords">
+              {Number(report.latitude).toFixed(report.is_owner ? 5 : 3)},{' '}
+              {Number(report.longitude).toFixed(report.is_owner ? 5 : 3)}
+            </Text>
+            <Text style={[styles.locNote, { color: colors.textMuted }]}>
+              {report.is_owner
+                ? 'Coordinates as captured at submission (approximate public location — never your exact live position).'
+                : 'Approximate public location (~110 m) — exact positions are never shown.'}
+            </Text>
+          </GlassCard>
+        ) : null}
+
         {/* Status timeline */}
         <GlassCard style={styles.card} enterDelay={motionEnabled ? 160 : -1}>
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Status history</Text>
@@ -317,6 +350,9 @@ const styles = StyleSheet.create({
   actionText: { fontSize: 13, flex: 1, lineHeight: 19 },
   reviewNote: { fontSize: 12, fontWeight: '600', marginTop: 10 },
   sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 14 },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  locCoords: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  locNote: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   timeline: { alignItems: 'flex-start' },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
   timelineLine: { width: 2, height: 28, marginLeft: 6 },

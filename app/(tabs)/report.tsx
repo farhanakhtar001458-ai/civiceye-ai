@@ -193,7 +193,7 @@ export default function ReportIssue() {
             <Animated.View entering={FadeIn.duration(motion.standard)} exiting={FadeOut} style={styles.stateWrap}>
               <GlassCard style={styles.stateCard} enterDelay={-1}>
                 <SuccessAnimation
-                  message="Report submitted"
+                  message={result.updated_existing ? 'Existing issue updated' : 'Report submitted'}
                   onFinish={() => undefined}
                 />
                 <View style={[styles.reportIdBox, { backgroundColor: colors.accentSoft }]}>
@@ -202,10 +202,15 @@ export default function ReportIssue() {
                     {result.id}
                   </Text>
                 </View>
-                {result.ai_analysis ? (
+                {result.message ? (
+                  <Text style={[styles.aiHint, { color: colors.textSecondary }]} testID="report-outcome">
+                    {result.message}
+                  </Text>
+                ) : result.ai_analysis ? (
                   <Text style={[styles.aiHint, { color: colors.textSecondary }]}>
                     AI classified this as “{result.ai_analysis.category}” (
                     {Math.round(result.ai_analysis.confidence * 100)}% confidence).
+                    {result.auto_approved ? ' AI auto-approved (high priority).' : ''}
                   </Text>
                 ) : (
                   <Text style={[styles.aiHint, { color: colors.textSecondary }]}>
