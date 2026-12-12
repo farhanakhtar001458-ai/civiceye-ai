@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -8,6 +8,7 @@ import { radius, spacing, useTheme, type ThemeMode } from '../../src/theme';
 import { AnimatedButton, GlassCard, GlassModal, Screen } from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
+import { supabase } from '../../src/lib/supabase';
 
 export default function Profile() {
   const { colors, mode, resolved, setMode } = useTheme();
@@ -15,8 +16,30 @@ export default function Profile() {
   const { session, signOut } = useAuth();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const user = session?.user;
+
+  // admin_roles RLS lets a user read only their own row.
+  useEffect(() => {
+    const uid = user?.id;
+    if (!supabase || !uid) {
+      setIsAdmin(false);
+      return;
+    }
+    let alive = true;
+    void supabase
+      .from('admin_roles')
+      .select('role')
+      .eq('user_id', uid)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive) setIsAdmin(data?.role === 'admin' || data?.role === 'moderator');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [user?.id]);
   const displayName = String(user?.user_metadata?.display_name ?? 'CivicEye user');
   const email = user?.email ?? '';
   const initials = displayName
@@ -112,6 +135,16 @@ export default function Profile() {
           testID="profile-notifications"
           colors={colors}
         />
+        {isAdmin ? (
+          <MenuRow
+            icon="shield-checkmark-outline"
+            label="Admin panel"
+            tone={colors.accent}
+            onPress={() => router.push('/admin')}
+            testID="profile-admin"
+            colors={colors}
+          />
+        ) : null}
         <MenuRow
           icon="document-text-outline"
           label="My reports"
