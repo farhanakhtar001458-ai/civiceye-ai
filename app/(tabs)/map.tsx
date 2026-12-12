@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, UrlTile, PROVIDER_DEFAULT } from '../../src/lib/maps';
+import { TILE_URL_TEMPLATE, TILE_ATTRIBUTION } from '../../src/lib/mapTiles';
 import * as Location from 'expo-location';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -152,9 +153,9 @@ export default function ExploreMap() {
           showsMyLocationButton={false}
           onPress={() => setSelected(null)}
         >
-          {/* OpenStreetMap tiles — no Google Maps API key required. */}
+          {/* Geoapify styled tiles (key set) or plain OSM — shared source. */}
           <UrlTile
-            urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            urlTemplate={TILE_URL_TEMPLATE}
             maximumZ={19}
             flipY={false}
           />
@@ -193,6 +194,11 @@ export default function ExploreMap() {
             </Marker>
           ))}
         </MapView>
+
+        {/* Tile-source attribution — mandatory for Geoapify free plan & OSM. */}
+        <Text style={styles.attribution} numberOfLines={1}>
+          {TILE_ATTRIBUTION}
+        </Text>
 
         {/* Filter chips — real filtering over loaded data. */}
         <Animated.View entering={FadeInDown.duration(300)} style={styles.filters}>
@@ -308,6 +314,19 @@ export default function ExploreMap() {
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: 0 },
   mapWrap: { flex: 1 },
+  attribution: {
+    position: 'absolute',
+    right: spacing.sm,
+    bottom: spacing.sm,
+    fontSize: 9,
+    color: '#333',
+    backgroundColor: 'rgba(255,255,255,0.75)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    overflow: 'hidden',
+    maxWidth: '80%',
+  },
   filters: { position: 'absolute', top: spacing.lg, left: spacing.lg, right: spacing.lg },
   filterCard: { paddingVertical: 12 },
   filterHead: { fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 6 },
