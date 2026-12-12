@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, UrlTile, PROVIDER_DEFAULT } from '../../src/lib/maps';
 import * as Location from 'expo-location';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -20,6 +20,8 @@ interface PublicReport {
   category: string;
   priority: string;
   status: string;
+  /** Expiring signed URL of the report photo (private bucket). */
+  image_url?: string | null;
 }
 
 type PriorityFilter = 'all' | 'Critical' | 'High' | 'Medium' | 'Low';
@@ -51,6 +53,8 @@ export default function ExploreMap() {
   const [priority, setPriority] = useState<PriorityFilter>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [selected, setSelected] = useState<PublicReport | null>(null);
+  /** Reverse-geocoded place names ("kaha se submit hua hai") per report. */
+  const [places, setPlaces] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     if (!isApiConfigured()) {
@@ -106,6 +110,37 @@ export default function ExploreMap() {
   const statusTone = (s: string) =>
     s === 'Resolved' ? colors.success : s === 'Rejected' ? colors.danger : colors.warning;
 
+  // Resolve a human-readable place for the selected marker (OSM Nominatim,
+  // on-demand per tap; falls back to approximate coordinates).
+  const resolvePlace = useCallback(
+    async (r: PublicReport) => {
+      if (places[r.id]) return;
+      const fallback = `${r.latitude.toFixed(3)}, ${r.longitude.toFixed(3)} (approx.)`;
+      setPlaces((p) => ({ ...p, [r.id]: 'Locating…' }));
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${r.latitude}&lon=${r.longitude}&zoom=16`,
+        );
+        const json = (await res.json()) as {
+          address?: Record<string, string>;
+          display_name?: string;
+        };
+        const a = json.address ?? {};
+        const place = [a.suburb || a.neighbourhood || a.locality || a.road, a.city || a.town || a.state]
+          .filter(Boolean)
+          .join(', ');
+        setPlaces((p) => ({ ...p, [r.id]: place || json.display_name?.split(',').slice(0, 2).join(', ') || fallback }));
+      } catch {
+        setPlaces((p) => ({ ...p, [r.id]: fallback }));
+      }
+    },
+    [places],
+  );
+
+  useEffect(() => {
+    if (selected) void resolvePlace(selected);
+  }, [selected, resolvePlace]);
+
   return (
     <Screen padded={false} style={styles.screen}>
       <View style={styles.mapWrap}>
@@ -130,21 +165,31 @@ export default function ExploreMap() {
               onPress={() => setSelected(r)}
               tracksViewChanges={false}
             >
-              <View
-                style={[
-                  styles.marker,
-                  {
-                    backgroundColor:
-                      r.priority === 'Critical' || r.priority === 'High' ? colors.danger : colors.accent,
-                  },
-                ]}
-              >
-                <Ionicons
-                  name={CATEGORY_ICONS[r.category] ?? 'pin'}
-                  size={14}
-                  color="#FFF"
+              {r.image_url ? (
+                /* Chota photo marker — every issue shows its actual photo. */
+                <Image
+                  source={{ uri: r.image_url }}
+                  style={[
+                    styles.markerPhoto,
+                    {
+                      borderColor:
+                        r.priority === 'Critical' || r.priority === 'High' ? colors.danger : colors.accent,
+                    },
+                  ]}
                 />
-              </View>
+              ) : (
+                <View
+                  style={[
+                    styles.marker,
+                    {
+                      backgroundColor:
+                        r.priority === 'Critical' || r.priority === 'High' ? colors.danger : colors.accent,
+                    },
+                  ]}
+                >
+                  <Ionicons name={CATEGORY_ICONS[r.category] ?? 'pin'} size={14} color="#FFF" />
+                </View>
+              )}
             </Marker>
           ))}
         </MapView>
@@ -215,8 +260,15 @@ export default function ExploreMap() {
       <GlassModal visible={!!selected} onClose={() => setSelected(null)} testID="map-report-sheet">
         {selected ? (
           <View>
+            {selected.image_url ? (
+              <Image
+                source={{ uri: selected.image_url }}
+                style={styles.sheetImage}
+                resizeMode="cover"
+                testID="map-sheet-photo"
+              />
+            ) : null}
             <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>
-              {CATEGORY_ICONS[selected.category] ? '' : ''}
               {selected.category}
             </Text>
             <View style={styles.sheetMeta}>
@@ -227,7 +279,13 @@ export default function ExploreMap() {
                 <Text style={[styles.pillText, { color: statusTone(selected.status) }]}>{selected.status}</Text>
               </View>
             </View>
-            <Text style={[styles.sheetBody, { color: colors.textSecondary }]}>
+            <View style={styles.placeRow}>
+              <Ionicons name="location" size={15} color={colors.accent} />
+              <Text style={[styles.placeText, { color: colors.textSecondary }]} numberOfLines={2} testID="map-sheet-place">
+                {places[selected.id] ?? 'Locating…'}
+              </Text>
+            </View>
+            <Text style={[styles.sheetBody, { color: colors.textMuted }]}>
               Location shown at approximate public precision.
             </Text>
             <AnimatedButton
@@ -272,6 +330,23 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFF',
   },
+  markerPhoto: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 3,
+    borderColor: '#FFF',
+    backgroundColor: '#1E293B',
+  },
+  sheetImage: {
+    width: '100%',
+    height: 150,
+    borderRadius: radius.md,
+    marginBottom: spacing.sm,
+    backgroundColor: '#0F172A',
+  },
+  placeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: spacing.sm },
+  placeText: { fontSize: 13, lineHeight: 18, flex: 1, fontWeight: '600' },
   sheetTitle: { fontSize: 19, fontWeight: '800' },
   sheetMeta: { flexDirection: 'row', gap: 8, marginTop: 12 },
   pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full },

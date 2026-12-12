@@ -17,6 +17,14 @@ export interface SubmitReportResult {
     suggested_action?: string;
     requires_human_review?: boolean;
   } | null;
+  /** True when the photo updated an existing nearby issue instead of creating a new report. */
+  updated_existing?: boolean;
+  /** Current status after an update (progress-photo match) or auto-approval. */
+  status?: string;
+  /** True when AI auto-approved a High/Critical priority report. */
+  auto_approved?: boolean;
+  /** Human-readable outcome for the success screen. */
+  message?: string;
 }
 
 export interface SubmitReportInput {

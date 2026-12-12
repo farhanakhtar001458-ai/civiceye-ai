@@ -27,6 +27,9 @@ import { nextActions, statusToneKey, type StatusAction } from '../src/lib/report
 
 const FILTERS = ['', 'Submitted', 'Under Review', 'Accepted', 'In Progress', 'Resolved', 'Rejected'] as const;
 
+/** Owner-only access: the admin page opens for this login and nobody else. */
+const ADMIN_EMAIL = 'farhanakhtar001458@gmail.com';
+
 export default function AdminPanel() {
   const { colors } = useTheme();
   const motionEnabled = useMotionEnabled();
@@ -46,8 +49,15 @@ export default function AdminPanel() {
     if (!authLoading && !session) router.replace('/(auth)/login');
   }, [authLoading, session]);
 
+  const email = session?.user?.email?.toLowerCase();
+
   const load = useCallback(
     async (silent = false) => {
+      // Owner-only page — never even fetch the queue for other accounts.
+      if (email !== ADMIN_EMAIL) {
+        setLoading(false);
+        return;
+      }
       if (!isApiConfigured()) {
         setError('api-unconfigured');
         setLoading(false);
@@ -68,7 +78,7 @@ export default function AdminPanel() {
         if (!silent) setLoading(false);
       }
     },
-    [session?.access_token, filter],
+    [session?.access_token, filter, email],
   );
 
   useEffect(() => {
@@ -121,15 +131,15 @@ export default function AdminPanel() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {forbidden ? (
+        {forbidden || email !== ADMIN_EMAIL ? (
           <GlassCard style={styles.notice} enterDelay={-1}>
             <Ionicons name="lock-closed" size={30} color={colors.danger} />
             <Text style={[styles.noticeTitle, { color: colors.textPrimary }]}>
-              Administrator access required
+              Restricted admin page
             </Text>
             <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>
-              This account doesn't have the admin role. Ask an administrator to grant it, then sign
-              in again.
+              This page only opens for the owner account ({ADMIN_EMAIL}). Sign in with that account
+              to review reports.
             </Text>
             <AnimatedButton
               testID="admin-forbidden-back"

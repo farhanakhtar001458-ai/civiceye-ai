@@ -2,7 +2,7 @@
  * API client behavior: timeouts/retries/status handling — the contract the
  * whole app depends on for safe network failure + retry semantics.
  */
-import { ApiError, apiFetch } from '../src/api/client';
+import { ApiError, apiFetch, setTokenRefresher } from '../src/api/client';
 
 const ok = (data: unknown) =>
   Promise.resolve({
@@ -71,5 +71,43 @@ describe('apiFetch', () => {
       expect(fresh('/api/ping')).rejects.toThrow('not configured');
     });
     process.env.EXPO_PUBLIC_API_URL = original;
+  });
+});
+
+describe('apiFetch auth refresh (intermittent 401 fix)', () => {
+  afterEach(() => {
+    setTokenRefresher(null);
+  });
+
+  it('refreshes the token once on 401 and retries with the fresh token', async () => {
+    setTokenRefresher(async () => 'fresh-token');
+    const spy = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        json: () => Promise.resolve({ error: 'Missing authorization token' }),
+      } as Response)
+      .mockResolvedValueOnce(ok({ retried: true }));
+
+    const res = await apiFetch<{ retried: boolean }>('/api/ping', { token: 'stale-token' });
+    expect(res).toEqual({ retried: true });
+    expect(spy).toHaveBeenCalledTimes(2);
+    const secondInit = spy.mock.calls[1][1] as RequestInit;
+    expect((secondInit.headers as Record<string, string>).Authorization).toBe('Bearer fresh-token');
+  });
+
+  it('throws the original 401 when refresh yields no token', async () => {
+    setTokenRefresher(async () => null);
+    jest.spyOn(global, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: () => Promise.resolve({ error: 'Missing authorization token' }),
+    } as Response);
+
+    await expect(apiFetch('/api/ping', { token: 'stale-token' })).rejects.toThrow(
+      'Missing authorization token',
+    );
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 });

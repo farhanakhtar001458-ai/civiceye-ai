@@ -68,3 +68,40 @@ export function parseAiAnalysis(raw: unknown): { ok: true; data: AiAnalysis } | 
 
   return { ok: true, data };
 }
+
+/** ---------------------------------------------------------------
+ * Progress-photo comparison (AI auto status updates).
+ * Two photos: A = existing issue, B = fresh photo from the area.
+ * --------------------------------------------------------------- */
+export const workCompareSchema = z.object({
+  same_issue: z.boolean(),
+  work_status: z.enum(['none', 'in_progress', 'resolved']),
+  confidence: z.number().min(0).max(1),
+  reason: z.string().min(1).max(300),
+});
+
+export type WorkCompare = z.infer<typeof workCompareSchema>;
+
+/** Validates a raw work-comparison response — same strictness as analysis. */
+export function parseWorkCompare(raw: unknown): { ok: true; data: WorkCompare } | { ok: false; error: string } {
+  const json =
+    typeof raw === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(raw) as unknown;
+          } catch {
+            return null;
+          }
+        })()
+      : raw;
+
+  if (json === null || typeof json !== 'object') {
+    return { ok: false, error: 'AI response was not a JSON object' };
+  }
+
+  const result = workCompareSchema.safeParse(json);
+  if (!result.success) {
+    return { ok: false, error: `AI response failed schema: ${result.error.issues[0]?.message ?? 'unknown'}` };
+  }
+  return { ok: true, data: result.data };
+}

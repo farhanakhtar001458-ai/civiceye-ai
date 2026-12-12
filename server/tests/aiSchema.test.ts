@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAiAnalysis } from '../src/schemas/ai';
+import { parseAiAnalysis, parseWorkCompare } from '../src/schemas/ai';
 
 const valid = {
   category: 'Pothole',
@@ -70,5 +70,33 @@ describe('parseAiAnalysis (strict AI output schema)', () => {
     expect(parseAiAnalysis([valid]).ok).toBe(false);
     expect(parseAiAnalysis('Pothole').ok).toBe(false);
     expect(parseAiAnalysis(null).ok).toBe(false);
+  });
+});
+
+describe('parseWorkCompare (progress photos)', () => {
+  const valid = {
+    same_issue: true,
+    work_status: 'in_progress',
+    confidence: 0.82,
+    reason: 'Same junction, fresh asphalt work visible.',
+  };
+
+  it('accepts a valid comparison', () => {
+    const r = parseWorkCompare(valid);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.data.work_status).toBe('in_progress');
+  });
+
+  it('rejects unknown work_status values', () => {
+    expect(parseWorkCompare({ ...valid, work_status: 'finished' }).ok).toBe(false);
+  });
+
+  it('rejects out-of-range confidence', () => {
+    expect(parseWorkCompare({ ...valid, confidence: 1.4 }).ok).toBe(false);
+  });
+
+  it('rejects non-objects', () => {
+    expect(parseWorkCompare('resolved').ok).toBe(false);
+    expect(parseWorkCompare(null).ok).toBe(false);
   });
 });
