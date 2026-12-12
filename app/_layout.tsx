@@ -34,6 +34,7 @@ function RootStack() {
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="report/[id]" options={screenTransition.card} />
         <Stack.Screen name="notifications" options={screenTransition.modal} />
+        <Stack.Screen name="admin" options={screenTransition.card} />
       </Stack>
     </>
   );
