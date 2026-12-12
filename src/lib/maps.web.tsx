@@ -7,8 +7,10 @@
  * - Google Maps JS API when EXPO_PUBLIC_GOOGLE_MAPS_API_KEY is set
  *   (real pan/zoom, Google tiles). We only switch to Google after its
  *   `tilesloaded` event fires — an invalid/missing key silently keeps the
- *   OpenStreetMap fallback, so the map is NEVER broken.
- * - OpenStreetMap raster tiles otherwise (zero dependencies, no key).
+ *   fallback below, so the map is NEVER broken.
+ * - Geoapify raster tiles when EXPO_PUBLIC_GEOAPIFY_API_KEY is set
+ *   (styled OSM, see lib/mapTiles.ts); plain OpenStreetMap otherwise.
+ *   Both fallbacks are zero-dependency and key-optional.
  *
  * The component surface matches native maps.tsx: MapView, Marker, UrlTile,
  * PROVIDER_DEFAULT — app/(tabs)/map.tsx is provider-agnostic.
@@ -18,6 +20,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { tileUrl, TILE_ATTRIBUTION } from './mapTiles';
 
 export const PROVIDER_DEFAULT = 'default';
 
@@ -243,8 +246,8 @@ export default function WebMapView({ style, region, onPress, children }: MapView
         tiles.push(
           <img
             key={`${tx}-${ty}`}
-            // OSM tile usage policy requires attribution (shown below).
-            src={`https://tile.openstreetmap.org/${zoom}/${urlX}/${ty}.png`}
+            // Attribution badge below satisfies OSM/Geoapify tile policies.
+            src={tileUrl(zoom, urlX, ty)}
             alt=""
             draggable={false}
             style={{
@@ -314,7 +317,7 @@ export default function WebMapView({ style, region, onPress, children }: MapView
             overflow: 'hidden',
           }}
         >
-          © OpenStreetMap
+          {TILE_ATTRIBUTION}
         </Text>
       ) : null}
     </Pressable>
