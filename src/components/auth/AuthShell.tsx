@@ -25,6 +25,14 @@ export function AuthShell({ title, children }: AuthShellProps) {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      {/* Neumorphic painted base — same diagonal as every Screen. */}
+      <LinearGradient
+        colors={colors.backgroundGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
       {/* Aurora glows — signature of the reference design. */}
       <LinearGradient
         pointerEvents="none"

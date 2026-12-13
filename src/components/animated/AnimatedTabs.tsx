@@ -44,13 +44,20 @@ export function AnimatedTabs({ state, descriptors, navigateToTab, insets }: Bott
     };
   });
 
+  // Neumorphic rim: bright top-left, dark bottom-right (floating bar reads
+  // as an extruded pill).
+  const edge = resolved === 'dark' ? liquid.edge.dark : liquid.edge.light;
+
   return (
     <View
       style={[
         styles.bar,
         {
           backgroundColor: colors.tabBar,
-          borderColor: colors.glassBorder,
+          borderTopColor: edge.top,
+          borderLeftColor: edge.left,
+          borderRightColor: edge.right,
+          borderBottomColor: edge.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
         },
         shadows.soft,

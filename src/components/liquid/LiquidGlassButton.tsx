@@ -51,6 +51,7 @@ export function LiquidGlassButton({
   const scale = useSharedValue(1);
   const bloom = useSharedValue(0); // 0 → 1 radial light expansion
   const sweep = useSharedValue(0); // specular reflection pass
+  const shade = useSharedValue(0); // neumorphic press-in darkening
 
   const press = useCallback(() => {
     if (disabled) return;
@@ -59,26 +60,30 @@ export function LiquidGlassButton({
       scale.value = withTiming(liquid.pressScale, { duration: liquid.timing.press });
       bloom.value = withTiming(1, { duration: liquid.timing.press });
       sweep.value = withTiming(1, { duration: liquid.timing.release });
+      shade.value = withTiming(1, { duration: liquid.timing.press });
     } else {
       scale.value = liquid.pressScale;
       bloom.value = 1;
       sweep.value = 1;
+      shade.value = 1;
     }
     onPress();
-  }, [disabled, haptic, motionEnabled, onPress, scale, bloom, sweep]);
+  }, [disabled, haptic, motionEnabled, onPress, scale, bloom, sweep, shade]);
 
   const release = useCallback(() => {
     if (motionEnabled) {
       scale.value = withSpring(1, motion.springSnappy);
       bloom.value = withTiming(0, { duration: liquid.timing.release });
       sweep.value = withTiming(0, { duration: liquid.timing.release });
+      shade.value = withTiming(0, { duration: liquid.timing.release });
     } else {
       cancelAnimation(scale);
       scale.value = 1;
       bloom.value = 0;
       sweep.value = 0;
+      shade.value = 0;
     }
-  }, [motionEnabled, scale, bloom, sweep]);
+  }, [motionEnabled, scale, bloom, sweep, shade]);
 
   const surfaceStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const bloomStyle = useAnimatedStyle(() => ({
@@ -86,6 +91,8 @@ export function LiquidGlassButton({
     transform: [{ scale: 0.4 + bloom.value * 1.6 }],
   }));
   const sweepStyle = useAnimatedStyle(() => ({ opacity: (1 - Math.abs(sweep.value * 2 - 1)) * 0.45 }));
+  // Neumorphic press-in: the well deepens while held.
+  const shadeStyle = useAnimatedStyle(() => ({ opacity: shade.value * 0.12 }));
 
   const dimension = circular && size ? { width: size, height: size, borderRadius: size / 2 } : null;
 
@@ -107,6 +114,11 @@ export function LiquidGlassButton({
           accessibilityLabel={accessibilityLabel}
           style={styles.press}
         >
+          {/* Press-in darkening (neumorphic depth on hold). */}
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, styles.shade, shadeStyle]}
+          />
           {/* Radial light bloom — stays inside the button bounds. */}
           <Animated.View pointerEvents="none" style={[styles.bloom, bloomStyle]}>
             <View style={[styles.bloomDot, { backgroundColor: colors.glassHighlight }]} />
@@ -150,6 +162,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bloomDot: { width: 64, height: 64, borderRadius: 32 },
+  shade: { backgroundColor: 'rgba(0,0,0,1)' },
   sweepWrap: { overflow: 'hidden' },
   disabled: { opacity: 0.45 },
 });
