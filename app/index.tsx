@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   logoBadge: {
     width: 104,
     height: 104,
-    borderRadius: 30,
+    borderRadius: 28, // hero scale (was 30 — off-scale)
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#3B82F6',

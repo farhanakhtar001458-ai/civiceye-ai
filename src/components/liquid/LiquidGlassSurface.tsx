@@ -34,7 +34,7 @@ interface LiquidGlassSurfaceProps {
  */
 export function LiquidGlassSurface({
   level = 2,
-  radius = level === 4 ? liquid.radius.nav : level === 3 ? liquid.radius.control : liquid.radius.card,
+  radius = level === 4 ? liquid.radius.nav : level === 3 ? liquid.radius.pill : liquid.radius.card,
   intensity,
   sheen = true,
   reflection = true,

@@ -98,7 +98,7 @@ export function GlassModal({
           style={[
             styles.sheet,
             placement === 'center' && styles.centered,
-            { backgroundColor: colors.surface, borderColor: colors.glassBorder },
+            { backgroundColor: colors.surface, borderColor: colors.border }, // hairline defines the sheet on white
             shadows.card,
             sheetStyle,
             style,
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   centered: {
     margin: 24,
-    borderRadius: radius.card, // softer neumorphic dialog corners (28)
+    borderRadius: radius.xl, // dialog scale (research: sheets/modals 24–28)
     alignSelf: 'center',
     maxWidth: 480,
     width: '100%',

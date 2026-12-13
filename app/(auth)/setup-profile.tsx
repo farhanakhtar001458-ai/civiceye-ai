@@ -118,7 +118,7 @@ export default function SetupProfile() {
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xl },
   header: { alignItems: 'center', marginBottom: 24 },
-  icon: { width: 68, height: 68, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 68, height: 68, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 26, fontWeight: '800', marginTop: 16, letterSpacing: -0.5 },
   subtitle: { fontSize: 14, textAlign: 'center', marginTop: 6, paddingHorizontal: 24 },
   form: { width: '100%' },

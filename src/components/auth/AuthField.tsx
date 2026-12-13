@@ -115,7 +115,7 @@ export function AuthField({
 const styles = StyleSheet.create({
   row: {
     height: 54,
-    borderRadius: radius.xl, // softer neumorphic well (20)
+    borderRadius: radius.md, // input scale (research: controls 8–12)
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',

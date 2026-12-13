@@ -100,7 +100,7 @@ export function LiquidGlassButton({
     <Animated.View style={[styles.wrap, dimension, disabled && styles.disabled, surfaceStyle, style]}>
       <LiquidGlassSurface
         level={3}
-        radius={circular && size ? size / 2 : liquid.radius.control}
+        radius={circular && size ? size / 2 : liquid.radius.pill}
         reflection={false}
         style={dimension ?? styles.pill}
       >

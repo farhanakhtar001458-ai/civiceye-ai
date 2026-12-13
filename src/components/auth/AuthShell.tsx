@@ -40,11 +40,11 @@ export function AuthShell({ title, children }: AuthShellProps) {
         colors={
           resolved === 'light'
             ? [
-                // Extremely subtle warm-ivory diffusion (spec §2 background).
-                'rgba(255,255,255,0)',
-                'rgba(255,255,255,0.35)',
-                'rgba(243,240,233,0.65)',
-                'rgba(231,226,216,0.85)',
+                // Cool white-blue diffusion — glass substrate on white.
+                'rgba(46,95,176,0)',
+                'rgba(46,95,176,0.04)',
+                'rgba(147,197,253,0.10)',
+                'rgba(219,234,254,0.40)',
               ]
             : [
                 'rgba(10,20,40,0)',

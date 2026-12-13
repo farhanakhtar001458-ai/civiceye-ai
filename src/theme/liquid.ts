@@ -4,9 +4,9 @@
  * Glass depth levels (spec §2):
  *  L1 background glass · L2 standard cards · L3 interactive buttons ·
  *  L4 floating navigation & overlays.
- * Blur range 18–28px, border 1px rgba(255,255,255,0.65), white fill 42–60%
- * (light theme fill lives in tokens.ts `glass`), card radius 24–32,
- * button radius 40–60 (pill = radius.full).
+ * Blur range 14–24px (research: cards 12–20, headers 8–12, modals 20–30 —
+ * above 30 adds cost, not quality). Radius step scale: inline 8 · control 12 ·
+ * card 24 · nav 20 · sheet 28 · pill for tap-targets.
  *
  * Motion (spec §13): press 100–150ms · release 250–350ms · icon 200–400ms ·
  * card 250–400ms · page 300–450ms — expressed via reanimated springs/timings
@@ -14,35 +14,38 @@
  */
 export const liquid = {
   blur: {
-    level1: 18,
-    level2: 22,
-    level3: 26,
-    level4: 28,
+    level1: 14,
+    level2: 16,
+    level3: 20,
+    level4: 24,
   },
   radius: {
-    card: 28, // spec 24–32 — softer neumorphic corners
-    cardLarge: 32,
-    control: 999,
-    nav: 28,
+    inline: 8, // chips, tags, nested thumbs (concentric in cards: 24−16)
+    control: 12, // inputs, small controls
+    card: 24, // major cards/surfaces (spec 24–32)
+    cardLarge: 28, // sheets/hero
+    nav: 20, // floating bars
+    sheet: 28, // modal sheets
+    pill: 999, // "tap me" capsules only
   },
   border: 'rgba(255,255,255,0.65)',
   /**
-   * Neumorphic edge lighting (spec §1 "Soft Neumorphism"): bright top-left
-   * rim + darker bottom-right hairline on the same 1px border, layered over
-   * the ambient shadow → an embossed "pressed-out" card.
+   * Glass edge (research: a lit top-left rim + faint bottom hairline reads
+   * as a real pane; the bottom line must stay whisper-light — a dark
+   * hairline on white looks like dirt at the corners).
    */
   edge: {
     light: {
       top: 'rgba(255,255,255,0.95)',
       left: 'rgba(255,255,255,0.85)',
-      right: 'rgba(255,255,255,0.50)',
-      bottom: 'rgba(23,23,23,0.10)',
+      right: 'rgba(255,255,255,0.55)',
+      bottom: 'rgba(23,23,23,0.06)',
     },
     dark: {
-      top: 'rgba(255,255,255,0.22)',
-      left: 'rgba(255,255,255,0.16)',
-      right: 'rgba(255,255,255,0.08)',
-      bottom: 'rgba(0,0,0,0.45)',
+      top: 'rgba(255,255,255,0.20)',
+      left: 'rgba(255,255,255,0.14)',
+      right: 'rgba(255,255,255,0.07)',
+      bottom: 'rgba(0,0,0,0.35)',
     },
   },
   /** Spec press curve: scale ~0.96, spring release. */
