@@ -7,6 +7,8 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import { ThemeProvider, useTheme, darkColors, lightColors } from '../src/theme';
 import { screenTransition } from '../src/components';
+// Liquid Glass kit stylesheet (web) — native resolves the no-op stub.
+import '../src/styles/kit-css';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
