@@ -65,6 +65,7 @@ export default function Notifications() {
 
   return (
     <Screen>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined} style={styles.head}>
         <AnimatedButton
           testID="notifications-back"
@@ -145,11 +146,13 @@ export default function Notifications() {
           </Animated.View>
         ))
       )}
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: { paddingBottom: spacing.xxxl + 16 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
   title: { fontSize: 20, fontWeight: '800' },

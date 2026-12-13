@@ -86,7 +86,11 @@ export function LiquidGlassHeader({
         style={styles.avatarWrap}
       >
         <Animated.View style={avatarStyle}>
-          <LiquidGlassSurface level={3} radius={28} style={styles.avatar}>
+          <LiquidGlassSurface
+            level={3}
+            radius={28}
+            style={[styles.avatar, { backgroundColor: colors.accentSoft }]}
+          >
             <Text style={[styles.initials, { color: colors.textPrimary }]}>{initials || '?'}</Text>
           </LiquidGlassSurface>
         </Animated.View>
