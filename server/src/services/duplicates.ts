@@ -10,6 +10,8 @@ export interface ReportCandidate {
   longitude: number | null;
   imageHash: string | null;
   createdAt: string; // ISO
+  /** Current status — auto-merge only targets open (non-resolved) reports. */
+  status?: string;
 }
 
 export interface NewReportFacts {
@@ -28,6 +30,15 @@ export interface DuplicateMatch {
 }
 
 export const DUPLICATE_CONFIDENCE_THRESHOLD = 0.55;
+
+/**
+ * Confidence at which a duplicate is merged AUTOMATICALLY (photo attached to
+ * the existing open report, no new row created). Same category + ≤150m + within
+ * 24h scores 0.75; within 72h scores 0.65 — both are the "same problem reported
+ * again" cases citizens expect to collapse into one issue. Lower-confidence
+ * matches remain human-review suggestions.
+ */
+export const AUTO_MERGE_CONFIDENCE = 0.65;
 
 /** Haversine distance in meters. */
 export function distanceMeters(

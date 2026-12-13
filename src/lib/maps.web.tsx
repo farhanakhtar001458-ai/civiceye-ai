@@ -38,6 +38,8 @@ interface MapViewProps {
   style?: ViewStyle | ViewStyle[];
   region?: Region;
   onPress?: () => void;
+  /** Fired after user pan/zoom settles so the parent can persist the view. */
+  onRegionChangeComplete?: (region: Region) => void;
   showsUserLocation?: boolean;
   showsMyLocationButton?: boolean;
   provider?: string;
@@ -89,6 +91,17 @@ function zoomFromDelta(longitudeDelta: number, width: number): number {
   return Math.min(19, Math.max(1, z));
 }
 
+/** longitudeDelta that spans `width` px at `zoom` (inverse of zoomFromDelta). */
+function deltaFromZoom(zoom: number, width: number): number {
+  return ((width / TILE) * 360) / Math.pow(2, zoom);
+}
+
+interface OsmView {
+  lat: number;
+  lng: number;
+  zoom: number;
+}
+
 /* --------------------------- Google Maps loader --------------------------- */
 
 let googleMapsPromise: Promise<void> | null = null;
@@ -131,7 +144,7 @@ interface GoogleView {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- minimal Google typings */
-export default function WebMapView({ style, region, onPress, children }: MapViewProps) {
+export default function WebMapView({ style, region, onPress, onRegionChangeComplete, children }: MapViewProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const center = region ?? DEFAULT_REGION;
 
@@ -141,6 +154,24 @@ export default function WebMapView({ style, region, onPress, children }: MapView
   const [gView, setGView] = useState<GoogleView | null>(null);
   const onPressRef = useRef(onPress);
   onPressRef.current = onPress;
+  const ocrRef = useRef(onRegionChangeComplete);
+  ocrRef.current = onRegionChangeComplete;
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
+  const regionRef = useRef(region);
+  regionRef.current = region;
+
+  // OSM fallback view (drag/zoom) — ref for event handlers + tick for renders.
+  const osmViewRef = useRef<OsmView | null>(null);
+  const [, setOsmTick] = useState(0);
+  const bumpOsm = () => setOsmTick((t) => t + 1);
+  const emitOsmRegion = () => {
+    const v = osmViewRef.current;
+    if (!v || !ocrRef.current) return;
+    const w = sizeRef.current.w || 800;
+    const delta = deltaFromZoom(v.zoom, w);
+    ocrRef.current({ latitude: v.lat, longitude: v.lng, latitudeDelta: delta, longitudeDelta: delta });
+  };
 
   const onLayout = useCallback((e: { nativeEvent: { layout: { width: number; height: number } } }) => {
     setSize((prev) => {
@@ -173,7 +204,19 @@ export default function WebMapView({ style, region, onPress, children }: MapView
           const c = map.getCenter();
           setGView({ lat: c.lat(), lng: c.lng(), zoom: map.getZoom() });
         };
-        map.addListener('idle', syncView);
+        map.addListener('idle', () => {
+          syncView();
+          // Persist the user's pan/zoom into the parent's region state.
+          const c = map.getCenter();
+          const w = sizeRef.current.w || 800;
+          const delta = deltaFromZoom(map.getZoom(), w);
+          ocrRef.current?.({
+            latitude: c.lat(),
+            longitude: c.lng(),
+            latitudeDelta: delta,
+            longitudeDelta: delta,
+          });
+        });
         // Only adopt Google once tiles actually render (invalid keys never
         // fire this → OSM fallback stays up instead of a grey box).
         map.addListener('tilesloaded', () => {
@@ -199,6 +242,138 @@ export default function WebMapView({ style, region, onPress, children }: MapView
     map.setZoom(zoomFromDelta(center.longitudeDelta, size.w || 800));
   }, [center, googleReady, size.w]);
 
+  // OSM mode: adopt the region prop when it changes BY VALUE (location fix,
+  // marker recenter) — but never stomp the user's own drag, which echoes back
+  // through onRegionChangeComplete with identical values.
+  useEffect(() => {
+    if (googleReady) return;
+    const target: OsmView = {
+      lat: center.latitude,
+      lng: center.longitude,
+      zoom: zoomFromDelta(center.longitudeDelta, size.w || 800),
+    };
+    const cur = osmViewRef.current;
+    if (
+      cur &&
+      Math.abs(cur.lat - target.lat) < 1e-7 &&
+      Math.abs(cur.lng - target.lng) < 1e-7 &&
+      cur.zoom === target.zoom
+    ) {
+      return;
+    }
+    osmViewRef.current = target;
+    bumpOsm();
+  }, [center, googleReady, size.w]);
+
+  // OSM interactivity: pointer drag to pan, wheel to zoom, tap to deselect.
+  // (The fallback previously had NO pan/zoom at all — the map never moved.)
+  useEffect(() => {
+    // Attach to the wrapper Pressable's own DOM node (testID="web-map") —
+    // NOT its parent, which also hosts the filter overlay (must not pan).
+    const target = document.querySelector<HTMLElement>('[data-testid="web-map"]');
+    if (!target || googleReady) return;
+
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let startLat = 0;
+    let startLng = 0;
+    let startZoom = 12;
+    let wheelTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const currentView = (): OsmView => {
+      const v = osmViewRef.current;
+      if (v) return v;
+      const r = regionRef.current ?? DEFAULT_REGION;
+      return {
+        lat: r.latitude,
+        lng: r.longitude,
+        zoom: zoomFromDelta(r.longitudeDelta, sizeRef.current.w || 800),
+      };
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const v = currentView();
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startLat = v.lat;
+      startLng = v.lng;
+      startZoom = v.zoom;
+      try {
+        // Keep receiving pointermove even when the cursor leaves the map.
+        target.setPointerCapture(e.pointerId);
+      } catch {
+        // capture unsupported — drag still works while over the map
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      moved = true;
+      // Meters per pixel at the current latitude/zoom (web-mercator).
+      const res = (156543.03392 * Math.cos((startLat * Math.PI) / 180)) / Math.pow(2, startZoom);
+      const dLat = (dy * res) / 111320;
+      const dLng = (-dx * res) / (111320 * Math.max(0.01, Math.cos((startLat * Math.PI) / 180)));
+      osmViewRef.current = { lat: startLat + dLat, lng: startLng + dLng, zoom: startZoom };
+      bumpOsm();
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) {
+        // Swallow the click a drag produces so it never deselects/taps.
+        const stop = (ev: Event) => {
+          ev.stopPropagation();
+          ev.preventDefault();
+          target.removeEventListener('click', stop, true);
+        };
+        target.addEventListener('click', stop, true);
+        setTimeout(() => target.removeEventListener('click', stop, true), 300);
+        emitOsmRegion();
+      } else {
+        onPressRef.current?.();
+      }
+      try {
+        target.releasePointerCapture(e.pointerId);
+      } catch {
+        // pointer already released
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const v = currentView();
+      const next = Math.min(19, Math.max(1, v.zoom + (e.deltaY < 0 ? 1 : -1)));
+      if (next === v.zoom) return;
+      osmViewRef.current = { ...v, zoom: next };
+      bumpOsm();
+      if (wheelTimer) clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(emitOsmRegion, 250);
+    };
+
+    target.addEventListener('pointerdown', onPointerDown);
+    target.addEventListener('pointermove', onPointerMove);
+    target.addEventListener('pointerup', onPointerUp);
+    target.addEventListener('pointercancel', onPointerUp);
+    target.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      target.removeEventListener('pointerdown', onPointerDown);
+      target.removeEventListener('pointermove', onPointerMove);
+      target.removeEventListener('pointerup', onPointerUp);
+      target.removeEventListener('pointercancel', onPointerUp);
+      target.removeEventListener('wheel', onWheel);
+      if (wheelTimer) clearTimeout(wheelTimer);
+    };
+  }, [googleReady]);
+
   // Container resize → Google needs an explicit repaint.
   useEffect(() => {
     const map = googleMapRef.current;
@@ -211,9 +386,12 @@ export default function WebMapView({ style, region, onPress, children }: MapView
   const zoom = useMemo(() => zoomFromDelta(center.longitudeDelta, size.w), [center.longitudeDelta, size.w]);
 
   const view: GoogleView | null = googleReady ? gView : null;
+  const osm = osmViewRef.current;
   const projCenter = view
     ? { lat: view.lat, lng: view.lng, zoom: view.zoom }
-    : { lat: center.latitude, lng: center.longitude, zoom };
+    : osm
+      ? { lat: osm.lat, lng: osm.lng, zoom: osm.zoom }
+      : { lat: center.latitude, lng: center.longitude, zoom };
   const centerPx = useMemo(
     () => toPx(projCenter.lat, projCenter.lng, projCenter.zoom),
     [projCenter.lat, projCenter.lng, projCenter.zoom],
@@ -267,12 +445,17 @@ export default function WebMapView({ style, region, onPress, children }: MapView
 
   return (
     <Pressable
-      // In Google mode the map div handles clicks (its own listener calls
-      // onPress) — leaving the wrapper handler active would double-fire and
-      // deselect right after a marker press bubbles up.
-      onPress={googleReady ? undefined : onPress}
+      // Tap handling happens in the pointer handlers below (movement
+      // threshold distinguishes taps from drags) so panning never deselects.
+      onPress={undefined}
       onLayout={onLayout}
-      style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, style]}
+      style={[
+        StyleSheet.absoluteFill,
+        // touchAction is web-only CSS (not in RN's ViewStyle types) — keeps
+        // touch drags on the map instead of scrolling the page.
+        { overflow: 'hidden', touchAction: 'none' } as unknown as ViewStyle,
+        style,
+      ]}
       testID="web-map"
     >
       {GOOGLE_KEY ? (

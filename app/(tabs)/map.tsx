@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, UrlTile, PROVIDER_DEFAULT } from '../../src/lib/maps';
 import { TILE_URL_TEMPLATE, TILE_ATTRIBUTION } from '../../src/lib/mapTiles';
 import * as Location from 'expo-location';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 
 import { radius, spacing, useTheme } from '../../src/theme';
 import { AnimatedButton, GlassCard, GlassModal, Screen } from '../../src/components';
@@ -52,7 +52,8 @@ export default function ExploreMap() {
     longitudeDelta: 0.2,
   });
   const [priority, setPriority] = useState<PriorityFilter>('all');
-  const [status, setStatus] = useState<StatusFilter>('all');
+  /** Default "open" — resolved issues leave the map as soon as they resolve. */
+  const [status, setStatus] = useState<StatusFilter>('open');
   const [selected, setSelected] = useState<PublicReport | null>(null);
   /** Reverse-geocoded place names ("kaha se submit hua hai") per report. */
   const [places, setPlaces] = useState<Record<string, string>>({});
@@ -76,9 +77,28 @@ export default function ExploreMap() {
     }
   }, [session?.access_token]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  // Reload whenever the tab regains focus — resolving elsewhere (report
+  // details) must be reflected here without an app restart.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  // Persist user pan/zoom (fired by the map after gestures settle).
+  const persistRegion = useCallback(
+    (r: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number }) => {
+      setRegion((prev) =>
+        Math.abs(prev.latitude - r.latitude) < 1e-6 &&
+        Math.abs(prev.longitude - r.longitude) < 1e-6 &&
+        Math.abs(prev.latitudeDelta - r.latitudeDelta) < 1e-9 &&
+        Math.abs(prev.longitudeDelta - r.longitudeDelta) < 1e-9
+          ? prev
+          : { ...r },
+      );
+    },
+    [],
+  );
 
   useEffect(() => {
     (async () => {
@@ -149,6 +169,7 @@ export default function ExploreMap() {
           provider={PROVIDER_DEFAULT}
           style={StyleSheet.absoluteFill}
           region={region}
+          onRegionChangeComplete={persistRegion}
           showsUserLocation
           showsMyLocationButton={false}
           onPress={() => setSelected(null)}
@@ -163,7 +184,17 @@ export default function ExploreMap() {
             <Marker
               key={r.id}
               coordinate={{ latitude: r.latitude, longitude: r.longitude }}
-              onPress={() => setSelected(r)}
+              onPress={() => {
+                setSelected(r);
+                // Bring the selected issue into view (map moves to it).
+                setRegion((prev) => ({
+                  ...prev,
+                  latitude: r.latitude,
+                  longitude: r.longitude,
+                  latitudeDelta: Math.min(prev.latitudeDelta, 0.05),
+                  longitudeDelta: Math.min(prev.longitudeDelta, 0.05),
+                }));
+              }}
               tracksViewChanges={false}
             >
               {r.image_url ? (
@@ -200,44 +231,49 @@ export default function ExploreMap() {
           {TILE_ATTRIBUTION}
         </Text>
 
-        {/* Filter chips — real filtering over loaded data. */}
+        {/* Filter chips — compact single-line rows so the overlay never
+            swallows the map. */}
         <Animated.View entering={FadeInDown.duration(300)} style={styles.filters}>
           <GlassCard style={styles.filterCard} intensity={30} enterDelay={-1}>
-            <Text style={[styles.filterHead, { color: colors.textMuted }]}>PRIORITY</Text>
-            <View style={styles.chipRow}>
-              {(['all', 'Critical', 'High', 'Medium', 'Low'] as PriorityFilter[]).map((p) => (
-                <AnimatedButton
-                  key={p}
-                  testID={`filter-priority-${p}`}
-                  label={p === 'all' ? 'All' : p}
-                  variant={priority === p ? 'primary' : 'ghost'}
-                  onPress={() => setPriority(p)}
-                  style={styles.chip}
-                  textStyle={{
-                    fontSize: 13,
-                    fontWeight: '700',
-                    color: priority === p ? '#FFF' : colors.textSecondary,
-                  }}
-                />
-              ))}
+            <View style={styles.chipLine}>
+              <Text style={[styles.rowLabel, { color: colors.textMuted }]}>Priority</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                {(['all', 'Critical', 'High', 'Medium', 'Low'] as PriorityFilter[]).map((p) => (
+                  <AnimatedButton
+                    key={p}
+                    testID={`filter-priority-${p}`}
+                    label={p === 'all' ? 'All' : p}
+                    variant={priority === p ? 'primary' : 'ghost'}
+                    onPress={() => setPriority(p)}
+                    style={styles.chip}
+                    textStyle={{
+                      fontSize: 12,
+                      fontWeight: '700',
+                      color: priority === p ? '#FFF' : colors.textSecondary,
+                    }}
+                  />
+                ))}
+              </ScrollView>
             </View>
-            <Text style={[styles.filterHead, { color: colors.textMuted, marginTop: 8 }]}>STATUS</Text>
-            <View style={styles.chipRow}>
-              {(['all', 'open', 'resolved'] as StatusFilter[]).map((s) => (
-                <AnimatedButton
-                  key={s}
-                  testID={`filter-status-${s}`}
-                  label={s === 'all' ? 'All' : s === 'open' ? 'Open' : 'Resolved'}
-                  variant={status === s ? 'primary' : 'ghost'}
-                  onPress={() => setStatus(s)}
-                  style={styles.chip}
-                  textStyle={{
-                    fontSize: 13,
-                    fontWeight: '700',
-                    color: status === s ? '#FFF' : colors.textSecondary,
-                  }}
-                />
-              ))}
+            <View style={[styles.chipLine, { marginTop: 6 }]}>
+              <Text style={[styles.rowLabel, { color: colors.textMuted }]}>Status</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                {(['all', 'open', 'resolved'] as StatusFilter[]).map((s) => (
+                  <AnimatedButton
+                    key={s}
+                    testID={`filter-status-${s}`}
+                    label={s === 'all' ? 'All' : s === 'open' ? 'Open' : 'Resolved'}
+                    variant={status === s ? 'primary' : 'ghost'}
+                    onPress={() => setStatus(s)}
+                    style={styles.chip}
+                    textStyle={{
+                      fontSize: 12,
+                      fontWeight: '700',
+                      color: status === s ? '#FFF' : colors.textSecondary,
+                    }}
+                  />
+                ))}
+              </ScrollView>
             </View>
           </GlassCard>
         </Animated.View>
@@ -328,10 +364,11 @@ const styles = StyleSheet.create({
     maxWidth: '80%',
   },
   filters: { position: 'absolute', top: spacing.lg, left: spacing.lg, right: spacing.lg },
-  filterCard: { paddingVertical: 12 },
-  filterHead: { fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 6 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: radius.full },
+  filterCard: { paddingVertical: 8, paddingHorizontal: 10 },
+  chipLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rowLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5, width: 46 },
+  chipRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  chip: { minHeight: 30, paddingHorizontal: 10, borderRadius: radius.full },
   mapNotice: {
     position: 'absolute',
     bottom: 88, // above the floating tab bar (was 24 — hidden behind it)

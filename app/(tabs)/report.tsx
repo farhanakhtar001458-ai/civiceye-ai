@@ -202,7 +202,13 @@ export default function ReportIssue() {
             <Animated.View entering={FadeIn.duration(motion.standard)} exiting={FadeOut} style={styles.stateWrap}>
               <GlassCard style={styles.stateCard} enterDelay={-1}>
                 <SuccessAnimation
-                  message={result.updated_existing ? 'Existing issue updated' : 'Report submitted'}
+                  message={
+                    result.duplicate_merged
+                      ? 'Duplicate merged into existing issue'
+                      : result.updated_existing
+                        ? 'Existing issue updated'
+                        : 'Report submitted'
+                  }
                   onFinish={() => undefined}
                 />
                 <View style={[styles.reportIdBox, { backgroundColor: colors.accentSoft }]}>

@@ -13,7 +13,7 @@ import {
   categoryHasSafetyImpact,
   computePriorityScore,
 } from '../services/scoring';
-import { findDuplicates, type ReportCandidate } from '../services/duplicates';
+import { findDuplicates, AUTO_MERGE_CONFIDENCE, type ReportCandidate } from '../services/duplicates';
 import { shortestPath, type ReportStatus } from '../services/statusMachine';
 import { supabaseAdmin } from '../services/supabase';
 import { CATEGORIES } from '../schemas/ai';
@@ -61,14 +61,26 @@ reportsRouter.post(
         mimeType: req.file.mimetype,
       });
 
-      // 2. Duplicate candidates (same category is checked after AI; we query
+      // 2. Upload processed image to private storage FIRST (safe uuid name) so
+      //    both the progress-photo and duplicate-merge paths can attach it to
+      //    an existing report instead of losing the fresh photo.
+      const storagePath = `${req.user.id}/${randomUUID()}.jpg`;
+      const { error: uploadErr } = await supabaseAdmin()
+        .storage.from(config.STORAGE_BUCKET)
+        .upload(storagePath, processed.buffer, {
+          contentType: 'image/jpeg',
+          upsert: false,
+        });
+      if (uploadErr) throw new HttpError(502, 'Image storage upload failed');
+
+      // 3. Duplicate candidates (same category is checked after AI; we query
       //    broadly by geo/time first, then filter in scoring).
       const geoCandidates = await fetchDuplicateCandidates(body.latitude, body.longitude);
 
-      // 2b. Progress-photo check: if this photo updates an EXISTING open
+      // 3b. Progress-photo check: if this photo updates an EXISTING open
       //     issue nearby, AI moves that report's status (In Progress /
-      //     Resolved) instead of creating a duplicate. Never blocks
-      //     submission — any failure falls through to the normal flow.
+      //     Resolved) and stores this photo on it instead of creating a
+      //     duplicate. Never blocks submission — any failure falls through.
       if (body.latitude !== undefined && body.longitude !== undefined) {
         const progressUpdate = await tryProgressPhotoUpdate({
           freshB64: processed.buffer.toString('base64'),
@@ -76,6 +88,8 @@ reportsRouter.post(
           description: body.description,
           latitude: body.latitude,
           longitude: body.longitude,
+          storagePath,
+          sizeBytes: processed.sizeBytes,
         });
         if (progressUpdate) {
           res.json(progressUpdate);
@@ -83,7 +97,7 @@ reportsRouter.post(
         }
       }
 
-      // 3. AI analysis — advisory, schema-validated, may fail safely.
+      // 4. AI analysis — advisory, schema-validated, may fail safely.
       const ai = await analyzeImage({
         imageBase64: processed.buffer.toString('base64'),
         mimeType: processed.mimeType,
@@ -94,17 +108,52 @@ reportsRouter.post(
       const category = ai.ok ? ai.analysis.category : 'Other Civic Issue';
       const safetyImpact = categoryHasSafetyImpact(category);
 
-      // 4. Explainable priority score (needs final candidate set).
-      const duplicates = findDuplicates(
-        geoCandidates.filter((c) => c.category === category),
-        {
-          category,
-          latitude: body.latitude ?? null,
-          longitude: body.longitude ?? null,
-          imageHash: processed.sha256,
-          createdAt: new Date().toISOString(),
-        },
-      );
+      // 5. Explainable priority score (needs final candidate set).
+      const sameCategory = geoCandidates.filter((c) => c.category === category);
+      const duplicates = findDuplicates(sameCategory, {
+        category,
+        latitude: body.latitude ?? null,
+        longitude: body.longitude ?? null,
+        imageHash: processed.sha256,
+        createdAt: new Date().toISOString(),
+      });
+
+      // 5b. AUTO-MERGE: a confident same-issue match (same category, close
+      //     location, recent) attaches this photo to the OPEN existing report
+      //     and returns it — the same problem reported 2-3 times collapses
+      //     into one issue. Weaker matches stay human-review suggestions.
+      const mergeMatch = duplicates
+        .map((m) => ({ match: m, candidate: sameCategory.find((c) => c.id === m.reportId) }))
+        .filter(
+          (x): x is { match: (typeof duplicates)[number]; candidate: ReportCandidate } =>
+            !!x.candidate &&
+            x.match.confidence >= AUTO_MERGE_CONFIDENCE &&
+            x.candidate.status !== 'Resolved' &&
+            x.candidate.status !== 'Rejected',
+        )
+        .sort((a, b) => b.match.confidence - a.match.confidence)[0];
+      if (mergeMatch) {
+        const { error: mergeImgErr } = await supabaseAdmin().from('report_images').insert({
+          report_id: mergeMatch.candidate.id,
+          storage_path: storagePath,
+          mime_type: processed.mimeType,
+          size_bytes: processed.sizeBytes,
+        });
+        if (!mergeImgErr) {
+          res.json({
+            id: mergeMatch.candidate.id,
+            duplicate_merged: true,
+            updated_existing: true,
+            status: mergeMatch.candidate.status,
+            auto_approved: false,
+            ai_analysis: null,
+            message: `Same issue already reported — your photo was merged into the existing report (${Math.round(mergeMatch.match.confidence * 100)}% match).`,
+          });
+          return;
+        }
+        console.error('[auto-merge] image attach failed:', mergeImgErr.message);
+        // Fall through to a normal creation — nothing is lost.
+      }
 
       const scoreResult = computePriorityScore({
         severity: ai.ok ? ai.analysis.severity : 'Medium',
@@ -128,16 +177,6 @@ reportsRouter.post(
             raw: ai.raw,
           }
         : null;
-
-      // 5. Upload processed image to private storage (safe uuid filename).
-      const storagePath = `${req.user.id}/${randomUUID()}.jpg`;
-      const { error: uploadErr } = await supabaseAdmin()
-        .storage.from(config.STORAGE_BUCKET)
-        .upload(storagePath, processed.buffer, {
-          contentType: 'image/jpeg',
-          upsert: false,
-        });
-      if (uploadErr) throw new HttpError(502, 'Image storage upload failed');
 
       // 6. Atomic DB write (report + image + analysis + history + notification).
       const { data: reportId, error: rpcError } = await supabaseAdmin().rpc('create_report', {
@@ -234,7 +273,7 @@ async function fetchDuplicateCandidates(
 ): Promise<ReportCandidate[]> {
   let query = supabaseAdmin()
     .from('reports')
-    .select('id, category, latitude, longitude, image_hash, created_at')
+    .select('id, category, latitude, longitude, image_hash, created_at, status')
     .neq('status', 'Rejected')
     .gte('created_at', new Date(Date.now() - 7 * 24 * 3_600_000).toISOString())
     .limit(200);
@@ -258,6 +297,7 @@ async function fetchDuplicateCandidates(
     longitude: number | null;
     image_hash: string | null;
     created_at: string;
+    status: string;
   }[]).map((r) => ({
     id: r.id,
     category: r.category,
@@ -265,6 +305,7 @@ async function fetchDuplicateCandidates(
     longitude: r.longitude,
     imageHash: r.image_hash,
     createdAt: r.created_at,
+    status: r.status,
   }));
 }
 
@@ -303,6 +344,9 @@ interface ProgressPhotoInput {
   description: string;
   latitude: number;
   longitude: number;
+  /** Already-uploaded storage path of the fresh photo (attached on match). */
+  storagePath: string;
+  sizeBytes: number;
 }
 
 /**
@@ -352,7 +396,10 @@ async function tryProgressPhotoUpdate(input: ProgressPhotoInput): Promise<Record
         console.error('[progress-photo] compare failed:', compare.reason);
         continue;
       }
-      if (!compare.data.same_issue || compare.data.confidence < 0.6 || compare.data.work_status === 'none') {
+      // Confident same-issue match → always advance (even when the model
+      // sees no active machinery: a fresh photo of the issue being fixed
+      // means work has started). Resolved stays the model's call.
+      if (!compare.data.same_issue || compare.data.confidence < 0.6) {
         continue;
       }
 
@@ -360,10 +407,25 @@ async function tryProgressPhotoUpdate(input: ProgressPhotoInput): Promise<Record
       const path = shortestPath(candidate.status as ReportStatus, target);
       if (!path || path.length === 0) continue;
 
+      // Keep the fresh photo on the issue (evidence of the work).
+      await supabaseAdmin()
+        .from('report_images')
+        .insert({
+          report_id: candidate.id,
+          storage_path: input.storagePath,
+          mime_type: input.freshMime,
+          size_bytes: input.sizeBytes,
+        })
+        .then(({ error }) => {
+          if (error) console.error('[progress-photo] image attach failed:', error.message);
+        });
+
       const note =
         target === 'Resolved'
           ? 'AI progress photo: issue verified resolved'
-          : 'AI progress photo: work in progress detected';
+          : compare.data.work_status === 'in_progress'
+            ? 'AI progress photo: work in progress detected'
+            : 'AI progress photo: same issue re-photographed — work started';
       let finalStatus = candidate.status;
       for (const step of path) {
         const { error } = await supabaseAdmin().rpc('update_report_status', {
@@ -390,7 +452,7 @@ async function tryProgressPhotoUpdate(input: ProgressPhotoInput): Promise<Record
         message:
           target === 'Resolved'
             ? 'AI verified this existing issue is resolved — +20 points awarded to the reporter.'
-            : 'AI detected work in progress on an existing issue — status updated to In Progress.',
+            : 'AI matched your photo to the existing issue — status updated to In Progress and your photo was added as evidence.',
       };
     }
     return null;
