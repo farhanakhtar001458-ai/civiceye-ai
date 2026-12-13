@@ -1,0 +1,10 @@
+/*
+ * Liquid Glass kit stylesheet (bilalgursen/liquid-glass) — Tailwind CSS v4.
+ * Full `@import 'tailwindcss'` includes preflight: the kit's fallback borders
+ * (border-style) and button resets depend on it.
+ * Sources: the kit components + app files that carry kit classNames.
+ */
+@import 'tailwindcss';
+
+@source '../../app';
+@source '../../src/components';
