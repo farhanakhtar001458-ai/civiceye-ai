@@ -454,9 +454,9 @@ export default function Dashboard() {
           </View>
 
           {isApiConfigured() && !error ? (
-            <View style={styles.mapWrap} pointerEvents="none">
+            <View style={[styles.mapWrap, { borderColor: colors.border }]} pointerEvents="none">
               {feed.length === 0 && loading ? (
-                <GlassSkeleton height={120} style={{ borderRadius: radius.lg }} testID="map-skeleton" />
+                <GlassSkeleton height={120} style={{ borderRadius: radius.sm }} testID="map-skeleton" />
               ) : (
                 <>
                   <MapView
@@ -581,10 +581,10 @@ const styles = StyleSheet.create({
   activityTime: { fontSize: 11.5, marginTop: 3, fontWeight: '500' },
   mapWrap: {
     height: 130,
-    borderRadius: radius.lg,
+    borderRadius: radius.sm, // concentric: card 24 − padding 16 = 8
     overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth * 2,
-    borderColor: 'rgba(255,255,255,0.65)',
+    // borderColor set inline from theme (hairline defines the pane on white)
   },
   countBadge: { position: 'absolute', left: 10, bottom: 10 },
   countInner: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7 },

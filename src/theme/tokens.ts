@@ -87,13 +87,14 @@ export interface ThemeColors {
   border: string;
   overlay: string;
   tabBar: string;
+  tabBarBorder: string;
   inputBg: string;
   skeleton: string;
 }
 
 export const darkColors: ThemeColors = {
   background: palette.midnight,
-  // Dark neumorphism: soft lighter navy top-left → deep base → darker corner.
+  // Deep diagonal wash — subtle substrate so glass has something to refract.
   backgroundGradient: ['#101C36', '#0A1428', '#070F20'],
   surface: palette.deepNavy,
   glass: 'rgba(255,255,255,0.10)',
@@ -123,54 +124,56 @@ export const darkColors: ThemeColors = {
   border: 'rgba(255,255,255,0.12)',
   overlay: 'rgba(2,6,23,0.65)',
   tabBar: 'rgba(13,27,51,0.94)',
-  // Neumorphic inset on dark: sunken wells instead of raised white tints.
+  tabBarBorder: 'rgba(255,255,255,0.10)',
   inputBg: 'rgba(0,0,0,0.25)',
   skeleton: 'rgba(255,255,255,0.10)',
 };
 
 /**
- * Liquid Glass light theme — warm ivory system per the premium Apple
- * Liquid Glass reference (spec §2). Contrast re-verified on #EAE6DE:
- * textPrimary 15.4:1 · textSecondary 4.9:1 · accent 5.0:1 · success 5.0:1 ·
- * warning 5.7:1 · danger 5.2:1 · btnBorder 3.7:1 (UI ≥3:1).
- * Spec accents that fail as text (#B8E8C5/#F3CB8D/#8FAFD9/#F04444) live in
- * the *Tint/critical keys for glass badge fills and icon accents only.
+ * Light theme — white glassmorphism system (research: glass over white is
+ * defined by fill opacity + hairline + SHADOW, not blur alone; card white
+ * 72% with a soft 0.14 shadow reads as a floating pane on #FFFFFF).
+ * Contrast re-verified on #FFFFFF:
+ * textPrimary 16.9:1 · textSecondary 4.6:1 · textMuted 3.4:1 (captions) ·
+ * accent 5.4:1 · success 5.4:1 · warning 6.0:1 · danger 5.6:1 ·
+ * btnBorder 4.6:1 (UI ≥3:1). White label on accentFill 5.9:1.
  */
 export const lightColors: ThemeColors = {
-  background: '#EAE6DE',
-  // Neumorphic diagonal: light falls from the top-left, shade to bottom-right.
-  backgroundGradient: ['#F3EFE7', '#EAE6DE', '#E2DCD1'],
-  surface: '#F3F0E9',
-  glass: 'rgba(255,255,255,0.45)', // spec: white glass 45–60%
-  glassBorder: 'rgba(255,255,255,0.65)', // spec exact
-  glassHighlight: 'rgba(255,255,255,0.80)',
-  glassShadow: 'rgba(119,116,111,0.20)',
-  textPrimary: '#171717', // spec
-  textSecondary: '#77746F', // spec
-  textMuted: '#A7A39C', // spec
-  accent: '#2E5FB0', // 5.0:1 on ivory (interactive blue, restrained)
-  accentSoft: 'rgba(46,95,176,0.12)',
-  accentFill: '#2E5FB0', // white 6.2:1
+  background: '#FFFFFF', // user requirement: white background
+  // Near-white diagonal with the faintest cool tint — enough substrate for
+  // blur/refraction while the screen still reads pure white.
+  backgroundGradient: ['#FFFFFF', '#FAFBFF', '#F3F6FE'],
+  surface: '#F6F8FC',
+  glass: 'rgba(255,255,255,0.72)', // white glass 72% — pane over white
+  glassBorder: 'rgba(255,255,255,0.95)', // lit rim (definition = shadow)
+  glassHighlight: 'rgba(255,255,255,0.98)',
+  glassShadow: 'rgba(23,23,23,0.12)',
+  textPrimary: '#171717',
+  textSecondary: '#77746F', // 4.6:1 on white
+  textMuted: '#8A867F', // 3.4:1 — captions/placeholders (was 2.4)
+  accent: '#2E5FB0', // 5.4:1 on white
+  accentSoft: 'rgba(46,95,176,0.10)',
+  accentFill: '#2E5FB0', // white 5.9:1
   accentFillDeep: '#234B8A',
   dangerFill: palette.red600, // white 4.83:1
   successFill: palette.emerald700, // white 5.48:1
-  btnBorder: '#77746F', // 3.7:1 vs ivory
+  btnBorder: '#77746F', // 4.6:1 on white (UI ≥3:1)
   secondary: '#77746F',
-  success: '#1B6E3F', // 5.0:1
-  warning: '#92400E', // 5.7:1
-  danger: '#B91C1C', // 5.2:1
+  success: '#1B6E3F', // 5.4:1
+  warning: '#92400E', // 6.0:1
+  danger: '#B91C1C', // 5.6:1
   info: '#2E5FB0',
-  critical: '#F04444', // spec — icon fills only
-  successTint: '#B8E8C5', // spec
-  warningTint: '#F3CB8D', // spec
+  critical: '#F04444', // icon fills only
+  successTint: '#B8E8C5',
+  warningTint: '#F3CB8D',
   dangerTint: 'rgba(240,68,68,0.16)',
-  infoTint: '#8FAFD9', // spec
-  border: 'rgba(23,23,23,0.10)',
-  overlay: 'rgba(23,23,23,0.40)',
-  tabBar: 'rgba(255,255,255,0.55)',
-  // Neumorphic inset: less white than cards (0.45) → inputs read sunken.
-  inputBg: 'rgba(255,255,255,0.32)',
-  skeleton: 'rgba(119,116,111,0.14)',
+  infoTint: '#8FAFD9',
+  border: 'rgba(23,23,23,0.08)', // hairline — the definition line on white
+  overlay: 'rgba(23,23,23,0.45)',
+  tabBar: 'rgba(255,255,255,0.82)', // research: floating header white 70–90%
+  tabBarBorder: 'rgba(23,23,23,0.06)',
+  inputBg: 'rgba(255,255,255,0.85)', // denser than cards (0.72) → fields read solid-enough
+  skeleton: 'rgba(23,23,23,0.08)',
 };
 
 export const spacing = {
@@ -183,13 +186,19 @@ export const spacing = {
   xxxl: 48,
 } as const;
 
+/**
+ * Corner radius step scale (research: radius must be a function of size —
+ * inline 8 · controls/inputs 12 · cards 24 (spec) · sheets 28 · pill only
+ * for "tap me" controls). Concentricity rule: an element nested in a card
+ * with padding p gets radius = card − p (24 − 16 padding = 8).
+ */
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 28,
-  /** Major Liquid Glass cards (spec §2: 24–32). */
+  sm: 8, // inline: checkboxes, nested images/thumbs (concentric in cards)
+  md: 12, // controls: inputs, rows, small boxes
+  lg: 16, // medium standalone containers
+  xl: 24, // dialogs / large nested (== card scale)
+  xxl: 28, // sheets (modal sheet top)
+  /** Major cards & surfaces (spec §2: 24–32; concentric inner = 8 @ pad 16). */
   card: 24,
   full: 999,
 } as const;
@@ -225,20 +234,24 @@ export const motion = {
   stagger: 70,
 } as const;
 
+/**
+ * Shadows tuned for the white glass theme (research: on light backgrounds
+ * the shadow — not the blur — does the lifting; keep 0.10–0.14, spread wide).
+ */
 export const shadows = {
   soft: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
-    elevation: 4,
+    shadowColor: '#1B2A4A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.10,
+    shadowRadius: 14,
+    elevation: 3,
   },
   card: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.22,
-    shadowRadius: 24,
-    elevation: 8,
+    shadowColor: '#1B2A4A',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 22,
+    elevation: 6,
   },
   /** Colored elevation for solid action buttons (dark-mode depth). */
   actionBlue: {

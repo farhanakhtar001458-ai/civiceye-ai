@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 48,
     height: 48,
-    borderRadius: 16,
+    borderRadius: 8, // concentric: modal 24 − body padding 16 = 8
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,

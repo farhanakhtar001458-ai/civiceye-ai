@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
   title: { fontSize: 20, fontWeight: '800' },
   card: { marginBottom: spacing.md },
-  image: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md },
+  image: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.sm }, // concentric in card
   idRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   reportId: { fontSize: 13, fontWeight: '800', fontVariant: ['tabular-nums'], flex: 1 },
   pill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full },

@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   },
   pressOverlay: {
     backgroundColor: '#000',
-    borderRadius: radius.md,
+    borderRadius: radius.full, // must match the pill button — r12 inside a pill showed square corners on press
   },
   label: {
     fontWeight: '600',

@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   sourceRow: { flexDirection: 'row', gap: spacing.md },
   sourceBtn: { flex: 1 },
   preview: {
-    borderRadius: 14,
+    borderRadius: 8, // concentric: card 24 − padding 16 = 8
     overflow: 'hidden',
     aspectRatio: 4 / 3,
     backgroundColor: '#000',

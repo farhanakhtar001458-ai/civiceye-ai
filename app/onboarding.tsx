@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   brand: { fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
   slide: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl, flex: 1 },
-  iconCard: { padding: 28, borderRadius: 32 },
+  iconCard: { padding: 28, borderRadius: 28 }, // sheet scale (was 32 — off-scale)
   iconCircle: {
     width: 120,
     height: 120,
