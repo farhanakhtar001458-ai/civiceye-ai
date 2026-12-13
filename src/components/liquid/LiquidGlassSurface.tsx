@@ -46,6 +46,8 @@ export function LiquidGlassSurface({
   const { colors, resolved } = useTheme();
   const blur = intensity ?? levelBlur(level);
   const shadow = elevated || level >= 4 ? shadows.card : level >= 2 ? shadows.soft : undefined;
+  // Neumorphic edge lighting: bright top-left rim, dark bottom-right hairline.
+  const edge = resolved === 'dark' ? liquid.edge.dark : liquid.edge.light;
 
   return (
     <View
@@ -55,7 +57,10 @@ export function LiquidGlassSurface({
         {
           borderRadius: radius,
           backgroundColor: colors.glass,
-          borderColor: colors.glassBorder,
+          borderTopColor: edge.top,
+          borderLeftColor: edge.left,
+          borderRightColor: edge.right,
+          borderBottomColor: edge.bottom,
         },
         shadow,
         style,
@@ -95,3 +100,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 });
+

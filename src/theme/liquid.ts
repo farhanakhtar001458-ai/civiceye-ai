@@ -20,12 +20,31 @@ export const liquid = {
     level4: 28,
   },
   radius: {
-    card: 24,
+    card: 28, // spec 24–32 — softer neumorphic corners
     cardLarge: 32,
     control: 999,
     nav: 28,
   },
   border: 'rgba(255,255,255,0.65)',
+  /**
+   * Neumorphic edge lighting (spec §1 "Soft Neumorphism"): bright top-left
+   * rim + darker bottom-right hairline on the same 1px border, layered over
+   * the ambient shadow → an embossed "pressed-out" card.
+   */
+  edge: {
+    light: {
+      top: 'rgba(255,255,255,0.95)',
+      left: 'rgba(255,255,255,0.85)',
+      right: 'rgba(255,255,255,0.50)',
+      bottom: 'rgba(23,23,23,0.10)',
+    },
+    dark: {
+      top: 'rgba(255,255,255,0.22)',
+      left: 'rgba(255,255,255,0.16)',
+      right: 'rgba(255,255,255,0.08)',
+      bottom: 'rgba(0,0,0,0.45)',
+    },
+  },
   /** Spec press curve: scale ~0.96, spring release. */
   pressScale: 0.96,
   timing: {

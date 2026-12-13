@@ -93,7 +93,8 @@ export interface ThemeColors {
 
 export const darkColors: ThemeColors = {
   background: palette.midnight,
-  backgroundGradient: ['#0A1428', '#0D1B33', '#12223F'],
+  // Dark neumorphism: soft lighter navy top-left → deep base → darker corner.
+  backgroundGradient: ['#101C36', '#0A1428', '#070F20'],
   surface: palette.deepNavy,
   glass: 'rgba(255,255,255,0.10)',
   glassBorder: 'rgba(255,255,255,0.18)',
@@ -122,7 +123,8 @@ export const darkColors: ThemeColors = {
   border: 'rgba(255,255,255,0.12)',
   overlay: 'rgba(2,6,23,0.65)',
   tabBar: 'rgba(13,27,51,0.94)',
-  inputBg: 'rgba(255,255,255,0.09)',
+  // Neumorphic inset on dark: sunken wells instead of raised white tints.
+  inputBg: 'rgba(0,0,0,0.25)',
   skeleton: 'rgba(255,255,255,0.10)',
 };
 
@@ -136,7 +138,8 @@ export const darkColors: ThemeColors = {
  */
 export const lightColors: ThemeColors = {
   background: '#EAE6DE',
-  backgroundGradient: ['#F3F0E9', '#EAE6DE', '#E7E2D8'],
+  // Neumorphic diagonal: light falls from the top-left, shade to bottom-right.
+  backgroundGradient: ['#F3EFE7', '#EAE6DE', '#E2DCD1'],
   surface: '#F3F0E9',
   glass: 'rgba(255,255,255,0.45)', // spec: white glass 45–60%
   glassBorder: 'rgba(255,255,255,0.65)', // spec exact
@@ -165,7 +168,8 @@ export const lightColors: ThemeColors = {
   border: 'rgba(23,23,23,0.10)',
   overlay: 'rgba(23,23,23,0.40)',
   tabBar: 'rgba(255,255,255,0.55)',
-  inputBg: 'rgba(255,255,255,0.55)',
+  // Neumorphic inset: less white than cards (0.45) → inputs read sunken.
+  inputBg: 'rgba(255,255,255,0.32)',
   skeleton: 'rgba(119,116,111,0.14)',
 };
 

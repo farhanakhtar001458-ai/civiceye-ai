@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   centered: {
     margin: 24,
-    borderRadius: radius.xl,
+    borderRadius: radius.card, // softer neumorphic dialog corners (28)
     alignSelf: 'center',
     maxWidth: 480,
     width: '100%',

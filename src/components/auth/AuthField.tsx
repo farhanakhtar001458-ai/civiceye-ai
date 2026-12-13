@@ -42,19 +42,35 @@ export function AuthField({
   onSubmitEditing,
   returnKeyType,
 }: AuthFieldProps) {
-  const { colors } = useTheme();
+  const { colors, resolved } = useTheme();
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
+
+  // Neumorphic inset: dark top/left rim + light bottom/right edge reads as a
+  // sunken well; focus swaps to a solid accent ring (WCAG focus visibility).
+  const inset =
+    resolved === 'dark'
+      ? {
+          borderTopColor: 'rgba(0,0,0,0.45)',
+          borderLeftColor: 'rgba(0,0,0,0.45)',
+          borderBottomColor: 'rgba(255,255,255,0.08)',
+          borderRightColor: 'rgba(255,255,255,0.08)',
+        }
+      : {
+          borderTopColor: 'rgba(23,23,23,0.14)',
+          borderLeftColor: 'rgba(23,23,23,0.14)',
+          borderBottomColor: 'rgba(255,255,255,0.95)',
+          borderRightColor: 'rgba(255,255,255,0.95)',
+        };
 
   return (
     <View
       style={[
         styles.row,
-        {
-          backgroundColor: colors.inputBg,
-          borderColor: focused ? colors.accent : colors.border,
-          borderWidth: focused ? 1.5 : 1,
-        },
+        { backgroundColor: colors.inputBg },
+        focused
+          ? { borderColor: colors.accent, borderWidth: 1.5 }
+          : [inset, { borderWidth: 1 }],
       ]}
     >
       <Ionicons
@@ -99,7 +115,7 @@ export function AuthField({
 const styles = StyleSheet.create({
   row: {
     height: 54,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl, // softer neumorphic well (20)
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
