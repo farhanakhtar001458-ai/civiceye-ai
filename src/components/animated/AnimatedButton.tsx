@@ -24,7 +24,7 @@ import { useMotionEnabled } from '../../hooks/useMotion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export type AnimatedButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type AnimatedButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark';
 export type AnimatedButtonStatus = 'idle' | 'loading' | 'success' | 'error';
 export type AnimatedButtonSize = 'sm' | 'md' | 'lg';
 
@@ -60,6 +60,8 @@ interface AnimatedButtonProps {
  * - Secondary: outlined (btnBorder ≥3:1) — visibly weaker than primary.
  * - Ghost: text-only for tertiary actions (Skip, Forgot password).
  * - Danger: solid dangerFill (white 4.83:1) — never primary-styled.
+ * - Dark: pill hero CTA for auth screens — navy #0F172A (light theme) or
+ *   accentFill (dark theme), white label, radius.full.
  * - Press: scale 0.97 spring + darken overlay (tactile feedback, 100–200ms).
  * - Loading: spinner + label swap; input locked (prevents double submit).
  * - Disabled: 45% opacity, no elevation, still visible (no mystery-meat).
@@ -80,7 +82,7 @@ export function AnimatedButton({
   accessibilityLabel,
   testID,
 }: AnimatedButtonProps) {
-  const { colors } = useTheme();
+  const { colors, resolved } = useTheme();
   const motionEnabled = useMotionEnabled();
 
   const scale = useSharedValue(1);
@@ -137,6 +139,8 @@ export function AnimatedButton({
   const solidPrimary: boolean = variant === 'primary' && (status === 'idle' || status === 'loading');
   const solidDanger: boolean = (variant === 'danger' || status === 'error') && status !== 'success';
   const solidSuccess: boolean = status === 'success';
+  // Auth hero CTA (reference design): navy pill on light, accent on dark.
+  const solidDark: boolean = variant === 'dark' && (status === 'idle' || status === 'loading');
 
   // Solid fills carry white labels at ≥4.5:1 (see tokens.ts).
   const bg =
@@ -146,12 +150,16 @@ export function AnimatedButton({
         ? colors.dangerFill
         : solidPrimary
           ? colors.accentFill
-          : solidDanger
-            ? colors.dangerFill
-            : 'transparent';
+          : solidDark
+            ? resolved === 'light'
+              ? '#0F172A' // grey900 navy — 17:1 with white, matches reference CTA
+              : colors.accentFill
+            : solidDanger
+              ? colors.dangerFill
+              : 'transparent';
 
   const fg =
-    solidPrimary || solidDanger || solidSuccess || status === 'error'
+    solidPrimary || solidDanger || solidSuccess || solidDark || status === 'error'
       ? '#FFFFFF'
       : variant === 'ghost'
         ? colors.accent // ghost links read as interactive (4.99:1 dark / 4.81:1 light)
@@ -200,6 +208,7 @@ export function AnimatedButton({
           borderWidth: 1.5,
         },
         variant === 'ghost' && styles.ghost,
+        variant === 'dark' && styles.pill,
         solidPrimary && shadows.actionBlue,
         solidDanger && shadows.actionRed,
         locked && status !== 'loading' && styles.disabled,
@@ -238,6 +247,9 @@ const styles = StyleSheet.create({
   ghost: {
     backgroundColor: 'transparent',
     minHeight: 40,
+  },
+  pill: {
+    borderRadius: radius.full,
   },
   pressOverlay: {
     backgroundColor: '#000',

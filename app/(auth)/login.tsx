@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
+  Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -13,8 +12,15 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, Screen } from '../../src/components';
-import { requireSupabase, supabase } from '../../src/lib/supabase';
+import {
+  AnimatedButton,
+  AuthField,
+  AuthShell,
+  GlassCard,
+  Screen,
+  SocialAuth,
+} from '../../src/components';
+import { requireSupabase } from '../../src/lib/supabase';
 import { isSupabaseConfigured } from '../../src/lib/env';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 
@@ -27,7 +33,6 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
 
   const signIn = async () => {
     if (status === 'loading') return;
@@ -85,57 +90,59 @@ export default function Login() {
   return (
     <Screen padded={false}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <AuthShell title="Sign in">
           <Animated.View entering={motionEnabled ? FadeInDown.duration(360) : undefined} style={styles.header}>
-            <View style={[styles.logo, { backgroundColor: colors.accent }]}>
-              <Ionicons name="eye" size={30} color="#FFF" />
-            </View>
             <Text style={[styles.title, { color: colors.textPrimary }]}>Welcome back</Text>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
               Sign in to continue reporting and tracking civic issues.
             </Text>
           </Animated.View>
 
-          <GlassCard style={styles.form} enterDelay={motionEnabled ? 120 : -1}>
-            <Text style={[styles.label, { color: colors.textMuted }]}>EMAIL</Text>
-            <TextInput
+          <Animated.View entering={motionEnabled ? FadeInDown.duration(360).delay(80) : undefined} style={styles.form}>
+            <AuthField
               testID="login-email"
-              style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
-              autoCapitalize="none"
+              icon="mail-outline"
+              accessibilityLabel="Email address"
+              placeholder="you@example.com"
               keyboardType="email-address"
               autoComplete="email"
-              placeholder="you@example.com"
-              placeholderTextColor={colors.textMuted}
               value={email}
               onChangeText={setEmail}
               editable={status !== 'loading'}
             />
 
-            <Text style={[styles.label, { color: colors.textMuted, marginTop: 16 }]}>PASSWORD</Text>
-            <View style={[styles.passwordRow, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
-              <TextInput
+            <View style={styles.passwordGap}>
+              <AuthField
                 testID="login-password"
-                style={[styles.passwordInput, { color: colors.textPrimary }]}
-                secureTextEntry={!showPassword}
-                autoComplete="password"
+                icon="lock-closed-outline"
+                accessibilityLabel="Password"
                 placeholder="••••••••"
-                placeholderTextColor={colors.textMuted}
+                autoComplete="password"
+                secureTextEntry
                 value={password}
                 onChangeText={setPassword}
                 editable={status !== 'loading'}
                 onSubmitEditing={signIn}
+                returnKeyType="go"
               />
-              <Ionicons
-                name={showPassword ? 'eye-off' : 'eye'}
-                size={20}
-                color={colors.textMuted}
-                onPress={() => setShowPassword((v) => !v)}
-                suppressHighlighting
-              />
+              <Pressable
+                testID="login-forgot"
+                onPress={() => router.push('/(auth)/reset-password')}
+                accessibilityRole="button"
+                accessibilityLabel="Forgot password"
+                style={styles.forgot}
+                hitSlop={8}
+              >
+                <Text style={[styles.forgotText, { color: colors.accent }]}>Forgot password?</Text>
+              </Pressable>
             </View>
 
             {error ? (
-              <Animated.View entering={motionEnabled ? FadeInDown.duration(200) : undefined} style={styles.errorRow} accessibilityRole="alert">
+              <Animated.View
+                entering={motionEnabled ? FadeInDown.duration(200) : undefined}
+                style={styles.errorRow}
+                accessibilityRole="alert"
+              >
                 <Ionicons name="alert-circle" size={16} color={colors.danger} />
                 <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
               </Animated.View>
@@ -143,33 +150,30 @@ export default function Login() {
 
             <AnimatedButton
               testID="login-submit"
-              label="Sign In"
+              label="Sign In  →"
               loadingLabel="Signing in…"
               status={status}
+              variant="dark"
+              size="lg"
               onPress={signIn}
               style={styles.submit}
             />
 
-            <AnimatedButton
-              testID="login-forgot"
-              label="Forgot password?"
-              variant="ghost"
-              onPress={() => router.push('/(auth)/reset-password')}
-              textStyle={{ color: colors.secondary, fontSize: 14 }}
-            />
-          </GlassCard>
+            <SocialAuth />
 
-          <View style={styles.footer}>
-            <Text style={{ color: colors.textSecondary }}>No account yet? </Text>
-            <AnimatedButton
-              testID="login-go-register"
-              label="Create one"
-              variant="ghost"
-              onPress={() => router.push('/(auth)/register')}
-              textStyle={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}
-            />
-          </View>
-        </ScrollView>
+            <View style={styles.footer}>
+              <Text style={[styles.footerText, { color: colors.textSecondary }]}>No account yet? </Text>
+              <Pressable
+                testID="login-go-register"
+                onPress={() => router.push('/(auth)/register')}
+                accessibilityRole="button"
+                hitSlop={8}
+              >
+                <Text style={[styles.footerLink, { color: colors.accent }]}>Create one</Text>
+              </Pressable>
+            </View>
+          </Animated.View>
+        </AuthShell>
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -177,35 +181,21 @@ export default function Login() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xl },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   configCard: { alignItems: 'center', maxWidth: 400 },
   configTitle: { fontSize: 18, fontWeight: '700', marginTop: 12 },
   configBody: { fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 8 },
   header: { alignItems: 'center', marginBottom: 28 },
-  logo: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 26, fontWeight: '800', marginTop: 16, letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, textAlign: 'center', marginTop: 6, paddingHorizontal: 24, lineHeight: 20 },
+  title: { fontSize: 32, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center' },
+  subtitle: { fontSize: 14.5, textAlign: 'center', marginTop: 8, maxWidth: 300, lineHeight: 21 },
   form: { width: '100%' },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
-  input: {
-    height: 50,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    fontSize: 15,
-  },
-  passwordRow: {
-    height: 50,
-    borderRadius: 12,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-  },
-  passwordInput: { flex: 1, fontSize: 15, height: '100%' },
-  errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
-  errorText: { fontSize: 13, flex: 1 },
-  submit: { marginTop: 20 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 20 },
+  passwordGap: { marginTop: 14 },
+  forgot: { alignSelf: 'flex-end', marginTop: 10, paddingVertical: 2 },
+  forgotText: { fontSize: 13, fontWeight: '600' },
+  errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
+  errorText: { fontSize: 13, flex: 1, lineHeight: 18 },
+  submit: { marginTop: 22 },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  footerText: { fontSize: 14 },
+  footerLink: { fontSize: 14, fontWeight: '700' },
 });
