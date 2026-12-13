@@ -19,6 +19,8 @@ export interface SubmitReportResult {
   } | null;
   /** True when the photo updated an existing nearby issue instead of creating a new report. */
   updated_existing?: boolean;
+  /** True when AI merged this submission into an existing same-issue report. */
+  duplicate_merged?: boolean;
   /** Current status after an update (progress-photo match) or auto-approval. */
   status?: string;
   /** True when AI auto-approved a High/Critical priority report. */

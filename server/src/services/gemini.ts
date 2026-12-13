@@ -29,8 +29,8 @@ Rules:
   requires_human_review=true and lower confidence accordingly.
 - Never invent certainty. confidence must reflect how clear the evidence is.
 - priority_score is advisory (0-100) based on severity and public impact; it is NOT an emergency declaration.
-- description: one short factual sentence about what is visible.
-- suggested_action: one practical next step for the city maintenance team.
+- description: one short factual sentence about what is visible AND where the issue sits — its placement (e.g. "left wheel track before the bus stop", "center of the carriageway outside the shop", "footpath corner nearest the gate") so a crew can find the exact spot.
+- suggested_action: one practical next step for the city maintenance team, naming the placement again when useful (e.g. "Fill the pothole in the left lane before the bus stop").
 - Respond ONLY with JSON matching the requested schema.`;
 
 function buildUserPrompt(description: string | undefined): string {
