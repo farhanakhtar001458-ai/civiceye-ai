@@ -23,12 +23,10 @@ import { useAuth } from '../src/stores/useAuth';
 import { ApiError } from '../src/api/client';
 import { fetchAdminReports, updateAdminReportStatus, type AdminReportItem } from '../src/api/admin';
 import { isApiConfigured } from '../src/lib/env';
+import { supabase } from '../src/lib/supabase';
 import { nextActions, statusToneKey, type StatusAction } from '../src/lib/reportStatus';
 
 const FILTERS = ['', 'Submitted', 'Under Review', 'Accepted', 'In Progress', 'Resolved', 'Rejected'] as const;
-
-/** Owner-only access: the admin page opens for this login and nobody else. */
-const ADMIN_EMAIL = 'farhanakhtar001458@gmail.com';
 
 export default function AdminPanel() {
   const { colors } = useTheme();
@@ -40,6 +38,7 @@ export default function AdminPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [forbidden, setForbidden] = useState(false);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ id: string; to: string } | null>(null);
   const [confirmReject, setConfirmReject] = useState<AdminReportItem | null>(null);
@@ -49,12 +48,38 @@ export default function AdminPanel() {
     if (!authLoading && !session) router.replace('/(auth)/login');
   }, [authLoading, session]);
 
-  const email = session?.user?.email?.toLowerCase();
+  // Admin role comes from admin_roles (RLS lets each user read only their own
+  // row) — no personal email is hard-coded in the client bundle.
+  const userId = session?.user?.id;
+  useEffect(() => {
+    if (!userId) {
+      setIsAdmin(false);
+      return;
+    }
+    let alive = true;
+    (async () => {
+      try {
+        if (!supabase) throw new Error('supabase not configured');
+        const { data, error } = await supabase
+          .from('admin_roles')
+          .select('user_id')
+          .eq('user_id', userId)
+          .maybeSingle();
+        if (alive) setIsAdmin(!error && !!data);
+      } catch {
+        if (alive) setIsAdmin(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
 
   const load = useCallback(
     async (silent = false) => {
-      // Owner-only page — never even fetch the queue for other accounts.
-      if (email !== ADMIN_EMAIL) {
+      // Admins only — never fetch the queue before the role check resolves.
+      if (isAdmin === null) return;
+      if (!isAdmin) {
         setLoading(false);
         return;
       }
@@ -78,7 +103,7 @@ export default function AdminPanel() {
         if (!silent) setLoading(false);
       }
     },
-    [session?.access_token, filter, email],
+    [session?.access_token, filter, isAdmin],
   );
 
   useEffect(() => {
@@ -131,15 +156,15 @@ export default function AdminPanel() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {forbidden || email !== ADMIN_EMAIL ? (
+        {forbidden || isAdmin === false ? (
           <GlassCard style={styles.notice} enterDelay={-1}>
             <Ionicons name="lock-closed" size={30} color={colors.danger} />
             <Text style={[styles.noticeTitle, { color: colors.textPrimary }]}>
               Restricted admin page
             </Text>
             <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>
-              This page only opens for the owner account ({ADMIN_EMAIL}). Sign in with that account
-              to review reports.
+              This page only opens for an admin account. Sign in with an admin account to review
+              reports.
             </Text>
             <AnimatedButton
               testID="admin-forbidden-back"
