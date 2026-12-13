@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12,
   },
-  sectionHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sectionHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
   sectionTitle: { fontSize: 16, fontWeight: '700' },
   contribRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   contribPoints: { flex: 1 },
