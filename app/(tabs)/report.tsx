@@ -396,7 +396,7 @@ export default function ReportIssue() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl },
+  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
   head: { marginBottom: spacing.lg },
   title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 14, marginTop: 4 },

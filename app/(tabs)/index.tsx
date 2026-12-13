@@ -524,7 +524,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
   },
-  ctaAction: { flex: 1, minHeight: 46 },
+  // Tighter side padding: three nowrap kit buttons (icon+label) must fit
+  // one row inside the card — default px-5 overflowed and clipped Voice.
+  ctaAction: { flex: 1, minHeight: 46, paddingHorizontal: 8 },
   ctaActionText: { fontSize: 13.5, fontWeight: '700' },
   voiceNotice: {
     paddingHorizontal: 16,

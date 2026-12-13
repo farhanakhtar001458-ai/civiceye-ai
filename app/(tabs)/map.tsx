@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   attribution: {
     position: 'absolute',
     right: spacing.sm,
-    bottom: spacing.sm,
+    bottom: 88, // above the floating tab bar (was 8 — hidden behind it)
     fontSize: 9,
     color: '#333',
     backgroundColor: 'rgba(255,255,255,0.75)',
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: radius.full },
   mapNotice: {
     position: 'absolute',
-    bottom: spacing.xl,
+    bottom: 88, // above the floating tab bar (was 24 — hidden behind it)
     left: spacing.lg,
     right: spacing.lg,
     alignItems: 'center',

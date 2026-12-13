@@ -60,6 +60,7 @@ export default function Leaderboard() {
 
   return (
     <Screen>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined} style={styles.head}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>Leaderboard</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
@@ -147,11 +148,13 @@ export default function Leaderboard() {
           </Animated.View>
         ))
       )}
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: { paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
   head: { marginBottom: spacing.lg },
   title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, marginTop: 6, lineHeight: 19 },

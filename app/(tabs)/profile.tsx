@@ -76,6 +76,7 @@ export default function Profile() {
 
   return (
     <Screen>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined}>
         <GlassCard style={styles.headerCard} enterDelay={-1}>
           <View
@@ -163,6 +164,8 @@ export default function Profile() {
 
       <Text style={[styles.version, { color: colors.textMuted }]}>CivicEye AI · v1.0.0</Text>
 
+      </ScrollView>
+
       <GlassModal visible={confirmLogout} onClose={() => setConfirmLogout(false)} placement="center" testID="logout-modal">
         <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Sign out?</Text>
         <Text style={[styles.modalBody, { color: colors.textSecondary }]}>
@@ -242,6 +245,7 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: '800' },
   statLabel: { fontSize: 11, fontWeight: '600', marginTop: 2 },
   divider: { width: StyleSheet.hairlineWidth, height: 34 },
+  scroll: { paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
   section: { marginTop: spacing.lg },
   sectionHead: {
     flexDirection: 'row',
