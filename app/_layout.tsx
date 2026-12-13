@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 
-import { ThemeProvider, useTheme } from '../src/theme';
+import { ThemeProvider, useTheme, darkColors, lightColors } from '../src/theme';
 import { screenTransition } from '../src/components';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -24,7 +24,7 @@ function RootStack() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: resolved === 'dark' ? '#0A1428' : '#F4F7FB' },
+          contentStyle: { backgroundColor: resolved === 'dark' ? darkColors.background : lightColors.background },
           animation: screenTransition.card.animation,
         }}
       >

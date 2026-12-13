@@ -32,16 +32,17 @@ export function AuthShell({ title, children }: AuthShellProps) {
         colors={
           resolved === 'light'
             ? [
+                // Extremely subtle warm-ivory diffusion (spec §2 background).
                 'rgba(255,255,255,0)',
-                'rgba(244,114,182,0.10)',
-                'rgba(167,139,250,0.16)',
-                'rgba(96,165,250,0.22)',
+                'rgba(255,255,255,0.35)',
+                'rgba(243,240,233,0.65)',
+                'rgba(231,226,216,0.85)',
               ]
             : [
                 'rgba(10,20,40,0)',
-                'rgba(244,114,182,0.08)',
-                'rgba(167,139,250,0.12)',
-                'rgba(96,165,250,0.16)',
+                'rgba(255,255,255,0.05)',
+                'rgba(167,139,250,0.10)',
+                'rgba(96,165,250,0.14)',
               ]
         }
         style={StyleSheet.absoluteFill}

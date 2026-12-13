@@ -62,7 +62,7 @@ interface AnimatedButtonProps {
  * - Danger: solid dangerFill (white 4.83:1) — never primary-styled.
  * - Dark: pill hero CTA for auth screens — navy #0F172A (light theme) or
  *   accentFill (dark theme), white label, radius.full.
- * - Press: scale 0.97 spring + darken overlay (tactile feedback, 100–200ms).
+ * - Press: scale 0.96 spring + darken overlay (tactile feedback, 100–200ms).
  * - Loading: spinner + label swap; input locked (prevents double submit).
  * - Disabled: 45% opacity, no elevation, still visible (no mystery-meat).
  * - Success/error: accessible solid fills with a brief pop.
@@ -117,7 +117,7 @@ export function AnimatedButton({
 
   const handlePressIn = useCallback(() => {
     if (locked || !motionEnabled) return;
-    scale.value = withSpring(0.97, motion.springSnappy);
+    scale.value = withSpring(0.96, motion.springSnappy); // spec §11A: ~0.96 press
     press.value = withTiming(1, { duration: motion.quick });
   }, [locked, motionEnabled, scale, press]);
 
@@ -236,7 +236,7 @@ export function AnimatedButton({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.md, // one radius system: buttons 12 · cards 16 · chips pill
+    borderRadius: radius.full, // Liquid Glass spec §2: button radius 40–60 (pill)
     borderWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
