@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
@@ -13,7 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { motion, spacing, useTheme } from '../../src/theme';
 import {
@@ -87,6 +87,15 @@ export default function ReportIssue() {
     },
     [],
   );
+
+  // Home → Gallery deep link: open the photo library straight away.
+  const params = useLocalSearchParams<{ source?: string }>();
+  useEffect(() => {
+    if (params.source === 'gallery') {
+      void pickImage('library');
+      router.setParams({ source: '' });
+    }
+  }, [params.source, pickImage]);
 
   const attachLocation = useCallback(async () => {
     setError(null);

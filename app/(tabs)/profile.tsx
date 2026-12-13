@@ -1,13 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { radius, spacing, useTheme, type ThemeMode } from '../../src/theme';
-import { AnimatedButton, GlassCard, GlassModal, Screen } from '../../src/components';
+import {
+  AnimatedButton,
+  GlassCard,
+  GlassModal,
+  GlassSkeleton,
+  Screen,
+} from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
+import { apiFetch } from '../../src/api/client';
+
+interface ProfileStats {
+  total_reports: number;
+  resolved_reports: number;
+  contribution_points: number;
+}
 
 export default function Profile() {
   const { colors, mode, resolved, setMode } = useTheme();
@@ -15,6 +28,28 @@ export default function Profile() {
   const { session, signOut } = useAuth();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  // Real counts — these used to be hardcoded zeros (user-reported bug).
+  const [profileStats, setProfileStats] = useState<ProfileStats | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const data = await apiFetch<ProfileStats>('/api/dashboard/stats', {
+          token: session?.access_token,
+        });
+        if (alive) setProfileStats(data);
+      } catch {
+        if (alive) setProfileStats(null);
+      } finally {
+        if (alive) setStatsLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [session?.access_token]);
 
   const user = session?.user;
   const displayName = String(user?.user_metadata?.display_name ?? 'CivicEye user');
@@ -49,8 +84,13 @@ export default function Profile() {
     <Screen>
       <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined}>
         <GlassCard style={styles.headerCard} enterDelay={-1}>
-          <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-            <Text style={styles.avatarText}>{initials || '?'}</Text>
+          <View
+            style={[
+              styles.avatar,
+              { backgroundColor: colors.glass, borderColor: colors.glassBorder },
+            ]}
+          >
+            <Text style={[styles.avatarText, { color: colors.textPrimary }]}>{initials || '?'}</Text>
           </View>
           <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
             {displayName}
@@ -60,19 +100,37 @@ export default function Profile() {
               {email}
             </Text>
           ) : null}
-          <View style={styles.statsRow}>
+          <View style={styles.statsRow} testID="profile-stats">
             <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: colors.textPrimary }]}>0</Text>
+              {statsLoading ? (
+                <GlassSkeleton width={54} height={22} round />
+              ) : (
+                <Text style={[styles.statValue, { color: colors.textPrimary }]}>
+                  {profileStats?.total_reports ?? '—'}
+                </Text>
+              )}
               <Text style={[styles.statLabel, { color: colors.textMuted }]}>Submitted</Text>
             </View>
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: colors.textPrimary }]}>0</Text>
-              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Accepted</Text>
+              {statsLoading ? (
+                <GlassSkeleton width={54} height={22} round />
+              ) : (
+                <Text style={[styles.statValue, { color: colors.textPrimary }]}>
+                  {profileStats?.resolved_reports ?? '—'}
+                </Text>
+              )}
+              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Resolved</Text>
             </View>
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: colors.accent }]}>0</Text>
+              {statsLoading ? (
+                <GlassSkeleton width={54} height={22} round />
+              ) : (
+                <Text style={[styles.statValue, { color: colors.accent }]}>
+                  {profileStats?.contribution_points ?? '—'}
+                </Text>
+              )}
               <Text style={[styles.statLabel, { color: colors.textMuted }]}>Points</Text>
             </View>
           </View>
@@ -196,8 +254,9 @@ const styles = StyleSheet.create({
     borderRadius: 42,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1.5,
   },
-  avatarText: { color: '#FFF', fontSize: 30, fontWeight: '800' },
+  avatarText: { fontSize: 30, fontWeight: '800' },
   name: { fontSize: 21, fontWeight: '800', marginTop: 14 },
   email: { fontSize: 13, marginTop: 4 },
   statsRow: {

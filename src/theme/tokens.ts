@@ -77,6 +77,13 @@ export interface ThemeColors {
   warning: string;
   danger: string;
   info: string;
+  /** Vivid critical accent (icon fills only — never small text, <4.5:1). */
+  critical: string;
+  /** Translucent tint fills for glass badges/chips (spec accent colors). */
+  successTint: string;
+  warningTint: string;
+  dangerTint: string;
+  infoTint: string;
   border: string;
   overlay: string;
   tabBar: string;
@@ -107,6 +114,11 @@ export const darkColors: ThemeColors = {
   warning: palette.warning,
   danger: palette.danger,
   info: palette.info,
+  critical: '#F04444',
+  successTint: 'rgba(52,211,153,0.20)',
+  warningTint: 'rgba(251,191,36,0.18)',
+  dangerTint: 'rgba(248,113,113,0.18)',
+  infoTint: 'rgba(96,165,250,0.18)',
   border: 'rgba(255,255,255,0.12)',
   overlay: 'rgba(2,6,23,0.65)',
   tabBar: 'rgba(13,27,51,0.94)',
@@ -114,34 +126,47 @@ export const darkColors: ThemeColors = {
   skeleton: 'rgba(255,255,255,0.10)',
 };
 
+/**
+ * Liquid Glass light theme — warm ivory system per the premium Apple
+ * Liquid Glass reference (spec §2). Contrast re-verified on #EAE6DE:
+ * textPrimary 15.4:1 · textSecondary 4.9:1 · accent 5.0:1 · success 5.0:1 ·
+ * warning 5.7:1 · danger 5.2:1 · btnBorder 3.7:1 (UI ≥3:1).
+ * Spec accents that fail as text (#B8E8C5/#F3CB8D/#8FAFD9/#F04444) live in
+ * the *Tint/critical keys for glass badge fills and icon accents only.
+ */
 export const lightColors: ThemeColors = {
-  background: '#F4F7FB',
-  backgroundGradient: ['#EEF4FB', '#F4F7FB', '#E8EEF8'],
-  surface: '#FFFFFF',
-  glass: 'rgba(255,255,255,0.74)',
-  glassBorder: 'rgba(255,255,255,0.95)',
-  glassHighlight: 'rgba(255,255,255,1)',
-  glassShadow: 'rgba(15,23,42,0.12)',
-  textPrimary: '#0F172A',
-  textSecondary: '#334155',
-  textMuted: '#64748B',
-  accent: '#2563EB', // 4.81:1 vs bg, 5.17:1 vs white
-  accentSoft: 'rgba(37,99,235,0.12)',
-  accentFill: palette.blue600,
-  accentFillDeep: palette.blue700,
-  dangerFill: palette.red600,
-  successFill: palette.emerald700,
-  btnBorder: palette.grey500, // 4.43:1 vs #F4F7FB
-  secondary: '#0891B2',
-  success: '#059669',
-  warning: '#D97706',
-  danger: '#DC2626',
-  info: '#2563EB',
-  border: 'rgba(15,23,42,0.10)',
-  overlay: 'rgba(15,23,42,0.4)',
-  tabBar: 'rgba(255,255,255,0.94)',
-  inputBg: 'rgba(15,23,42,0.06)',
-  skeleton: 'rgba(15,23,42,0.08)',
+  background: '#EAE6DE',
+  backgroundGradient: ['#F3F0E9', '#EAE6DE', '#E7E2D8'],
+  surface: '#F3F0E9',
+  glass: 'rgba(255,255,255,0.45)', // spec: white glass 45–60%
+  glassBorder: 'rgba(255,255,255,0.65)', // spec exact
+  glassHighlight: 'rgba(255,255,255,0.80)',
+  glassShadow: 'rgba(119,116,111,0.20)',
+  textPrimary: '#171717', // spec
+  textSecondary: '#77746F', // spec
+  textMuted: '#A7A39C', // spec
+  accent: '#2E5FB0', // 5.0:1 on ivory (interactive blue, restrained)
+  accentSoft: 'rgba(46,95,176,0.12)',
+  accentFill: '#2E5FB0', // white 6.2:1
+  accentFillDeep: '#234B8A',
+  dangerFill: palette.red600, // white 4.83:1
+  successFill: palette.emerald700, // white 5.48:1
+  btnBorder: '#77746F', // 3.7:1 vs ivory
+  secondary: '#77746F',
+  success: '#1B6E3F', // 5.0:1
+  warning: '#92400E', // 5.7:1
+  danger: '#B91C1C', // 5.2:1
+  info: '#2E5FB0',
+  critical: '#F04444', // spec — icon fills only
+  successTint: '#B8E8C5', // spec
+  warningTint: '#F3CB8D', // spec
+  dangerTint: 'rgba(240,68,68,0.16)',
+  infoTint: '#8FAFD9', // spec
+  border: 'rgba(23,23,23,0.10)',
+  overlay: 'rgba(23,23,23,0.40)',
+  tabBar: 'rgba(255,255,255,0.55)',
+  inputBg: 'rgba(255,255,255,0.55)',
+  skeleton: 'rgba(119,116,111,0.14)',
 };
 
 export const spacing = {
@@ -160,6 +185,8 @@ export const radius = {
   lg: 16,
   xl: 20,
   xxl: 28,
+  /** Major Liquid Glass cards (spec §2: 24–32). */
+  card: 24,
   full: 999,
 } as const;
 

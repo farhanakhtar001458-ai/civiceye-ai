@@ -28,7 +28,9 @@ const STORAGE_KEY = 'civiceye.theme.mode';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const system = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>('dark');
+  // Liquid Glass ivory is the app's primary identity — default to light
+  // (stored user preference still wins once they pick a mode).
+  const [mode, setModeState] = useState<ThemeMode>('light');
   const [reducedMotion, setReducedMotion] = useState(false);
 
   // Load persisted preference once.

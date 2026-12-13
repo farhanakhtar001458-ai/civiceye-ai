@@ -6,10 +6,12 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
+import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
-import { motion, radius, useTheme } from '../../theme';
+import { motion, radius, shadows, useTheme } from '../../theme';
+import { liquid } from '../../theme/liquid';
 import { useMotionEnabled } from '../../hooks/useMotion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -23,7 +25,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  *   <Tabs tabBar={(props) => <AnimatedTabs {...props} />}>…
  */
 export function AnimatedTabs({ state, descriptors, navigateToTab, insets }: BottomTabBarProps) {
-  const { colors } = useTheme();
+  const { colors, resolved } = useTheme();
   const motionEnabled = useMotionEnabled();
 
   const count = state.routes.length;
@@ -34,11 +36,11 @@ export function AnimatedTabs({ state, descriptors, navigateToTab, insets }: Bott
     return () => cancelAnimation(indicator);
   }, [state.index, motionEnabled, indicator]);
 
+  // Circular glass highlight parks at the center of the active slot.
   const indicatorStyle = useAnimatedStyle(() => {
     const slot = 100 / count;
     return {
-      left: `${indicator.value * slot + slot * 0.15}%`,
-      width: `${slot * 0.7}%`,
+      left: `${indicator.value * slot + slot * 0.5}%`,
     };
   });
 
@@ -49,11 +51,25 @@ export function AnimatedTabs({ state, descriptors, navigateToTab, insets }: Bott
         {
           backgroundColor: colors.tabBar,
           borderColor: colors.glassBorder,
-          paddingBottom: Math.max(insets.bottom, 10),
+          paddingBottom: Math.max(insets.bottom, 8),
         },
+        shadows.soft,
       ]}
     >
-      <Animated.View style={[styles.indicator, { backgroundColor: colors.accentSoft }, indicatorStyle]} />
+      {/* Floating glass material — blur sits under the tab content. */}
+      <BlurView
+        intensity={28}
+        tint={resolved === 'dark' ? 'dark' : 'light'}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      <Animated.View
+        style={[
+          styles.indicator,
+          { backgroundColor: colors.accentSoft, borderColor: colors.glassBorder },
+          indicatorStyle,
+        ]}
+      />
       {state.routes.map((route, index) => {
         const options = descriptors[route.key].options;
         const label =
@@ -101,19 +117,24 @@ function TabItem({
   onPress: () => void;
 }) {
   const motionEnabled = useMotionEnabled();
-  const progress = useSharedValue(focused ? 1 : 0.92);
+  // Spec §10: icon scales 1.0 → ~1.15 and settles; label opacity cross-fades.
+  const progress = useSharedValue(focused ? 1.12 : 0.94);
 
   useEffect(() => {
-    progress.value = motionEnabled ? withSpring(focused ? 1 : 0.92, motion.spring) : focused ? 1 : 0.92;
+    progress.value = motionEnabled
+      ? withSpring(focused ? 1.12 : 0.94, motion.spring)
+      : focused
+        ? 1.12
+        : 0.94;
     return () => cancelAnimation(progress);
   }, [focused, motionEnabled, progress]);
 
   const iconStyle = useAnimatedStyle(() => ({
     transform: [{ scale: progress.value }],
-    opacity: 0.65 + (progress.value - 0.92) * (0.35 / 0.08),
+    opacity: 0.72 + (progress.value - 0.94) * (0.28 / 0.18),
   }));
   const labelStyle = useAnimatedStyle(() => ({
-    opacity: Math.max(0, Math.min(1, (progress.value - 0.92) / 0.08)),
+    opacity: Math.max(0.7, Math.min(1, 0.7 + (progress.value - 0.94) * (0.3 / 0.18))),
   }));
 
   return (
@@ -141,16 +162,21 @@ function TabItem({
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    borderTopWidth: StyleSheet.hairlineWidth * 1.5,
     paddingTop: 10,
-    borderRadius: radius.xl,
+    marginTop: 6,
+    marginHorizontal: 14,
+    borderRadius: liquid.radius.nav,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     overflow: 'hidden',
   },
   indicator: {
     position: 'absolute',
-    top: 6,
-    bottom: 6,
-    borderRadius: radius.md,
+    top: 5,
+    width: 44,
+    height: 44,
+    marginLeft: -22,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth * 2,
   },
   tab: {
     flex: 1,
