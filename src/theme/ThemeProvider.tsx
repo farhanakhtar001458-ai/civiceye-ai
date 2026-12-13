@@ -6,10 +6,10 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { AccessibilityInfo, useColorScheme } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { darkColors, lightColors, type ThemeColors } from './tokens';
+import { lightColors, type ThemeColors } from './tokens';
 
 export type ThemeMode = 'dark' | 'light' | 'system';
 
@@ -27,28 +27,14 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 const STORAGE_KEY = 'civiceye.theme.mode';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const system = useColorScheme();
-  // Liquid Glass ivory is the app's primary identity — default to light
-  // (stored user preference still wins once they pick a mode).
+  // Light-only (user request: "sirf white hi rehne do" — Appearance toggle
+  // removed). Any previously stored dark/system preference is cleared so
+  // every user lands on the white glass theme.
   const [mode, setModeState] = useState<ThemeMode>('light');
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  // Load persisted preference once.
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const stored = await AsyncStorage.getItem(STORAGE_KEY);
-        if (!cancelled && (stored === 'dark' || stored === 'light' || stored === 'system')) {
-          setModeState(stored);
-        }
-      } catch {
-        // Persistence failure must not break theming.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
+    AsyncStorage.removeItem(STORAGE_KEY).catch(() => undefined);
   }, []);
 
   // Track the OS reduced-motion setting.
@@ -63,25 +49,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const resolved: 'dark' | 'light' =
-    mode === 'system' ? (system === 'light' ? 'light' : 'dark') : mode;
+  const resolved: 'dark' | 'light' = 'light';
 
-  const setMode = useCallback(async (next: ThemeMode) => {
-    setModeState(next);
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore write failures; in-memory mode still applies.
-    }
+  // Kept for API compatibility — light-only now, so these are no-ops.
+  const setMode = useCallback(async (_next: ThemeMode) => {
+    setModeState('light');
   }, []);
 
-  const toggle = useCallback(() => setMode(resolved === 'dark' ? 'light' : 'dark'), [resolved, setMode]);
+  const toggle = useCallback(async () => {
+    setModeState('light');
+  }, []);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
       mode,
       resolved,
-      colors: resolved === 'dark' ? darkColors : lightColors,
+      colors: lightColors, // light-only: Appearance toggle removed
       reducedMotion,
       setMode,
       toggle,

@@ -45,6 +45,7 @@ export function LiquidGlassButton({
         onClick={onPress}
         disabled={disabled}
         aria-label={accessibilityLabel}
+        pull={false}
         className="!px-0"
         style={{ width: s, height: s, borderRadius: s / 2, ...dom }}
       >
@@ -58,8 +59,11 @@ export function LiquidGlassButton({
       onClick={onPress}
       disabled={disabled}
       aria-label={accessibilityLabel}
+      pull={false}
       className="rounded-full"
-      style={dom}
+      // Cap at the parent so a nowrap label can never push the button out
+      // of a row (the "button cut off" bug on tight section headers).
+      style={{ maxWidth: '100%', ...dom }}
     >
       {children}
     </GlassButton>

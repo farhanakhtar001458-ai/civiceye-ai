@@ -89,7 +89,8 @@ export function AnimatedButton({
 
   const dom = toDomStyle(style);
   const own: CSSProperties = {
-    height: dims.minHeight,
+    // minHeight, not height — a fixed height clipped taller labels/spinners.
+    minHeight: dims.minHeight,
     backgroundColor: bgColor,
     ...(bgImage ? { backgroundImage: bgImage } : {}),
     ...(variant === 'secondary'
@@ -102,6 +103,7 @@ export function AnimatedButton({
     <GlassButton
       material="tinted"
       size={kitSize}
+      pull={false}
       onClick={() => onPress()}
       disabled={locked}
       aria-label={accessibilityLabel || displayLabel}

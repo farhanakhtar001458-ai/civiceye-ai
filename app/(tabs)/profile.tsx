@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
-import { radius, spacing, useTheme, type ThemeMode } from '../../src/theme';
+import { radius, spacing, useTheme } from '../../src/theme';
 import {
   AnimatedButton,
   GlassCard,
@@ -23,7 +23,7 @@ interface ProfileStats {
 }
 
 export default function Profile() {
-  const { colors, mode, resolved, setMode } = useTheme();
+  const { colors } = useTheme();
   const motionEnabled = useMotionEnabled();
   const { session, signOut } = useAuth();
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -74,12 +74,6 @@ export default function Profile() {
     }
   };
 
-  const themeOptions: { key: ThemeMode; label: string }[] = [
-    { key: 'dark', label: 'Dark' },
-    { key: 'light', label: 'Light' },
-    { key: 'system', label: 'System' },
-  ];
-
   return (
     <Screen>
       <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined}>
@@ -87,7 +81,7 @@ export default function Profile() {
           <View
             style={[
               styles.avatar,
-              { backgroundColor: colors.glass, borderColor: colors.glassBorder },
+              { backgroundColor: colors.accentSoft, borderColor: colors.border },
             ]}
           >
             <Text style={[styles.avatarText, { color: colors.textPrimary }]}>{initials || '?'}</Text>
@@ -136,27 +130,6 @@ export default function Profile() {
           </View>
         </GlassCard>
       </Animated.View>
-
-      {/* Theme switching — real, persisted. */}
-      <GlassCard style={styles.section} enterDelay={motionEnabled ? 120 : -1}>
-        <View style={styles.sectionHead}>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Appearance</Text>
-          <Ionicons name={resolved === 'dark' ? 'moon' : 'sunny'} size={18} color={colors.secondary} />
-        </View>
-        <View style={styles.themeRow}>
-          {themeOptions.map((opt) => (
-            <AnimatedButton
-              key={opt.key}
-              testID={`theme-${opt.key}`}
-              label={opt.label}
-              variant={mode === opt.key ? 'primary' : 'secondary'}
-              onPress={() => void setMode(opt.key)}
-              style={styles.themeBtn}
-              textStyle={{ fontSize: 13, fontWeight: '700' }}
-            />
-          ))}
-        </View>
-      </GlassCard>
 
       <GlassCard style={styles.section} enterDelay={motionEnabled ? 200 : -1}>
         <View style={styles.sectionHead}>
@@ -277,8 +250,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: { fontSize: 16, fontWeight: '700' },
-  themeRow: { flexDirection: 'row', gap: 10 },
-  themeBtn: { flex: 1, minHeight: 44 },
   menuRow: {
     minHeight: 50,
     justifyContent: 'flex-start',
