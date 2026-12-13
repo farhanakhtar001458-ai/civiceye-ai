@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Welcome to Civic AI</title>
+
+  <style>
+
+    :root {
+
+      --bg: #070b14;
+
+      --bg-glow: #0d1629;
+
+      --ink: #f8fafc;
+
+      --muted: #94a3b8;
+
+    }
+
+
+
+    * {
+
+      box-sizing: border-box;
+
+      margin: 0;
+
+      padding: 0;
+
+    }
+
+
+
+    html, body {
+
+      width: 100%;
+
+      height: 100%;
+
+      overflow: hidden;
+
+      background: radial-gradient(circle at 50% 42%, var(--bg-glow) 0%, var(--bg) 68%);
+
+      color: var(--ink);
+
+      font-family: "Inter", "Product Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      -webkit-font-smoothing: antialiased;
+
+    }
+
+
+
+    .splash-screen {
+
+      position: fixed;
+
+      inset: 0;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      padding: 24px;
+
+      perspective: 1100px;
+
+      cursor: pointer;
+
+    }
+
+
+
+    .lockup {
+
+      position: relative;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      justify-content: center;
+
+      gap: clamp(16px, 2.8vh, 26px);
+
+      text-align: center;
+
+      transform-style: preserve-3d;
+
+      will-change: transform;
+
+    }
+
+
+
+    /* Emblem Container */
+
+    .star-wrap {
+
+      position: relative;
+
+      width: clamp(88px, 16vh, 152px);
+
+      height: clamp(88px, 16vh, 152px);
+
+      flex-shrink: 0;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      transform-style: preserve-3d;
+
+      will-change: transform;
+
+    }
+
+
+
+    .star-glow {
+
+      position: absolute;
+
+      inset: -24%;
+
+      border-radius: 50%;
+
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.34), rgba(99, 102, 241, 0.2), transparent 70%);
+
+      filter: blur(24px);
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      will-change: transform, opacity;
+
+    }
+
+
+
+    .star-svg {
+
+      width: 100%;
+
+      height: 100%;
+
+      overflow: visible;
+
+      filter: drop-shadow(0 16px 36px rgba(37, 99, 235, 0.32));
+
+      will-change: transform;
+
+    }
+
+
+
+    .micro-spark {
+
+      position: absolute;
+
+      width: 14px;
+
+      height: 14px;
+
+      pointer-events: none;
+
+      opacity: 0;
+
+      will-change: transform, opacity;
+
+    }
+
+
+
+    /* Typography Stack */
+
+    .text-stack {
+
+      position: relative;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      justify-content: center;
+
+      text-align: center;
+
+    }
+
+
+
+    .word-welcome {
+
+      font-size: clamp(1.05rem, 2.5vh, 1.55rem);
+
+      font-weight: 500;
+
+      letter-spacing: 0.16em;
+
+      text-transform: uppercase;
+
+      color: var(--muted);
+
+      margin-bottom: 6px;
+
+      opacity: 0;
+
+      will-change: transform, opacity;
+
+    }
+
+
+
+    .word-brand-wrap {
+
+      position: relative;
+
+      display: inline-block;
+
+      overflow: hidden;
+
+      padding: 0 6px;
+
+    }
+
+
+
+    .word-brand {
+
+      font-size: clamp(1.9rem, min(7vw, 5.8vh), 3.8rem);
+
+      font-weight: 800;
+
+      line-height: 1.04;
+
+      letter-spacing: -0.025em;
+
+      color: var(--ink);
+
+      white-space: nowrap;
+
+      opacity: 0;
+
+      will-change: transform, opacity;
+
+    }
+
+
+
+    .text-sheen {
+
+      position: absolute;
+
+      inset: 0;
+
+      width: 48%;
+
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+
+      transform: translateX(-140%) skewX(-20deg);
+
+      pointer-events: none;
+
+      opacity: 0;
+
+      mix-blend-mode: overlay;
+
+      will-change: transform, opacity;
+
+    }
+
+
+
+    /* Loading Animation below Welcome to Civic AI */
+
+    .loader-wrap {
+
+      margin-top: 24px;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      gap: 10px;
+
+      width: 196px;
+
+      opacity: 0;
+
+      transform: translateY(14px);
+
+      will-change: transform, opacity;
+
+    }
+
+
+
+    .loader-track {
+
+      position: relative;
+
+      width: 100%;
+
+      height: 5px;
+
+      border-radius: 999px;
+
+      background: rgba(148, 163, 184, 0.2);
+
+      overflow: hidden;
+
+    }
+
+
+
+    .loader-fill {
+
+      width: 0%;
+
+      height: 100%;
+
+      border-radius: 999px;
+
+      background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6);
+
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.6);
+
+      will-change: width;
+
+    }
+
+
+
+    .loader-status {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 7px;
+
+      font-size: 12px;
+
+      font-weight: 500;
+
+      letter-spacing: 0.04em;
+
+      color: var(--muted);
+
+    }
+
+
+
+    .loader-dots {
+
+      display: inline-flex;
+
+      gap: 4px;
+
+    }
+
+
+
+    .loader-dots span {
+
+      width: 5px;
+
+      height: 5px;
+
+      border-radius: 50%;
+
+      background: #3b82f6;
+
+      animation: dotPulse 1.1s ease-in-out infinite;
+
+    }
+
+
+
+    .loader-dots span:nth-child(2) {
+
+      animation-delay: 0.18s;
+
+      background: #06b6d4;
+
+    }
+
+
+
+    .loader-dots span:nth-child(3) {
+
+      animation-delay: 0.36s;
+
+      background: #8b5cf6;
+
+    }
+
+
+
+    @keyframes dotPulse {
+
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+
+      40% { transform: scale(1.15); opacity: 1; }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <section class="splash-screen" id="splash-screen" aria-label="Welcome to Civic AI">
+
+    <div class="lockup" id="lockup">
+
+      <div class="star-wrap" id="star-wrap">
+
+        <div class="star-glow" id="star-glow" aria-hidden="true"></div>
+
+
+
+        <!-- 6 Micro-sparkles -->
+
+        <svg class="micro-spark" id="sp-1" viewBox="0 0 24 24" aria-hidden="true">
+
+          <path d="M12 1 C13 9, 15 11, 23 12 C15 13, 13 15, 12 23 C11 15, 9 13, 1 12 C9 11, 11 9, 12 1 Z" fill="#06B6D4" />
+
+        </svg>
+
+        <svg class="micro-spark" id="sp-2" viewBox="0 0 24 24" aria-hidden="true">
+
+          <path d="M12 1 C13 9, 15 11, 23 12 C15 13, 13 15, 12 23 C11 15, 9 13, 1 12 C9 11, 11 9, 12 1 Z" fill="#3B82F6" />
+
+        </svg>
+
+        <svg class="micro-spark" id="sp-3" viewBox="0 0 24 24" aria-hidden="true">
+
+          <path d="M12 1 C13 9, 15 11, 23 12 C15 13, 13 15, 12 23 C11 15, 9 13, 1 12 C9 11, 11 9, 12 1 Z" fill="#8B5CF6" />
+
+        </svg>
+
+        <svg class="micro-spark" id="sp-4" viewBox="0 0 24 24" aria-hidden="true">
+
+          <path d="M12 1 C13 9, 15 11, 23 12 C15 13, 13 15, 12 23 C11 15, 9 13, 1 12 C9 11, 11 9, 12 1 Z" fill="#10B981" />
+
+        </svg>
+
+        <svg class="micro-spark" id="sp-5" viewBox="0 0 24 24" aria-hidden="true">
+
+          <path d="M12 1 C13 9, 15 11, 23 12 C15 13, 13 15, 12 23 C11 15, 9 13, 1 12 C9 11, 11 9, 12 1 Z" fill="#38BDF8" />
+
+        </svg>
+
+        <svg class="micro-spark" id="sp-6" viewBox="0 0 24 24" aria-hidden="true">
+
+          <path d="M12 1 C13 9, 15 11, 23 12 C15 13, 13 15, 12 23 C11 15, 9 13, 1 12 C9 11, 11 9, 12 1 Z" fill="#A855F7" />
+
+        </svg>
+
+
+
+        <!-- Custom Civic AI Crystal Emblem -->
+
+        <svg class="star-svg" id="star-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+
+          <defs>
+
+            <clipPath id="sparkle-clip">
+
+              <path d="M36 16 H164 C175 16 184 25 184 36 V164 C184 175 175 184 164 184 H36 C25 184 16 175 16 164 V36 C16 25 25 16 36 16 Z" />
+
+            </clipPath>
+
+            <linearGradient id="glass-bezel" x1="16" y1="16" x2="184" y2="184" gradientUnits="userSpaceOnUse">
+
+              <stop offset="0%" stop-color="rgba(255,255,255,0.75)" />
+
+              <stop offset="45%" stop-color="rgba(255,255,255,0.12)" />
+
+              <stop offset="100%" stop-color="rgba(255,255,255,0.55)" />
+
+            </linearGradient>
+
+            <linearGradient id="gloss-sweep" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+
+              <stop offset="0%" stop-color="rgba(255,255,255,0.42)" />
+
+              <stop offset="52%" stop-color="rgba(255,255,255,0.04)" />
+
+              <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+
+            </linearGradient>
+
+            <filter id="mesh-blur" x="-30%" y="-30%" width="160%" height="160%">
+
+              <feGaussianBlur stdDeviation="24" />
+
+            </filter>
+
+            <filter id="inner-shadow" x="-20%" y="-20%" width="140%" height="140%">
+
+              <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.24" />
+
+            </filter>
+
+          </defs>
+
+
+
+          <g clip-path="url(#sparkle-clip)">
+
+            <rect x="0" y="0" width="200" height="200" fill="#1D4ED8" />
+
+            <g filter="url(#mesh-blur)" id="color-mesh">
+
+              <circle cx="48" cy="40" r="76" fill="#06B6D4" />
+
+              <circle cx="160" cy="52" r="72" fill="#3B82F6" />
+
+              <circle cx="52" cy="162" r="74" fill="#6366F1" />
+
+              <circle cx="154" cy="158" r="74" fill="#10B981" />
+
+            </g>
+
+            <path d="M16 16 L184 16 L184 96 C128 84 74 106 16 136 Z" fill="url(#gloss-sweep)" />
+
+          </g>
+
+
+
+          <path d="M36 16 H164 C175 16 184 25 184 36 V164 C184 175 175 184 164 184 H36 C25 184 16 175 16 164 V36 C16 25 25 16 36 16 Z" fill="none" stroke="url(#glass-bezel)" stroke-width="3.5" />
+
+
+
+          <g filter="url(#inner-shadow)">
+
+            <path d="M132 68 A42 42 0 1 0 132 132" fill="none" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round" />
+
+            <path d="M134 83 C136 94 140 98 151 100 C140 102 136 106 134 117 C132 106 128 102 117 100 C128 98 132 94 134 83 Z" fill="#FFFFFF" />
+
+          </g>
+
+        </svg>
+
+      </div>
+
+
+
+      <div class="text-stack" id="text-stack">
+
+        <div class="word-welcome" id="word-welcome">Welcome to</div>
+
+        <div class="word-brand-wrap">
+
+          <h1 class="word-brand" id="word-brand">Civic AI</h1>
+
+          <div class="text-sheen" id="text-sheen" aria-hidden="true"></div>
+
+        </div>
+
+
+
+        <div class="loader-wrap" id="loader-wrap" aria-live="polite">
+
+          <div class="loader-track">
+
+            <div class="loader-fill" id="loader-fill"></div>
+
+          </div>
+
+          <div class="loader-status">
+
+            <span class="loader-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+
+            <span id="loader-text">Loading... 0%</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <script>
+
+    (function () {
+
+      const splashScreen = document.getElementById("splash-screen");
+
+      const lockup = document.getElementById("lockup");
+
+      const starWrap = document.getElementById("star-wrap");
+
+      const starGlow = document.getElementById("star-glow");
+
+      const starSvg = document.getElementById("star-svg");
+
+      const colorMesh = document.getElementById("color-mesh");
+
+      const wordWelcome = document.getElementById("word-welcome");
+
+      const wordBrand = document.getElementById("word-brand");
+
+      const textSheen = document.getElementById("text-sheen");
+
+      const loaderWrap = document.getElementById("loader-wrap");
+
+      const loaderFill = document.getElementById("loader-fill");
+
+      const loaderText = document.getElementById("loader-text");
+
+
+
+      const microSparks = [
+
+        { el: document.getElementById("sp-1"), baseAng: 0.2, dist: 1.05 },
+
+        { el: document.getElementById("sp-2"), baseAng: 1.25, dist: 1.15 },
+
+        { el: document.getElementById("sp-3"), baseAng: 2.3, dist: 1.08 },
+
+        { el: document.getElementById("sp-4"), baseAng: 3.35, dist: 1.18 },
+
+        { el: document.getElementById("sp-5"), baseAng: 4.4, dist: 1.04 },
+
+        { el: document.getElementById("sp-6"), baseAng: 5.45, dist: 1.14 }
+
+      ];
+
+
+
+      const state = {
+
+        elapsed: 0,
+
+        lastTs: 0,
+
+        rafId: null,
+
+        curY: 0,
+
+        curScaleX: 0,
+
+        curScaleY: 0,
+
+        curRot: 0,
+
+        curTiltX: 0,
+
+        curTiltY: 0,
+
+        pointerX: 0,
+
+        pointerY: 0,
+
+        smoothPtrX: 0,
+
+        smoothPtrY: 0
+
+      };
+
+
+
+      function clamp(v, min, max) {
+
+        return Math.max(min, Math.min(max, v));
+
+      }
+
+
+
+      function lerp(a, b, t) {
+
+        return a + (b - a) * t;
+
+      }
+
+
+
+      function easeOutQuint(t) {
+
+        return 1 - Math.pow(1 - t, 5);
+
+      }
+
+
+
+      function easeInOutQuint(t) {
+
+        return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+
+      }
+
+
+
+      function easeOutBack(t) {
+
+        const c1 = 1.55;
+
+        const c3 = c1 + 1;
+
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+
+      }
+
+
+
+      function render(t, dt) {
+
+        const starRect = starWrap.getBoundingClientRect();
+
+        const textStackHeight = document.getElementById("text-stack").offsetHeight || 130;
+
+        const startCenterOffsetY = textStackHeight * 0.5;
+
+
+
+        state.smoothPtrX = lerp(state.smoothPtrX, state.pointerX, 0.08);
+
+        state.smoothPtrY = lerp(state.smoothPtrY, state.pointerY, 0.08);
+
+
+
+        let targetScaleX = 1;
+
+        let targetScaleY = 1;
+
+        let targetRot = 0;
+
+        let targetTiltX = 0;
+
+        let targetTiltY = 0;
+
+        let liftProgress = 0;
+
+
+
+        if (t < 0.34) {
+
+          const p = easeOutBack(clamp(t / 0.34, 0, 1));
+
+          targetScaleX = 0.92 * p;
+
+          targetScaleY = 0.92 * p;
+
+          targetRot = -30 + 30 * p;
+
+          targetTiltY = (1 - p) * 28;
+
+          targetTiltX = (1 - p) * -14;
+
+          liftProgress = 0;
+
+        } else if (t < 0.90) {
+
+          const p = easeInOutQuint(clamp((t - 0.34) / 0.56, 0, 1));
+
+          const baseS = 0.92 + 1.32 * p;
+
+          targetScaleX = baseS;
+
+          targetScaleY = baseS;
+
+          targetRot = p * 82;
+
+          targetTiltY = Math.sin(p * Math.PI) * 32;
+
+          targetTiltX = Math.sin(p * Math.PI) * 14;
+
+          liftProgress = 0;
+
+        } else if (t < 1.62) {
+
+          const p = easeInOutQuint(clamp((t - 0.90) / 0.72, 0, 1));
+
+          const baseS = 2.24 - 1.24 * p;
+
+          const stretch = Math.sin(p * Math.PI) * 0.11;
+
+          targetScaleX = baseS - stretch * 0.6;
+
+          targetScaleY = baseS + stretch;
+
+          targetRot = 82 + p * 98;
+
+          targetTiltY = Math.sin(p * Math.PI) * -26;
+
+          targetTiltX = Math.sin(p * Math.PI) * 10;
+
+          liftProgress = p;
+
+        } else if (t < 2.85) {
+
+          liftProgress = 1;
+
+          const p2 = easeInOutQuint(clamp((t - 1.75) / 0.95, 0, 1));
+
+          const pop = Math.sin(p2 * Math.PI) * 0.11;
+
+          targetScaleX = 1 + pop;
+
+          targetScaleY = 1 + pop;
+
+          targetRot = 180 + p2 * 180;
+
+          targetTiltY = Math.sin(p2 * Math.PI) * 20;
+
+          targetTiltX = Math.sin(p2 * Math.PI) * -8;
+
+        } else {
+
+          liftProgress = 1;
+
+          const idle = t - 2.85;
+
+          const breath = 1 + Math.sin(idle * 2.0) * 0.022;
+
+          targetScaleX = breath;
+
+          targetScaleY = breath;
+
+          targetRot = 360 + Math.sin(idle * 1.1) * 3.0;
+
+          targetTiltY = Math.cos(idle * 1.3) * 5.5;
+
+          targetTiltX = Math.sin(idle * 1.1) * 3.5;
+
+        }
+
+
+
+        const idleFloatY = t > 2.85 ? Math.sin((t - 2.85) * 2.0) * 4.5 : 0;
+
+        const targetY = (1 - liftProgress) * startCenterOffsetY + idleFloatY;
+
+
+
+        const damp = 1 - Math.exp(-19 * dt);
+
+        if (t < 0.03) {
+
+          state.curY = targetY;
+
+          state.curScaleX = targetScaleX;
+
+          state.curScaleY = targetScaleY;
+
+          state.curRot = targetRot;
+
+          state.curTiltX = targetTiltX;
+
+          state.curTiltY = targetTiltY;
+
+        } else {
+
+          state.curY = lerp(state.curY, targetY, damp);
+
+          state.curScaleX = lerp(state.curScaleX, targetScaleX, damp);
+
+          state.curScaleY = lerp(state.curScaleY, targetScaleY, damp);
+
+          state.curRot = lerp(state.curRot, targetRot, damp);
+
+          state.curTiltX = lerp(state.curTiltX, targetTiltX, damp);
+
+          state.curTiltY = lerp(state.curTiltY, targetTiltY, damp);
+
+        }
+
+
+
+        starWrap.style.transform =
+
+          `translate3d(0px, ${state.curY.toFixed(2)}px, 0) scale(${state.curScaleX.toFixed(4)}, ${state.curScaleY.toFixed(4)})`;
+
+        starSvg.style.transform =
+
+          `rotateX(${state.curTiltX.toFixed(2)}deg) rotateY(${state.curTiltY.toFixed(2)}deg) rotate(${state.curRot.toFixed(2)}deg)`;
+
+
+
+        // Ambient glow
+
+        const glowAlpha = t < 2.9 ? Math.sin(clamp(t / 2.9, 0, 1) * Math.PI) * 0.95 : 0.32 + 0.1 * Math.sin(t * 2);
+
+        starGlow.style.opacity = glowAlpha.toFixed(3);
+
+        starGlow.style.transform = `scale(${(0.9 + (state.curScaleX - 1) * 0.35).toFixed(3)})`;
+
+
+
+        // Color mesh breathing
+
+        const mx = Math.sin(t * 1.7) * 7;
+
+        const my = Math.cos(t * 1.4) * 5;
+
+        colorMesh.setAttribute("transform", `translate(${mx.toFixed(1)}, ${my.toFixed(1)})`);
+
+
+
+        // 6 Micro-sparkles
+
+        const sparkWindow = clamp((t - 0.36) / 1.55, 0, 1);
+
+        microSparks.forEach((sp) => {
+
+          if (sparkWindow > 0 && sparkWindow < 1) {
+
+            const ang = sp.baseAng + sparkWindow * 4.2;
+
+            const r = (starRect.width * 0.54) * (0.42 + 0.9 * easeOutQuint(sparkWindow)) * sp.dist;
+
+            const sx = Math.cos(ang) * r;
+
+            const sy = Math.sin(ang) * r;
+
+            const sScale = Math.sin(sparkWindow * Math.PI) * 1.15;
+
+            sp.el.style.opacity = String(Math.sin(sparkWindow * Math.PI) * 0.92);
+
+            sp.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${sScale.toFixed(2)}) rotate(${(ang * 57).toFixed(0)}deg)`;
+
+          } else {
+
+            sp.el.style.opacity = "0";
+
+          }
+
+        });
+
+
+
+        // "Welcome to" smooth fade-in from below
+
+        const welP = easeOutQuint(clamp((t - 1.25) / 0.85, 0, 1));
+
+        const welFade = easeInOutQuint(clamp((t - 1.25) / 0.85, 0, 1));
+
+        wordWelcome.style.opacity = String(welFade);
+
+        wordWelcome.style.transform = `translateY(${((1 - welP) * 24).toFixed(2)}px)`;
+
+
+
+        // "Civic AI" smooth fade-in from below
+
+        const brandP = easeOutQuint(clamp((t - 1.50) / 0.95, 0, 1));
+
+        const brandFade = easeInOutQuint(clamp((t - 1.50) / 0.95, 0, 1));
+
+        wordBrand.style.opacity = String(brandFade);
+
+        wordBrand.style.transform = `translateY(${((1 - brandP) * 32).toFixed(2)}px)`;
+
+
+
+        // Sheen sweep across "Civic AI"
+
+        const sheenP = clamp((t - 2.35) / 0.85, 0, 1);
+
+        if (sheenP > 0 && sheenP < 1) {
+
+          textSheen.style.opacity = String(Math.sin(sheenP * Math.PI) * 0.9);
+
+          textSheen.style.transform = `translateX(${(-140 + sheenP * 380).toFixed(1)}%) skewX(-20deg)`;
+
+        } else {
+
+          textSheen.style.opacity = "0";
+
+        }
+
+
+
+        // Loading bar & dots
+
+        const loaderFade = easeOutQuint(clamp((t - 1.90) / 0.55, 0, 1));
+
+        loaderWrap.style.opacity = String(loaderFade);
+
+        loaderWrap.style.transform = `translateY(${((1 - loaderFade) * 14).toFixed(2)}px)`;
+
+
+
+        const loadProgress = easeInOutQuint(clamp((t - 2.05) / 2.0, 0, 1));
+
+        loaderFill.style.width = `${(loadProgress * 100).toFixed(1)}%`;
+
+        loaderText.textContent = loadProgress < 0.99
+
+          ? `Loading... ${Math.round(loadProgress * 100)}%`
+
+          : "Loading... 100%";
+
+
+
+        lockup.style.transform =
+
+          `rotateX(${(-state.smoothPtrY * 6).toFixed(2)}deg) rotateY(${(state.smoothPtrX * 8).toFixed(2)}deg)`;
+
+      }
+
+
+
+      function tick(ts) {
+
+        if (!state.lastTs) state.lastTs = ts;
+
+        const dt = Math.min((ts - state.lastTs) / 1000, 0.05);
+
+        state.lastTs = ts;
+
+
+
+        state.elapsed += dt;
+
+        render(state.elapsed, dt);
+
+
+
+        state.rafId = requestAnimationFrame(tick);
+
+      }
+
+
+
+      splashScreen.addEventListener("click", function () {
+
+        state.elapsed = 0;
+
+        state.lastTs = 0;
+
+      });
+
+
+
+      window.addEventListener("pointermove", function (e) {
+
+        state.pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+
+        state.pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+
+      });
+
+
+
+      window.addEventListener("pointerleave", function () {
+
+        state.pointerX = 0;
+
+        state.pointerY = 0;
+
+      });
+
+
+
+      state.rafId = requestAnimationFrame(tick);
+
+    })();
+
+  </script>
+
+</body>
+
+</html>
