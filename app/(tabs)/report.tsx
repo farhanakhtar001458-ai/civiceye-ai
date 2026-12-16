@@ -15,13 +15,14 @@ import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { motion, spacing, useTheme } from '../../src/theme';
+import { motion, radius, spacing, useTheme } from '../../src/theme';
 import {
   AnimatedButton,
   ErrorRetryAnimation,
   GlassCard,
   ScanAnimation,
   Screen,
+  ScreenHeading,
   SuccessAnimation,
   UploadProgress,
 } from '../../src/components';
@@ -186,15 +187,18 @@ export default function ReportIssue() {
     setTimeout(() => void submit(), 50);
   };
 
+  const currentStep = phase === 'uploading' ? 2 : !imageUri ? 0 : description.trim().length >= 10 ? 2 : 1;
+
   return (
     <Screen padded={false}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined} style={styles.head}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Report an Issue</Text>
-            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-              One photo in, one structured report out.
-            </Text>
+          <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined}>
+            <ScreenHeading
+              eyebrow="COMMUNITY REPORT"
+              title="Report an issue"
+              description="A clear photo and a few details help your city take action."
+            />
           </Animated.View>
 
           {/* SUCCESS */}
@@ -273,8 +277,52 @@ export default function ReportIssue() {
             </Animated.View>
           ) : (
             <>
-              {/* IMAGE SOURCE */}
+              <View
+                style={[styles.stepper, { backgroundColor: 'rgba(255,255,255,0.72)', borderColor: colors.border }]}
+                accessibilityRole="progressbar"
+                accessibilityLabel={`Report step ${currentStep + 1} of 3`}
+                accessibilityValue={{ min: 1, max: 3, now: currentStep + 1 }}
+              >
+                {(['Photo', 'Details', 'Submit'] as const).map((label, index) => (
+                  <React.Fragment key={label}>
+                    {index > 0 ? (
+                      <View style={[styles.stepLine, { backgroundColor: currentStep >= index ? colors.accent : colors.border }]} />
+                    ) : null}
+                    <View style={styles.stepItem}>
+                      <View
+                        style={[
+                          styles.stepNumber,
+                          {
+                            backgroundColor: currentStep >= index ? colors.accent : colors.surface,
+                            borderColor: currentStep >= index ? colors.accent : colors.border,
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.stepNumberText, { color: currentStep >= index ? '#FFF' : colors.textMuted }]}>
+                          {currentStep > index ? '✓' : index + 1}
+                        </Text>
+                      </View>
+                      <Text style={[styles.stepLabel, { color: currentStep === index ? colors.textPrimary : colors.textMuted }]}>
+                        {label}
+                      </Text>
+                    </View>
+                  </React.Fragment>
+                ))}
+              </View>
+
+              {/* PHOTO EVIDENCE */}
               <GlassCard enterDelay={motionEnabled ? 100 : -1} style={styles.card}>
+                <View style={styles.cardHeading}>
+                  <View style={styles.cardHeadingCopy}>
+                    <Text style={[styles.cardEyebrow, { color: colors.accent }]}>01 · PHOTO EVIDENCE</Text>
+                    <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
+                      {imageUri ? 'Photo attached' : 'Add a clear photo'}
+                    </Text>
+                  </View>
+                  <View style={[styles.cardIcon, { backgroundColor: colors.accentSoft }]}>
+                    <Ionicons name={imageUri ? 'checkmark' : 'camera-outline'} size={18} color={colors.accent} />
+                  </View>
+                </View>
                 {!imageUri ? (
                   <View style={styles.sourceRow}>
                     <AnimatedButton
@@ -316,8 +364,17 @@ export default function ReportIssue() {
                 )}
               </GlassCard>
 
-              {/* LOCATION */}
+              {/* APPROXIMATE LOCATION */}
               <GlassCard enterDelay={motionEnabled ? 180 : -1} style={styles.card}>
+                <View style={styles.cardHeading}>
+                  <View style={styles.cardHeadingCopy}>
+                    <Text style={[styles.cardEyebrow, { color: colors.accent }]}>02 · LOCATION</Text>
+                    <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Help neighbours find it</Text>
+                  </View>
+                  <View style={[styles.cardIcon, { backgroundColor: colors.accentSoft }]}>
+                    <Ionicons name="location-outline" size={18} color={colors.accent} />
+                  </View>
+                </View>
                 <View style={styles.locRow}>
                   <Ionicons
                     name={location ? 'location' : 'location-outline'}
@@ -341,6 +398,15 @@ export default function ReportIssue() {
 
               {/* DESCRIPTION */}
               <GlassCard enterDelay={motionEnabled ? 260 : -1} style={styles.card}>
+                <View style={styles.cardHeading}>
+                  <View style={styles.cardHeadingCopy}>
+                    <Text style={[styles.cardEyebrow, { color: colors.accent }]}>03 · DETAILS</Text>
+                    <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>What’s happening?</Text>
+                  </View>
+                  <View style={[styles.cardIcon, { backgroundColor: colors.accentSoft }]}>
+                    <Ionicons name="chatbubble-ellipses-outline" size={17} color={colors.accent} />
+                  </View>
+                </View>
                 <Text style={[styles.label, { color: colors.textMuted }]}>DESCRIPTION</Text>
                 <TextInput
                   testID="report-description"
@@ -402,11 +468,41 @@ export default function ReportIssue() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
-  head: { marginBottom: spacing.lg },
-  title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, marginTop: 4 },
+  scroll: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: 144,
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: radius.card,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    marginBottom: spacing.md,
+  },
+  stepItem: { alignItems: 'center', gap: 5, minWidth: 56 },
+  stepNumber: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepNumberText: { fontSize: 12, fontWeight: '800' },
+  stepLabel: { fontSize: 11, fontWeight: '700' },
+  stepLine: { flex: 1, height: 2, marginHorizontal: 6, marginBottom: 17, borderRadius: 2 },
   card: { marginBottom: spacing.md },
+  cardHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 },
+  cardHeadingCopy: { flex: 1, minWidth: 0 },
+  cardEyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.05 },
+  cardTitle: { fontSize: 16, fontWeight: '800', letterSpacing: -0.25, marginTop: 4 },
+  cardIcon: { width: 36, height: 36, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   sourceRow: { flexDirection: 'row', gap: spacing.md },
   sourceBtn: { flex: 1 },
   preview: {
@@ -431,17 +527,28 @@ const styles = StyleSheet.create({
   locLabel: { flex: 1, fontSize: 14, fontWeight: '500' },
   locBtn: { minHeight: 40, paddingHorizontal: 14 },
   privacyNote: { fontSize: 12, marginTop: 10, lineHeight: 17 },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
+  label: { fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 7 },
   textarea: {
-    minHeight: 110,
-    borderRadius: 12,
+    minHeight: 126,
+    borderRadius: 16,
     borderWidth: 1,
-    padding: 14,
+    padding: 15,
     fontSize: 15,
+    lineHeight: 22,
     textAlignVertical: 'top',
   },
-  counter: { fontSize: 11, alignSelf: 'flex-end', marginTop: 6 },
-  inlineError: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.md, paddingHorizontal: 4 },
+  counter: { fontSize: 11, alignSelf: 'flex-end', marginTop: 7, fontWeight: '600' },
+  inlineError: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginBottom: spacing.md,
+    padding: 12,
+    backgroundColor: 'rgba(217,54,79,0.07)',
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(217,54,79,0.2)',
+  },
   inlineErrorText: { fontSize: 13, flex: 1 },
   submit: { marginTop: spacing.xs },
   cancelBtn: { marginTop: 10, minHeight: 40 },

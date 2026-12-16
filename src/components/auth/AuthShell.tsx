@@ -40,11 +40,10 @@ export function AuthShell({ title, children }: AuthShellProps) {
         colors={
           resolved === 'light'
             ? [
-                // Cool white-blue diffusion — glass substrate on white.
-                'rgba(46,95,176,0)',
-                'rgba(46,95,176,0.04)',
-                'rgba(147,197,253,0.10)',
-                'rgba(219,234,254,0.40)',
+                'rgba(23,104,200,0)',
+                'rgba(23,104,200,0.035)',
+                'rgba(118,184,244,0.12)',
+                'rgba(214,235,255,0.54)',
               ]
             : [
                 'rgba(10,20,40,0)',
@@ -85,7 +84,7 @@ export function AuthShell({ title, children }: AuthShellProps) {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {children}
+        <View style={styles.content}>{children}</View>
       </ScrollView>
     </View>
   );
@@ -114,8 +113,10 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
     justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,
     paddingBottom: spacing.xxl,
   },
+  content: { width: '100%', maxWidth: 460 },
 });

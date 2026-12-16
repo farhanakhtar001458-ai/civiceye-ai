@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
@@ -56,6 +58,7 @@ const SLIDES: Slide[] = [
 export default function Onboarding() {
   const { colors } = useTheme();
   const motionEnabled = useMotionEnabled();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const listRef = useRef<FlatList<Slide>>(null);
   const [index, setIndex] = useState(0);
@@ -94,7 +97,14 @@ export default function Onboarding() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <LinearGradient
+        colors={['#FFFFFF', '#F6FAFF', '#EAF4FF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
       <View style={styles.topRow}>
         <Text style={[styles.brand, { color: colors.textMuted }]}>CIVICEYE AI</Text>
         <AnimatedButton label="Skip" variant="ghost" onPress={skip} testID="onboarding-skip" textStyle={{ color: colors.textSecondary, fontSize: 14 }} />
@@ -183,13 +193,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: 26,
+    maxWidth: 500,
+    alignSelf: 'center',
+    fontSize: 28,
+    lineHeight: 35,
     fontWeight: '800',
     textAlign: 'center',
-    marginTop: 36,
-    letterSpacing: -0.5,
+    marginTop: 34,
+    letterSpacing: -0.65,
   },
-  body: { fontSize: 15, lineHeight: 23, textAlign: 'center', marginTop: 14 },
+  body: { maxWidth: 460, alignSelf: 'center', fontSize: 15, lineHeight: 23, textAlign: 'center', marginTop: 14 },
   step: { fontSize: 12, fontWeight: '600', marginTop: 24, letterSpacing: 0.5 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 24 },
   dot: { height: 8, borderRadius: 4 },

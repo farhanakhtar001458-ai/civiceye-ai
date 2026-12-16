@@ -17,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
 import { radius, spacing, useTheme } from '../src/theme';
-import { AnimatedButton, GlassCard, GlassModal, Screen } from '../src/components';
+import { AnimatedButton, GlassCard, GlassModal, Screen, ScreenHeading } from '../src/components';
 import { useMotionEnabled } from '../src/hooks/useMotion';
 import { useAuth } from '../src/stores/useAuth';
 import { ApiError } from '../src/api/client';
@@ -139,7 +139,13 @@ export default function AdminPanel() {
           icon={<Ionicons name="arrow-back" size={22} color={colors.textPrimary} />}
           style={styles.backBtn}
         />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Admin Panel</Text>
+        <View style={[styles.adminMark, { backgroundColor: colors.accentSoft }]}>
+          <Ionicons name="shield-checkmark" size={17} color={colors.accent} />
+        </View>
+        <View style={styles.adminTopCopy}>
+          <Text style={[styles.adminEyebrow, { color: colors.accent }]}>CIVICEYE · OPERATIONS</Text>
+          <Text style={[styles.adminTopTitle, { color: colors.textPrimary }]}>Review queue</Text>
+        </View>
         <AnimatedButton
           testID="admin-refresh"
           label=""
@@ -156,6 +162,11 @@ export default function AdminPanel() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        <ScreenHeading
+          eyebrow="ADMINISTRATION"
+          title="Review civic reports"
+          description="Assess the live queue and move each report to its next status."
+        />
         {forbidden || isAdmin === false ? (
           <GlassCard style={styles.notice} enterDelay={-1}>
             <Ionicons name="lock-closed" size={30} color={colors.danger} />
@@ -241,10 +252,21 @@ export default function AdminPanel() {
                 );
               })}
             </ScrollView>
-            <Text style={[styles.count, { color: colors.textMuted }]} testID="admin-count">
-              {items.length} report{items.length === 1 ? '' : 's'}
-              {filter ? ` · ${filter}` : ' · all statuses'}
-            </Text>
+            <View style={styles.queueSummary}>
+              <View style={styles.queueMetric}>
+                <Text style={[styles.queueLabel, { color: colors.textMuted }]}>VISIBLE IN QUEUE</Text>
+                <Text style={[styles.queueCount, { color: colors.textPrimary }]} testID="admin-count">
+                  {items.length} report{items.length === 1 ? '' : 's'}
+                  {filter ? ` · ${filter}` : ' · all statuses'}
+                </Text>
+              </View>
+              <View style={[styles.prioritySummary, { backgroundColor: colors.dangerTint }]}>
+                <Ionicons name="flame" size={15} color={colors.danger} />
+                <Text style={[styles.prioritySummaryText, { color: colors.danger }]}>
+                  {items.filter((item) => item.priority === 'High' || item.priority === 'Critical').length} high priority
+                </Text>
+              </View>
+            </View>
 
             {items.length === 0 ? (
               <GlassCard style={styles.notice}>
@@ -449,9 +471,12 @@ function ReportCard({
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
   backBtn: { width: 44, height: 44, borderRadius: 22 },
-  title: { flex: 1, fontSize: 22, fontWeight: '800' },
+  adminMark: { width: 34, height: 34, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  adminTopCopy: { flex: 1, minWidth: 0 },
+  adminEyebrow: { fontSize: 9, fontWeight: '800', letterSpacing: 1 },
+  adminTopTitle: { fontSize: 17, fontWeight: '800', marginTop: 2 },
   scroll: { flex: 1 },
-  scrollContent: { paddingBottom: spacing.xl, gap: spacing.md },
+  scrollContent: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingBottom: spacing.xl, gap: spacing.md },
   notice: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
   noticeTitle: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
   noticeBody: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
@@ -473,7 +498,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(148,163,184,0.4)',
   },
-  count: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
+  queueSummary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: spacing.md, borderRadius: radius.lg, backgroundColor: 'rgba(255,255,255,0.72)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(32,75,129,0.12)' },
+  queueMetric: { flex: 1, minWidth: 0 },
+  queueLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 0.9 },
+  queueCount: { fontSize: 14, fontWeight: '800', marginTop: 3 },
+  prioritySummary: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: radius.full, paddingHorizontal: 9, paddingVertical: 8 },
+  prioritySummaryText: { fontSize: 10, fontWeight: '800' },
   card: { gap: spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   statusChip: {

@@ -36,10 +36,10 @@ export const liquid = {
    */
   edge: {
     light: {
-      top: 'rgba(255,255,255,0.95)',
-      left: 'rgba(255,255,255,0.85)',
-      right: 'rgba(255,255,255,0.55)',
-      bottom: 'rgba(23,23,23,0.06)',
+      top: 'rgba(255,255,255,0.96)',
+      left: 'rgba(255,255,255,0.88)',
+      right: 'rgba(32,75,129,0.06)',
+      bottom: 'rgba(32,75,129,0.08)',
     },
     dark: {
       top: 'rgba(255,255,255,0.20)',

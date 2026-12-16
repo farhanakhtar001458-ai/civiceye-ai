@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -28,9 +28,9 @@ interface LiquidGlassSurfaceProps {
 
 /**
  * The Liquid Glass engine (spec §11/§12): backdrop blur + translucent white
- * fill + 1px rgba(255,255,255,0.65) border + inner sheen + edge reflection +
- * soft ambient shadow. Theme-aware (dark keeps its deeper glass fill).
- * Perf: one BlurView per surface, no stacked filters, no animated blur.
+ * fill + a crisp rim + inner sheen + edge reflection + soft ambient shadow.
+ * Android uses a lightweight tinted-surface fallback instead of stacking blur
+ * views; iOS/web keep a single static blur per surface (never animated).
  */
 export function LiquidGlassSurface({
   level = 2,
@@ -66,11 +66,20 @@ export function LiquidGlassSurface({
         style,
       ]}
     >
-      <BlurView
-        intensity={resolved === 'dark' ? blur : blur + 8}
-        tint={resolved === 'dark' ? 'dark' : 'light'}
-        style={StyleSheet.absoluteFill}
-      />
+      {Platform.OS !== 'android' ? (
+        <BlurView
+          intensity={resolved === 'dark' ? blur : blur + 8}
+          tint={resolved === 'dark' ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
+      {Platform.OS === 'android' ? (
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(244,249,255,0.58)' }]}
+        />
+      ) : null}
       {sheen ? (
         <LinearGradient
           colors={[colors.glassHighlight, 'transparent']}

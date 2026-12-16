@@ -234,10 +234,23 @@ export default function ExploreMap() {
         {/* Filter chips — compact single-line rows so the overlay never
             swallows the map. */}
         <Animated.View entering={FadeInDown.duration(300)} style={styles.filters}>
-          <GlassCard style={styles.filterCard} intensity={30} enterDelay={-1}>
+          <GlassCard style={styles.filterCard} intensity={24} enterDelay={-1}>
+            <View style={styles.filterHeader}>
+              <View style={[styles.filterIcon, { backgroundColor: colors.accentSoft }]}>
+                <Ionicons name="map-outline" size={18} color={colors.accent} />
+              </View>
+              <View style={styles.filterTitleCol}>
+                <Text style={[styles.mapKicker, { color: colors.accent }]}>LIVE COMMUNITY MAP</Text>
+                <Text style={[styles.mapTitle, { color: colors.textPrimary }]}>Explore local issues</Text>
+              </View>
+              <View style={[styles.mapCount, { backgroundColor: colors.accentSoft }]}>
+                <Text style={[styles.mapCountValue, { color: colors.accent }]}>{filtered.length}</Text>
+                <Text style={[styles.mapCountLabel, { color: colors.textSecondary }]}>visible</Text>
+              </View>
+            </View>
             <View style={styles.chipLine}>
               <Text style={[styles.rowLabel, { color: colors.textMuted }]}>Priority</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+              <ScrollView horizontal style={styles.chipScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
                 {(['all', 'Critical', 'High', 'Medium', 'Low'] as PriorityFilter[]).map((p) => (
                   <AnimatedButton
                     key={p}
@@ -257,7 +270,7 @@ export default function ExploreMap() {
             </View>
             <View style={[styles.chipLine, { marginTop: 6 }]}>
               <Text style={[styles.rowLabel, { color: colors.textMuted }]}>Status</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+              <ScrollView horizontal style={styles.chipScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
                 {(['all', 'open', 'resolved'] as StatusFilter[]).map((s) => (
                   <AnimatedButton
                     key={s}
@@ -310,9 +323,15 @@ export default function ExploreMap() {
                 testID="map-sheet-photo"
               />
             ) : null}
-            <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>
-              {selected.category}
-            </Text>
+            <View style={styles.sheetHeading}>
+              <View style={styles.sheetTitleCol}>
+                <Text style={[styles.sheetEyebrow, { color: colors.accent }]}>COMMUNITY REPORT</Text>
+                <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>
+                  {selected.category}
+                </Text>
+              </View>
+              <Ionicons name="pin" size={19} color={colors.accent} />
+            </View>
             <View style={styles.sheetMeta}>
               <View style={[styles.pill, { backgroundColor: colors.accentSoft }]}>
                 <Text style={[styles.pillText, { color: colors.accent }]}>{selected.priority} priority</Text>
@@ -363,17 +382,28 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     maxWidth: '80%',
   },
-  filters: { position: 'absolute', top: spacing.lg, left: spacing.lg, right: spacing.lg },
-  filterCard: { paddingVertical: 8, paddingHorizontal: 10 },
-  chipLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  rowLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5, width: 46 },
-  chipRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  filters: { position: 'absolute', top: spacing.md, left: spacing.md, right: spacing.md, maxWidth: 620, alignSelf: 'center' },
+  filterCard: { paddingVertical: 5, paddingHorizontal: 5 },
+  filterHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+  filterIcon: { width: 38, height: 38, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  filterTitleCol: { flex: 1, minWidth: 0 },
+  mapKicker: { fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
+  mapTitle: { fontSize: 15, fontWeight: '800', marginTop: 2, letterSpacing: -0.2 },
+  mapCount: { minWidth: 54, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 13 },
+  mapCountValue: { fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  mapCountLabel: { fontSize: 9, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.4 },
+  chipLine: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34 },
+  rowLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 0.55, width: 42 },
+  chipScroll: { flex: 1, minWidth: 0 },
+  chipRow: { flexDirection: 'row', gap: 6, alignItems: 'center', paddingRight: 4 },
   chip: { minHeight: 30, paddingHorizontal: 10, borderRadius: radius.full },
   mapNotice: {
     position: 'absolute',
     bottom: 88, // above the floating tab bar (was 24 — hidden behind it)
     left: spacing.lg,
     right: spacing.lg,
+    maxWidth: 520,
+    alignSelf: 'center',
     alignItems: 'center',
   },
   mapNoticeText: { fontSize: 13, textAlign: 'center', marginTop: 8, lineHeight: 18 },
@@ -403,8 +433,11 @@ const styles = StyleSheet.create({
   },
   placeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: spacing.sm },
   placeText: { fontSize: 13, lineHeight: 18, flex: 1, fontWeight: '600' },
-  sheetTitle: { fontSize: 19, fontWeight: '800' },
-  sheetMeta: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  sheetHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 2 },
+  sheetTitleCol: { flex: 1, minWidth: 0 },
+  sheetEyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  sheetTitle: { fontSize: 21, fontWeight: '800', letterSpacing: -0.45, marginTop: 3 },
+  sheetMeta: { flexDirection: 'row', gap: 8, marginTop: 11, flexWrap: 'wrap' },
   pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full },
   pillText: { fontSize: 12, fontWeight: '700' },
   sheetBody: { fontSize: 13, marginTop: 12, lineHeight: 19 },

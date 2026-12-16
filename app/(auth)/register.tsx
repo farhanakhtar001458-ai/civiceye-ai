@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
 import { spacing, useTheme } from '../../src/theme';
@@ -16,6 +17,7 @@ import {
   AnimatedButton,
   AuthField,
   AuthShell,
+  GlassCard,
   PasswordStrength,
   Screen,
   SocialAuth,
@@ -103,12 +105,17 @@ export default function Register() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <AuthShell title="Sign up">
           <Animated.View entering={motionEnabled ? FadeInDown.duration(360) : undefined} style={styles.header}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Create account</Text>
+            <LinearGradient colors={[colors.accentFill, '#36A4D5']} style={styles.brandMark}>
+              <Ionicons name="eye" size={25} color="#FFFFFF" />
+            </LinearGradient>
+            <Text style={[styles.eyebrow, { color: colors.accent }]}>JOIN YOUR COMMUNITY</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Create account</Text>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
               Join CivicEye AI and start making your city better.
             </Text>
           </Animated.View>
 
+          <GlassCard style={styles.formCard} enterDelay={-1}>
           <Animated.View entering={motionEnabled ? FadeInDown.duration(360).delay(80) : undefined} style={styles.form}>
             <AuthField
               testID="register-name"
@@ -220,7 +227,7 @@ export default function Register() {
               label="Create account  →"
               loadingLabel="Creating account…"
               status={status}
-              variant="dark"
+              variant="primary"
               size="lg"
               onPress={register}
               style={styles.submit}
@@ -242,6 +249,7 @@ export default function Register() {
               </Pressable>
             </View>
           </Animated.View>
+          </GlassCard>
         </AuthShell>
 
         <TermsNoticeModal visible={termsOpen} onClose={() => setTermsOpen(false)} />
@@ -252,9 +260,12 @@ export default function Register() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { alignItems: 'center', marginBottom: 26 },
-  title: { fontSize: 32, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center' },
-  subtitle: { fontSize: 14.5, textAlign: 'center', marginTop: 8, maxWidth: 300, lineHeight: 21 },
+  header: { alignItems: 'center', marginBottom: 18 },
+  brandMark: { width: 54, height: 54, borderRadius: 19, alignItems: 'center', justifyContent: 'center', marginBottom: 11 },
+  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.2, marginBottom: 5 },
+  title: { fontSize: 31, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center' },
+  subtitle: { fontSize: 14, textAlign: 'center', marginTop: 7, maxWidth: 320, lineHeight: 20 },
+  formCard: { width: '100%' },
   form: { width: '100%' },
   gap: { marginTop: 14 },
   termsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18 },

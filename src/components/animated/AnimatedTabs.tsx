@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -64,12 +64,19 @@ export function AnimatedTabs({ state, descriptors, navigateToTab, insets }: Bott
       ]}
     >
       {/* Floating glass material — blur sits under the tab content. */}
-      <BlurView
-        intensity={28}
-        tint={resolved === 'dark' ? 'dark' : 'light'}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      {Platform.OS !== 'android' ? (
+        <BlurView
+          intensity={22}
+          tint={resolved === 'dark' ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : (
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(247,250,255,0.66)' }]}
+        />
+      )}
       <Animated.View
         style={[
           styles.indicator,

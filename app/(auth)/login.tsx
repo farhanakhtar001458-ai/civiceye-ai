@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
 import { spacing, useTheme } from '../../src/theme';
@@ -92,12 +93,17 @@ export default function Login() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <AuthShell title="Sign in">
           <Animated.View entering={motionEnabled ? FadeInDown.duration(360) : undefined} style={styles.header}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Welcome back</Text>
+            <LinearGradient colors={[colors.accentFill, '#36A4D5']} style={styles.brandMark}>
+              <Ionicons name="eye" size={25} color="#FFFFFF" />
+            </LinearGradient>
+            <Text style={[styles.eyebrow, { color: colors.accent }]}>CIVICEYE AI · COMMUNITY</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Welcome back</Text>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
               Sign in to continue reporting and tracking civic issues.
             </Text>
           </Animated.View>
 
+          <GlassCard style={styles.formCard} enterDelay={-1}>
           <Animated.View entering={motionEnabled ? FadeInDown.duration(360).delay(80) : undefined} style={styles.form}>
             <AuthField
               testID="login-email"
@@ -153,7 +159,7 @@ export default function Login() {
               label="Sign In  →"
               loadingLabel="Signing in…"
               status={status}
-              variant="dark"
+              variant="primary"
               size="lg"
               onPress={signIn}
               style={styles.submit}
@@ -173,6 +179,7 @@ export default function Login() {
               </Pressable>
             </View>
           </Animated.View>
+          </GlassCard>
         </AuthShell>
       </KeyboardAvoidingView>
     </Screen>
@@ -185,9 +192,12 @@ const styles = StyleSheet.create({
   configCard: { alignItems: 'center', maxWidth: 400 },
   configTitle: { fontSize: 18, fontWeight: '700', marginTop: 12 },
   configBody: { fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 8 },
-  header: { alignItems: 'center', marginBottom: 28 },
+  header: { alignItems: 'center', marginBottom: 20 },
+  brandMark: { width: 56, height: 56, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: 13 },
+  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.25, marginBottom: 5 },
   title: { fontSize: 32, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center' },
-  subtitle: { fontSize: 14.5, textAlign: 'center', marginTop: 8, maxWidth: 300, lineHeight: 21 },
+  subtitle: { fontSize: 14.5, textAlign: 'center', marginTop: 8, maxWidth: 320, lineHeight: 21 },
+  formCard: { width: '100%' },
   form: { width: '100%' },
   passwordGap: { marginTop: 14 },
   forgot: { alignSelf: 'flex-end', marginTop: 10, paddingVertical: 2 },

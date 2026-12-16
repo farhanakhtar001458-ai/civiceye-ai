@@ -58,12 +58,15 @@ export default function SetupProfile() {
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <Animated.View entering={motionEnabled ? FadeInDown.duration(360) : undefined} style={styles.header}>
           <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-            <Ionicons name="person" size={32} color={colors.accent} />
+            <Ionicons name="person" size={27} color={colors.accent} />
           </View>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Set up your profile</Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            This name is shown publicly on the leaderboard — never your email.
-          </Text>
+          <View style={styles.headerCopy}>
+            <Text style={[styles.eyebrow, { color: colors.accent }]}>YOUR CIVICEYE PROFILE</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Set up your profile</Text>
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+              Your display name is public on the leaderboard — your email is not.
+            </Text>
+          </View>
         </Animated.View>
 
         <GlassCard style={styles.form} enterDelay={motionEnabled ? 120 : -1}>
@@ -116,14 +119,16 @@ export default function SetupProfile() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xl },
-  header: { alignItems: 'center', marginBottom: 24 },
-  icon: { width: 68, height: 68, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 26, fontWeight: '800', marginTop: 16, letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, textAlign: 'center', marginTop: 6, paddingHorizontal: 24 },
+  scroll: { width: '100%', maxWidth: 520, alignSelf: 'center', flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xl },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 22, width: '100%', maxWidth: 500, alignSelf: 'center' },
+  icon: { width: 58, height: 58, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  headerCopy: { flex: 1, minWidth: 0 },
+  eyebrow: { fontSize: 9, fontWeight: '800', letterSpacing: 1.1, marginBottom: 4 },
+  title: { fontSize: 24, lineHeight: 29, fontWeight: '800', letterSpacing: -0.55 },
+  subtitle: { fontSize: 13, lineHeight: 18, marginTop: 4 },
   form: { width: '100%' },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
-  input: { height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, fontSize: 15 },
+  input: { height: 54, borderRadius: 15, borderWidth: 1, paddingHorizontal: 15, fontSize: 15 },
   bioInput: { height: 90, textAlignVertical: 'top', paddingTop: 12 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   errorText: { fontSize: 13, flex: 1 },

@@ -5,7 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { radius, spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, Screen } from '../../src/components';
+import { AnimatedButton, GlassCard, Screen, ScreenHeading } from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
 import { apiFetch } from '../../src/api/client';
@@ -151,7 +151,12 @@ export default function ReportDetailsScreen() {
         <View style={styles.backBtn} />
       </Animated.View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: spacing.xxxl }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScreenHeading
+          eyebrow="REPORT TRACKING"
+          title={report.category}
+          description="Follow the review, response and resolution history for this issue."
+        />
         {report.image_url ? (
           <GlassCard style={styles.card} enterDelay={-1} padded>
             <Image source={{ uri: report.image_url }} style={styles.image} resizeMode="cover" />
@@ -167,7 +172,6 @@ export default function ReportDetailsScreen() {
               </Text>
             </View>
           </View>
-          <Text style={[styles.category, { color: colors.textPrimary }]}>{report.category}</Text>
           <View style={styles.metaRow}>
             <Meta label="Priority" value={`${report.priority} (${report.priority_score})`} colors={colors} />
             <Meta
@@ -324,6 +328,7 @@ function TimelineDot({ done, tone }: { done: boolean; tone: string }) {
 }
 
 const styles = StyleSheet.create({
+  scrollContent: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingBottom: spacing.xxxl },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
   title: { fontSize: 20, fontWeight: '800' },
