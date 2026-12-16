@@ -503,26 +503,26 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 40 },
-  ctaCard: { marginBottom: spacing.lg },
+  scroll: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxxl + 48 },
+  ctaCard: { marginBottom: spacing.xl },
   ctaTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 14,
+    gap: 14,
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 16,
   },
   ctaCamera: { width: 58, height: 58 },
   ctaDivider: { width: StyleSheet.hairlineWidth, height: 40, backgroundColor: 'rgba(23,23,23,0.14)' },
   ctaTextCol: { flex: 1 },
-  ctaTitle: { fontSize: 19, fontWeight: '800', letterSpacing: -0.4 },
+  ctaTitle: { fontSize: 20, fontWeight: '800', letterSpacing: -0.55 },
   ctaBody: { fontSize: 13, marginTop: 3, lineHeight: 18 },
   ctaActions: {
     flexDirection: 'row',
     gap: 10,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingHorizontal: 18,
+    paddingBottom: 18,
   },
   // Tighter side padding: three nowrap kit buttons (icon+label) must fit
   // one row inside the card — default px-5 overflowed and clipped Voice.
@@ -536,12 +536,12 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   notice: { alignItems: 'center', marginTop: spacing.xs },
-  noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10 },
+  noticeTitle: { fontSize: 17, fontWeight: '700', marginTop: 10 },
   noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
   retryBtn: { marginTop: 14, minWidth: 140 },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   statCell: { width: '47.5%', flexGrow: 1 },
-  section: { marginTop: spacing.lg },
+  section: { marginTop: spacing.xl },
   lastSection: { marginBottom: spacing.sm },
   sectionHead: {
     flexDirection: 'row',
