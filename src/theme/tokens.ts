@@ -139,26 +139,25 @@ export const darkColors: ThemeColors = {
  * btnBorder 4.6:1 (UI ≥3:1). White label on accentFill 5.9:1.
  */
 export const lightColors: ThemeColors = {
-  background: '#FFFFFF', // user requirement: white background
-  // Near-white diagonal with the faintest cool tint — enough substrate for
-  // blur/refraction while the screen still reads pure white.
-  backgroundGradient: ['#FFFFFF', '#FAFBFF', '#F3F6FE'],
-  surface: '#F6F8FC',
-  glass: 'rgba(255,255,255,0.72)', // white glass 72% — pane over white
-  glassBorder: 'rgba(255,255,255,0.95)', // lit rim (definition = shadow)
-  glassHighlight: 'rgba(255,255,255,0.98)',
-  glassShadow: 'rgba(23,23,23,0.12)',
-  textPrimary: '#171717',
-  textSecondary: '#77746F', // 4.6:1 on white
-  textMuted: '#8A867F', // 3.4:1 — captions/placeholders (was 2.4)
-  accent: '#2E5FB0', // 5.4:1 on white
-  accentSoft: 'rgba(46,95,176,0.10)',
-  accentFill: '#2E5FB0', // white 5.9:1
-  accentFillDeep: '#234B8A',
+  background: '#EDF2FA',
+  // Cool, low-contrast substrate gives translucent panes visible depth.
+  backgroundGradient: ['#F8FAFF', '#EDF2FA', '#E7EEF9'],
+  surface: '#F7F9FD',
+  glass: 'rgba(255,255,255,0.62)',
+  glassBorder: 'rgba(255,255,255,0.88)',
+  glassHighlight: 'rgba(255,255,255,0.96)',
+  glassShadow: 'rgba(35,55,95,0.14)',
+  textPrimary: '#172033',
+  textSecondary: '#526079',
+  textMuted: '#66738A',
+  accent: '#365FCB',
+  accentSoft: 'rgba(65,105,225,0.12)',
+  accentFill: '#365FCB',
+  accentFillDeep: '#294CA8',
   dangerFill: palette.red600, // white 4.83:1
   successFill: palette.emerald700, // white 5.48:1
-  btnBorder: '#77746F', // 4.6:1 on white (UI ≥3:1)
-  secondary: '#77746F',
+  btnBorder: '#64748B',
+  secondary: '#526079',
   success: '#1B6E3F', // 5.4:1
   warning: '#92400E', // 6.0:1
   danger: '#B91C1C', // 5.6:1
@@ -168,12 +167,12 @@ export const lightColors: ThemeColors = {
   warningTint: '#F3CB8D',
   dangerTint: 'rgba(240,68,68,0.16)',
   infoTint: '#8FAFD9',
-  border: 'rgba(23,23,23,0.08)', // hairline — the definition line on white
-  overlay: 'rgba(23,23,23,0.45)',
-  tabBar: 'rgba(255,255,255,0.82)', // research: floating header white 70–90%
-  tabBarBorder: 'rgba(23,23,23,0.06)',
-  inputBg: 'rgba(255,255,255,0.85)', // denser than cards (0.72) → fields read solid-enough
-  skeleton: 'rgba(23,23,23,0.08)',
+  border: 'rgba(72,94,132,0.12)',
+  overlay: 'rgba(18,30,52,0.48)',
+  tabBar: 'rgba(255,255,255,0.76)',
+  tabBarBorder: 'rgba(255,255,255,0.92)',
+  inputBg: 'rgba(255,255,255,0.72)',
+  skeleton: 'rgba(72,94,132,0.10)',
 };
 
 export const spacing = {

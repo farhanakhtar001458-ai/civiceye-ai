@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -44,10 +44,12 @@ export function LiquidGlassSurface({
   testID,
 }: LiquidGlassSurfaceProps) {
   const { colors, resolved } = useTheme();
-  const blur = intensity ?? levelBlur(level);
+  const blur = Math.min(28, Math.max(12, intensity ?? levelBlur(level)));
   const shadow = elevated || level >= 4 ? shadows.card : level >= 2 ? shadows.soft : undefined;
-  // Neumorphic edge lighting: bright top-left rim, dark bottom-right hairline.
-  const edge = resolved === 'dark' ? liquid.edge.dark : liquid.edge.light;
+  // A restrained highlight rim gives the material depth without the heavy bevel.
+  const edge = resolved === 'dark'
+    ? liquid.edge.dark
+    : { top: 'rgba(255,255,255,0.98)', left: 'rgba(255,255,255,0.78)', right: 'rgba(255,255,255,0.52)', bottom: 'rgba(74,96,136,0.14)' };
 
   return (
     <View
@@ -66,11 +68,14 @@ export function LiquidGlassSurface({
         style,
       ]}
     >
-      <BlurView
-        intensity={resolved === 'dark' ? blur : blur + 8}
-        tint={resolved === 'dark' ? 'dark' : 'light'}
-        style={StyleSheet.absoluteFill}
-      />
+      {Platform.OS === 'android' ? null : (
+        <BlurView
+          intensity={blur}
+          tint={resolved === 'dark' ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      )}
       {sheen ? (
         <LinearGradient
           colors={[colors.glassHighlight, 'transparent']}
@@ -82,7 +87,7 @@ export function LiquidGlassSurface({
       ) : null}
       {reflection ? (
         <LinearGradient
-          colors={['transparent', 'rgba(255,255,255,0.28)']}
+          colors={['transparent', 'rgba(255,255,255,0.14)']}
           start={{ x: 0.5, y: 0.65 }}
           end={{ x: 0.5, y: 1 }}
           style={StyleSheet.absoluteFill}
