@@ -85,6 +85,15 @@ export function AuthShell({ title, children }: AuthShellProps) {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <View style={styles.brand}>
+          <View style={[styles.brandMark, { backgroundColor: colors.accentSoft, borderColor: colors.glassBorder }]}>
+            <Ionicons name="eye-outline" size={21} color={colors.accent} />
+          </View>
+          <Text style={[styles.brandName, { color: colors.textPrimary }]}>
+            CIVICEYE <Text style={{ color: colors.accent }}>AI</Text>
+          </Text>
+          <Text style={[styles.brandCaption, { color: colors.textMuted }]}>A clearer view of your city</Text>
+        </View>
         {children}
       </ScrollView>
     </View>
@@ -93,6 +102,10 @@ export function AuthShell({ title, children }: AuthShellProps) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  brand: { alignItems: 'center', marginBottom: spacing.xl, marginTop: spacing.sm },
+  brandMark: { width: 48, height: 48, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  brandName: { fontSize: 16, fontWeight: '900', letterSpacing: 1.5 },
+  brandCaption: { fontSize: 11, fontWeight: '600', letterSpacing: 0.25, marginTop: 4 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -113,9 +126,10 @@ const styles = StyleSheet.create({
   topTitle: { fontSize: 15, fontWeight: '600', letterSpacing: 0.2 },
   scroll: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
     paddingBottom: spacing.xxl,
   },
 });
