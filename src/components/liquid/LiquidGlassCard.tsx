@@ -1,9 +1,11 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { useMotionEnabled } from '../../hooks/useMotion';
 import { LiquidGlassSurface } from './LiquidGlassSurface';
+
+const cardLayoutTransition = LinearTransition.springify().damping(24).stiffness(180);
 
 interface LiquidGlassCardProps {
   children: React.ReactNode;
@@ -45,13 +47,17 @@ export function LiquidGlassCard({
   if (!motionEnabled || enterDelay < 0) return <View style={style}>{surface}</View>;
 
   return (
-    <Animated.View entering={FadeInDown.duration(320).delay(enterDelay)} style={style}>
+    <Animated.View
+      entering={FadeInDown.springify().damping(24).stiffness(190).delay(enterDelay)}
+      layout={cardLayoutTransition}
+      style={style}
+    >
       {surface}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16 },
+  content: { padding: 18 },
   contentFlush: { padding: 0 },
 });
