@@ -4,7 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { palette, radius, spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, Screen, staggerDelay } from '../../src/components';
+import { AnimatedButton, GlassCard, GlassSkeleton, LiquidGlassChip, Screen, staggerDelay } from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
 import { apiFetch } from '../../src/api/client';
@@ -72,14 +72,14 @@ export default function Leaderboard() {
       {/* Scope switch — actually refetches. */}
       <View style={styles.scopeRow}>
         {(['overall', 'monthly'] as Scope[]).map((s) => (
-          <AnimatedButton
+          <LiquidGlassChip
             key={s}
             testID={`leaderboard-scope-${s}`}
-            label={s === 'overall' ? 'Overall' : 'This month'}
-            variant={scope === s ? 'primary' : 'secondary'}
+            label={s === 'overall' ? 'Overall' : 'This Month'}
+            selected={scope === s}
+            size="md"
             onPress={() => setScope(s)}
             style={styles.scopeBtn}
-            textStyle={{ fontSize: 13, fontWeight: '700' }}
           />
         ))}
       </View>
@@ -101,9 +101,25 @@ export default function Leaderboard() {
           <AnimatedButton label="Retry" variant="secondary" onPress={() => void load()} testID="leaderboard-retry" style={styles.retryBtn} />
         </GlassCard>
       ) : loading ? (
-        <GlassCard style={styles.notice} enterDelay={-1}>
-          <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>Loading rankings…</Text>
-        </GlassCard>
+        <View accessibilityLabel="Loading rankings">
+          {[0, 1, 2, 3, 4].map((key) => (
+            <View key={key} testID={`leaderboard-skeleton-${key}`}>
+              <GlassCard style={styles.row} enterDelay={-1}>
+                <View style={styles.rowInner}>
+                  <GlassSkeleton width={40} height={40} style={styles.skeletonRank} />
+                  <View style={styles.nameCol}>
+                    <GlassSkeleton width="62%" height={14} />
+                    <GlassSkeleton width="84%" height={11} style={styles.skeletonMeta} />
+                  </View>
+                  <View style={styles.pointsCol}>
+                    <GlassSkeleton width={34} height={20} />
+                    <GlassSkeleton width={20} height={8} style={styles.skeletonPointsLabel} />
+                  </View>
+                </View>
+              </GlassCard>
+            </View>
+          ))}
+        </View>
       ) : entries.length === 0 ? (
         <GlassCard style={styles.notice} enterDelay={-1}>
           <Ionicons name="people" size={30} color={colors.textMuted} />
@@ -154,18 +170,21 @@ export default function Leaderboard() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
+  scroll: { width: '100%', maxWidth: 780, alignSelf: 'center', paddingBottom: spacing.xxxl + 48 },
   head: { marginBottom: spacing.lg },
   title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, marginTop: 6, lineHeight: 19 },
   scopeRow: { flexDirection: 'row', gap: 10, marginBottom: spacing.lg },
-  scopeBtn: { flex: 1, minHeight: 44 },
+  scopeBtn: { flex: 1, minHeight: 46 },
   notice: { alignItems: 'center' },
   noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10 },
   noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
   retryBtn: { marginTop: 14, minWidth: 140 },
   row: { marginBottom: 10, paddingVertical: 4 },
   rowInner: { flexDirection: 'row', alignItems: 'center' },
+  skeletonRank: { borderRadius: radius.md, marginRight: 12 },
+  skeletonMeta: { marginTop: 6 },
+  skeletonPointsLabel: { marginTop: 5 },
   rankBadge: {
     width: 40,
     height: 40,

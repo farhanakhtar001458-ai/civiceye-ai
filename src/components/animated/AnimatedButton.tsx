@@ -210,6 +210,7 @@ export function AnimatedButton({
         variant === 'ghost' && styles.ghost,
         variant === 'dark' && styles.pill,
         solidPrimary && shadows.actionBlue,
+        solidPrimary && styles.primaryRim,
         solidDanger && shadows.actionRed,
         locked && status !== 'loading' && styles.disabled,
         locked && status === 'loading' && styles.loading,
@@ -220,7 +221,7 @@ export function AnimatedButton({
       {solidPrimary ? (
         // Gradient primary — depth without excess (research: restrained elevation).
         <LinearGradient
-          colors={[colors.accent, colors.accentFillDeep]}
+          colors={[colors.accentFill, colors.accentFillDeep]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -229,6 +230,15 @@ export function AnimatedButton({
       ) : (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: bg }]} pointerEvents="none" />
       )}
+      {solidPrimary ? (
+        <LinearGradient
+          colors={['rgba(255,255,255,0.08)', 'transparent']}
+          start={{ x: 0.08, y: 0 }}
+          end={{ x: 0.8, y: 0.9 }}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
       {content}
     </AnimatedPressable>
   );
@@ -243,6 +253,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     position: 'relative',
+  },
+  primaryRim: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
   },
   ghost: {
     backgroundColor: 'transparent',

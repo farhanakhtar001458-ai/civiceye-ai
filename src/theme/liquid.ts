@@ -14,10 +14,10 @@
  */
 export const liquid = {
   blur: {
-    level1: 14,
-    level2: 16,
-    level3: 20,
-    level4: 24,
+    level1: 10,
+    level2: 12,
+    level3: 16,
+    level4: 20,
   },
   radius: {
     inline: 8, // chips, tags, nested thumbs (concentric in cards: 24−16)
@@ -42,10 +42,10 @@ export const liquid = {
       bottom: 'rgba(23,23,23,0.06)',
     },
     dark: {
-      top: 'rgba(255,255,255,0.20)',
-      left: 'rgba(255,255,255,0.14)',
+      top: 'rgba(255,255,255,0.18)',
+      left: 'rgba(255,255,255,0.12)',
       right: 'rgba(255,255,255,0.07)',
-      bottom: 'rgba(0,0,0,0.35)',
+      bottom: 'rgba(0,0,0,0.18)',
     },
   },
   /** Spec press curve: scale ~0.96, spring release. */

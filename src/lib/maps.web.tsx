@@ -492,11 +492,13 @@ export default function WebMapView({ style, region, onPress, onRegionChangeCompl
             right: 6,
             bottom: 4,
             fontSize: 10,
-            color: '#333',
-            backgroundColor: 'rgba(255,255,255,0.75)',
-            paddingHorizontal: 6,
-            paddingVertical: 2,
-            borderRadius: 4,
+            color: '#F5F8FF',
+            backgroundColor: 'rgba(4,12,23,0.82)',
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.13)',
+            paddingHorizontal: 7,
+            paddingVertical: 4,
+            borderRadius: 6,
             overflow: 'hidden',
           }}
         >

@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 
 import { radius, spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, GlassModal, Screen } from '../../src/components';
+import { AnimatedButton, GlassCard, GlassModal, GlassSkeleton, LiquidGlassChip, Screen } from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
 import { apiFetch } from '../../src/api/client';
@@ -227,30 +227,31 @@ export default function ExploreMap() {
         </MapView>
 
         {/* Tile-source attribution — mandatory for Geoapify free plan & OSM. */}
-        <Text style={styles.attribution} numberOfLines={1}>
+        <Text
+          style={[
+            styles.attribution,
+            { color: colors.textPrimary, backgroundColor: 'rgba(4,12,23,0.82)', borderColor: colors.glassBorder },
+          ]}
+          numberOfLines={1}
+        >
           {TILE_ATTRIBUTION}
         </Text>
 
         {/* Filter chips — compact single-line rows so the overlay never
             swallows the map. */}
         <Animated.View entering={FadeInDown.duration(300)} style={styles.filters}>
-          <GlassCard style={styles.filterCard} intensity={30} enterDelay={-1}>
+          <GlassCard style={styles.filterCard} intensity={18} enterDelay={-1}>
             <View style={styles.chipLine}>
               <Text style={[styles.rowLabel, { color: colors.textMuted }]}>Priority</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
                 {(['all', 'Critical', 'High', 'Medium', 'Low'] as PriorityFilter[]).map((p) => (
-                  <AnimatedButton
+                  <LiquidGlassChip
                     key={p}
                     testID={`filter-priority-${p}`}
                     label={p === 'all' ? 'All' : p}
-                    variant={priority === p ? 'primary' : 'ghost'}
+                    selected={priority === p}
                     onPress={() => setPriority(p)}
                     style={styles.chip}
-                    textStyle={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: priority === p ? '#FFF' : colors.textSecondary,
-                    }}
                   />
                 ))}
               </ScrollView>
@@ -259,18 +260,13 @@ export default function ExploreMap() {
               <Text style={[styles.rowLabel, { color: colors.textMuted }]}>Status</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
                 {(['all', 'open', 'resolved'] as StatusFilter[]).map((s) => (
-                  <AnimatedButton
+                  <LiquidGlassChip
                     key={s}
                     testID={`filter-status-${s}`}
                     label={s === 'all' ? 'All' : s === 'open' ? 'Open' : 'Resolved'}
-                    variant={status === s ? 'primary' : 'ghost'}
+                    selected={status === s}
                     onPress={() => setStatus(s)}
                     style={styles.chip}
-                    textStyle={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: status === s ? '#FFF' : colors.textSecondary,
-                    }}
                   />
                 ))}
               </ScrollView>
@@ -294,6 +290,7 @@ export default function ExploreMap() {
         ) : loading ? (
           <GlassCard style={styles.mapNotice} enterDelay={-1}>
             <Text style={[styles.mapNoticeText, { color: colors.textSecondary }]}>Loading nearby reports…</Text>
+            <GlassSkeleton width="68%" height={7} style={styles.mapLoadingLine} />
           </GlassCard>
         ) : null}
       </View>
@@ -353,13 +350,12 @@ const styles = StyleSheet.create({
   attribution: {
     position: 'absolute',
     right: spacing.sm,
-    bottom: 88, // above the floating tab bar (was 8 — hidden behind it)
+    bottom: 88,
     fontSize: 9,
-    color: '#333',
-    backgroundColor: 'rgba(255,255,255,0.75)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    borderRadius: 6,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
     maxWidth: '80%',
   },
@@ -368,7 +364,7 @@ const styles = StyleSheet.create({
   chipLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rowLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5, width: 46 },
   chipRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  chip: { minHeight: 30, paddingHorizontal: 10, borderRadius: radius.full },
+  chip: { minHeight: 40, paddingHorizontal: 10, borderRadius: radius.full },
   mapNotice: {
     position: 'absolute',
     bottom: 88, // above the floating tab bar (was 24 — hidden behind it)
@@ -377,6 +373,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   mapNoticeText: { fontSize: 13, textAlign: 'center', marginTop: 8, lineHeight: 18 },
+  mapLoadingLine: { marginTop: 10 },
   marker: {
     width: 30,
     height: 30,

@@ -5,7 +5,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
 import { spacing, useTheme } from '../src/theme';
-import { AnimatedButton, GlassCard, Screen, staggerDelay } from '../src/components';
+import {
+  AnimatedButton,
+  GlassCard,
+  GlassSkeleton,
+  LiquidGlassIconButton,
+  LiquidGlassToolbar,
+  Screen,
+  staggerDelay,
+} from '../src/components';
 import { useMotionEnabled } from '../src/hooks/useMotion';
 import { useAuth } from '../src/stores/useAuth';
 import { apiFetch } from '../src/api/client';
@@ -66,28 +74,31 @@ export default function Notifications() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined} style={styles.head}>
-        <AnimatedButton
-          testID="notifications-back"
-          label=""
-          accessibilityLabel="Back"
-          variant="ghost"
-          onPress={() => router.back()}
-          icon={<Ionicons name="arrow-back" size={22} color={colors.textPrimary} />}
-          style={styles.backBtn}
+      <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined}>
+        <LiquidGlassToolbar
+          title="Notifications"
+          left={(
+            <LiquidGlassIconButton
+              testID="notifications-back"
+              accessibilityLabel="Back"
+              size={44}
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
+            </LiquidGlassIconButton>
+          )}
+          right={items.some((n) => !n.read) ? (
+            <AnimatedButton
+              testID="notifications-read-all"
+              label="Mark all read"
+              size="sm"
+              variant="ghost"
+              onPress={() => void markAllRead()}
+              textStyle={{ color: colors.accent, fontSize: 12 }}
+              style={styles.readAllButton}
+            />
+          ) : null}
         />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Notifications</Text>
-        {items.some((n) => !n.read) ? (
-          <AnimatedButton
-            testID="notifications-read-all"
-            label="Mark all read"
-            variant="ghost"
-            onPress={() => void markAllRead()}
-            textStyle={{ color: colors.accent, fontSize: 13 }}
-          />
-        ) : (
-          <View style={styles.backBtn} />
-        )}
       </Animated.View>
 
       {error === 'api-unconfigured' ? (
@@ -106,9 +117,22 @@ export default function Notifications() {
           <AnimatedButton label="Retry" variant="secondary" onPress={() => void load()} testID="notifications-retry" style={styles.retryBtn} />
         </GlassCard>
       ) : loading ? (
-        <GlassCard style={styles.notice} enterDelay={-1}>
-          <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>Loading…</Text>
-        </GlassCard>
+        <View accessibilityLabel="Loading notifications">
+          {[0, 1, 2].map((key) => (
+            <View key={key} testID={`notification-skeleton-${key}`}>
+              <GlassCard style={styles.item} enterDelay={-1}>
+                <View style={styles.itemRow}>
+                  <GlassSkeleton width={8} height={8} round style={styles.skeletonDot} />
+                  <View style={styles.itemText}>
+                    <GlassSkeleton width="48%" height={14} />
+                    <GlassSkeleton width="92%" height={12} style={styles.skeletonLine} />
+                    <GlassSkeleton width="34%" height={10} style={styles.skeletonTime} />
+                  </View>
+                </View>
+              </GlassCard>
+            </View>
+          ))}
+        </View>
       ) : items.length === 0 ? (
         <GlassCard style={styles.notice} enterDelay={-1}>
           <Ionicons name="notifications-off" size={30} color={colors.textMuted} />
@@ -152,10 +176,8 @@ export default function Notifications() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.xxxl + 16 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
-  backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '800' },
+  scroll: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingBottom: spacing.xxxl + 48 },
+  readAllButton: { minHeight: 40, paddingHorizontal: 6 },
   notice: { alignItems: 'center' },
   noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10, textAlign: 'center' },
   noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
@@ -163,7 +185,10 @@ const styles = StyleSheet.create({
   item: { marginBottom: 10 },
   itemRow: { flexDirection: 'row', gap: 12 },
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
+  skeletonDot: { marginTop: 6 },
   itemText: { flex: 1 },
+  skeletonLine: { marginTop: 7 },
+  skeletonTime: { marginTop: 8 },
   itemTitle: { fontSize: 15, fontWeight: '700' },
   itemBody: { fontSize: 13, marginTop: 4, lineHeight: 19 },
   itemTime: { fontSize: 11, marginTop: 6 },

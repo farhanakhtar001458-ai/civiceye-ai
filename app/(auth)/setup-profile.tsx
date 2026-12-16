@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, Screen } from '../../src/components';
+import { AnimatedButton, GlassCard, LiquidGlassInput, Screen } from '../../src/components';
 import { requireSupabase } from '../../src/lib/supabase';
 import { useAuth } from '../../src/stores/useAuth';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
@@ -67,26 +67,26 @@ export default function SetupProfile() {
         </Animated.View>
 
         <GlassCard style={styles.form} enterDelay={motionEnabled ? 120 : -1}>
-          <Text style={[styles.label, { color: colors.textMuted }]}>DISPLAY NAME</Text>
-          <TextInput
+          <LiquidGlassInput
             testID="profile-name"
-            style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
+            label="DISPLAY NAME"
+            accessibilityLabel="Display name"
             placeholder="e.g. Priya Sharma"
-            placeholderTextColor={colors.textMuted}
             value={displayName}
             onChangeText={setDisplayName}
             editable={status !== 'loading'}
           />
-          <Text style={[styles.label, { color: colors.textMuted, marginTop: 16 }]}>SHORT BIO (OPTIONAL)</Text>
-          <TextInput
+          <LiquidGlassInput
             testID="profile-bio"
-            style={[styles.input, styles.bioInput, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
+            label="SHORT BIO (OPTIONAL)"
+            accessibilityLabel="Short bio"
             placeholder="Helping keep my neighborhood clean"
-            placeholderTextColor={colors.textMuted}
             value={bio}
             onChangeText={setBio}
             multiline
             editable={status !== 'loading'}
+            style={styles.bioField}
+            inputStyle={styles.bioInput}
           />
           {error ? (
             <Animated.View entering={motionEnabled ? FadeInDown.duration(200) : undefined} style={styles.errorRow} accessibilityRole="alert">
@@ -116,15 +116,22 @@ export default function SetupProfile() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xl },
+  scroll: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xl,
+  },
   header: { alignItems: 'center', marginBottom: 24 },
   icon: { width: 68, height: 68, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 26, fontWeight: '800', marginTop: 16, letterSpacing: -0.5 },
   subtitle: { fontSize: 14, textAlign: 'center', marginTop: 6, paddingHorizontal: 24 },
   form: { width: '100%' },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
-  input: { height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, fontSize: 15 },
-  bioInput: { height: 90, textAlignVertical: 'top', paddingTop: 12 },
+  bioField: { marginTop: 18 },
+  bioInput: { minHeight: 98, textAlignVertical: 'top', paddingTop: 12 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   errorText: { fontSize: 13, flex: 1 },
   submit: { marginTop: 20 },

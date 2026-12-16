@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing, useTheme } from '../src/theme';
 import { useMotionEnabled } from '../src/hooks/useMotion';
@@ -57,6 +58,7 @@ export default function Onboarding() {
   const { colors } = useTheme();
   const motionEnabled = useMotionEnabled();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<Slide>>(null);
   const [index, setIndex] = useState(0);
   const [finishing, setFinishing] = useState(false);
@@ -95,7 +97,7 @@ export default function Onboarding() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={styles.topRow}>
+      <View style={[styles.topRow, { paddingTop: Math.max(insets.top, spacing.md) }]}>
         <Text style={[styles.brand, { color: colors.textMuted }]}>CIVICEYE AI</Text>
         <AnimatedButton label="Skip" variant="ghost" onPress={skip} testID="onboarding-skip" textStyle={{ color: colors.textSecondary, fontSize: 14 }} />
       </View>
@@ -157,7 +159,7 @@ export default function Onboarding() {
         label={isLast ? 'Get Started' : 'Next'}
         onPress={next}
         testID="onboarding-next"
-        style={styles.cta}
+        style={[styles.cta, { marginBottom: Math.max(insets.bottom, spacing.xl) }]}
       />
     </View>
   );
@@ -183,13 +185,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
+    maxWidth: 520,
     fontSize: 26,
     fontWeight: '800',
     textAlign: 'center',
     marginTop: 36,
     letterSpacing: -0.5,
   },
-  body: { fontSize: 15, lineHeight: 23, textAlign: 'center', marginTop: 14 },
+  body: { maxWidth: 440, fontSize: 15, lineHeight: 23, textAlign: 'center', marginTop: 14 },
   step: { fontSize: 12, fontWeight: '600', marginTop: 24, letterSpacing: 0.5 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 24 },
   dot: { height: 8, borderRadius: 4 },

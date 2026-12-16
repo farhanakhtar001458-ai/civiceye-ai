@@ -1,10 +1,10 @@
 export { AnimatedButton, type AnimatedButtonVariant, type AnimatedButtonStatus } from './AnimatedButton';
-export { AnimatedTabs } from './AnimatedTabs';
+export { AnimatedTabs, AnimatedTabs as LiquidGlassTabBar, AnimatedTabs as LiquidGlassNavigation } from './AnimatedTabs';
 export { LoadingIndicator } from './LoadingIndicator';
 export { SuccessAnimation } from './SuccessAnimation';
 export { ErrorRetryAnimation } from './ErrorRetryAnimation';
 export { UploadProgress } from './UploadProgress';
 export { ScanAnimation } from './ScanAnimation';
 export { AnimatedStat } from './AnimatedStat';
-export { GlassModal } from './GlassModal';
+export { GlassModal, GlassModal as LiquidGlassModal, GlassModal as LiquidGlassBottomSheet } from './GlassModal';
 export { Screen, EnterRight, staggerDelay, screenTransition } from './ScreenTransition';

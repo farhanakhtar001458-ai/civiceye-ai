@@ -1,19 +1,18 @@
 import React, { useEffect } from 'react';
-import { Modal, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Animated, {
   FadeIn,
   FadeOut,
   SlideInDown,
   SlideOutDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { motion, radius, shadows, useTheme } from '../../theme';
+import { motion, radius, useTheme } from '../../theme';
 import { useMotionEnabled } from '../../hooks/useMotion';
+import { LiquidGlassSurface } from '../liquid/LiquidGlassSurface';
 
 interface GlassModalProps {
   visible: boolean;
@@ -21,16 +20,13 @@ interface GlassModalProps {
   children: React.ReactNode;
   /** Dim + blur behind the sheet. Default true. */
   backdrop?: boolean;
-  /** 'bottom' slides a sheet; 'center' springs a dialog. */
+  /** 'bottom' slides a sheet; 'center' fades a dialog. */
   placement?: 'bottom' | 'center';
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
-/**
- * Modal with glass backdrop blur and spring/slide transitions.
- * Reduced-motion: simple fade, no slide/spring.
- */
+/** Glass bottom sheet/dialog with clipped material and reduced-motion support. */
 export function GlassModal({
   visible,
   onClose,
@@ -42,45 +38,45 @@ export function GlassModal({
 }: GlassModalProps) {
   const { colors, resolved } = useTheme();
   const motionEnabled = useMotionEnabled();
-  const pressScale = useSharedValue(1);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
-    if (visible && motionEnabled) {
+    if (visible && motionEnabled && Platform.OS !== 'web') {
       Haptics.selectionAsync().catch(() => undefined);
     }
   }, [visible, motionEnabled]);
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pressScale.value }],
-  }));
 
   const contentAnim =
     placement === 'bottom'
       ? motionEnabled
         ? SlideInDown.duration(motion.standard)
         : FadeIn.duration(motion.quick)
-      : motionEnabled
-        ? FadeIn.duration(motion.standard)
-        : FadeIn.duration(motion.quick);
+      : FadeIn.duration(motionEnabled ? motion.standard : motion.quick);
 
   const exitAnim =
-    placement === 'bottom'
-      ? motionEnabled
-        ? SlideOutDown.duration(motion.quick)
-        : FadeOut.duration(motion.quick)
+    placement === 'bottom' && motionEnabled
+      ? SlideOutDown.duration(motion.quick)
       : FadeOut.duration(motion.quick);
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <View style={[styles.root, placement === 'center' && styles.rootCenter]}>
-        {backdrop && (
+        {backdrop ? (
           <>
-            <Animated.View entering={FadeIn.duration(motion.quick)} exiting={FadeOut.duration(motion.quick)} style={StyleSheet.absoluteFill}>
-              <BlurView
-                intensity={resolved === 'dark' ? 30 : 45}
-                tint={resolved === 'dark' ? 'dark' : 'light'}
-                style={StyleSheet.absoluteFill}
-              />
+            <Animated.View
+              entering={FadeIn.duration(motion.quick)}
+              exiting={FadeOut.duration(motion.quick)}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="none"
+            >
+              {Platform.OS !== 'android' ? (
+                <BlurView
+                  intensity={resolved === 'dark' ? 24 : 40}
+                  tint={resolved === 'dark' ? 'dark' : 'light'}
+                  style={StyleSheet.absoluteFill}
+                  pointerEvents="none"
+                />
+              ) : null}
               <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} />
             </Animated.View>
             <Pressable
@@ -90,22 +86,31 @@ export function GlassModal({
               onPress={onClose}
             />
           </>
-        )}
+        ) : null}
         <Animated.View
           testID={testID}
           entering={contentAnim}
           exiting={exitAnim}
+          accessibilityViewIsModal
           style={[
-            styles.sheet,
-            placement === 'center' && styles.centered,
-            { backgroundColor: colors.surface, borderColor: colors.border }, // hairline defines the sheet on white
-            shadows.card,
-            sheetStyle,
+            styles.sheetShell,
+            placement === 'center' ? styles.centered : styles.bottomSheet,
+            placement === 'bottom' && { paddingBottom: Math.max(insets.bottom, 16) },
             style,
           ]}
         >
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
-          <View style={styles.body}>{children}</View>
+          <LiquidGlassSurface
+            level={4}
+            radius={placement === 'center' ? radius.xl : radius.xxl}
+            intensity={22}
+            elevated
+            style={styles.glassSheet}
+          >
+            {placement === 'bottom' ? (
+              <View style={[styles.handle, { backgroundColor: colors.textMuted }]} />
+            ) : null}
+            <View style={styles.body}>{children}</View>
+          </LiquidGlassSurface>
         </Animated.View>
       </View>
     </Modal>
@@ -115,27 +120,10 @@ export function GlassModal({
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   rootCenter: { justifyContent: 'center', alignItems: 'center' },
-  sheet: {
-    borderTopLeftRadius: radius.xxl,
-    borderTopRightRadius: radius.xxl,
-    borderWidth: StyleSheet.hairlineWidth * 1.5,
-    paddingBottom: 24,
-    overflow: 'hidden',
-  },
-  centered: {
-    margin: 24,
-    borderRadius: radius.xl, // dialog scale (research: sheets/modals 24–28)
-    alignSelf: 'center',
-    maxWidth: 480,
-    width: '100%',
-  },
-  handle: {
-    width: 44,
-    height: 4,
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginTop: 10,
-    marginBottom: 6,
-  },
-  body: { paddingHorizontal: 20, paddingTop: 8 },
+  sheetShell: { width: '100%', alignSelf: 'center' },
+  bottomSheet: { maxWidth: 640 },
+  centered: { width: '92%', maxWidth: 480 },
+  glassSheet: { paddingBottom: 12 },
+  handle: { width: 42, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 11, marginBottom: 7, opacity: 0.45 },
+  body: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 },
 });

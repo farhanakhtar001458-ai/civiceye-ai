@@ -7,16 +7,14 @@
 @import 'tailwindcss';
 
 /*
- * The app is light-only (Appearance toggle removed): `dark:` must NOT follow
- * the OS preference — the kit's own site scopes it to [data-theme=dark],
- * which we never set. Without this, a system-dark browser styles kit
- * fallbacks dark (white text) over the white app = invisible buttons.
+ * `dark:` follows the app's explicit theme attribute rather than the OS so
+ * web fallbacks stay consistent with the native Liquid Glass palette.
  */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-/* Light UA widgets/scrollbars to match the white app. */
+/* Native web form controls and scrollbars use the product's midnight theme. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 /*

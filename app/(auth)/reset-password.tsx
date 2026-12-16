@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, Screen } from '../../src/components';
+import { AnimatedButton, GlassCard, LiquidGlassInput, Screen } from '../../src/components';
 import { requireSupabase } from '../../src/lib/supabase';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 
@@ -57,15 +57,14 @@ export default function ResetPassword() {
         </Animated.View>
 
         <GlassCard style={styles.form} enterDelay={motionEnabled ? 120 : -1}>
-          <Text style={[styles.label, { color: colors.textMuted }]}>EMAIL</Text>
-          <TextInput
+          <LiquidGlassInput
             testID="reset-email"
-            style={[styles.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
+            label="EMAIL"
+            accessibilityLabel="Email address"
             autoCapitalize="none"
             keyboardType="email-address"
             autoComplete="email"
             placeholder="you@example.com"
-            placeholderTextColor={colors.textMuted}
             value={email}
             onChangeText={setEmail}
             editable={status !== 'loading'}
@@ -110,14 +109,20 @@ export default function ResetPassword() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xl },
+  scroll: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xl,
+  },
   header: { alignItems: 'center', marginBottom: 24 },
   icon: { width: 68, height: 68, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 26, fontWeight: '800', marginTop: 16, letterSpacing: -0.5 },
   subtitle: { fontSize: 14, textAlign: 'center', marginTop: 6, paddingHorizontal: 24 },
   form: { width: '100%' },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
-  input: { height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, fontSize: 15 },
   messageRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   messageText: { fontSize: 13, flex: 1 },
   submit: { marginTop: 20 },

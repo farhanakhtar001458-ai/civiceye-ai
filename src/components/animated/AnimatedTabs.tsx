@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -64,12 +64,14 @@ export function AnimatedTabs({ state, descriptors, navigateToTab, insets }: Bott
       ]}
     >
       {/* Floating glass material — blur sits under the tab content. */}
-      <BlurView
-        intensity={28}
-        tint={resolved === 'dark' ? 'dark' : 'light'}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      {Platform.OS !== 'android' ? (
+        <BlurView
+          intensity={20}
+          tint={resolved === 'dark' ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
       <Animated.View
         style={[
           styles.indicator,
@@ -169,9 +171,9 @@ function TabItem({
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    paddingTop: 10,
+    paddingTop: 8,
     marginTop: 6,
-    marginHorizontal: 14,
+    marginHorizontal: 16,
     borderRadius: liquid.radius.nav,
     borderWidth: StyleSheet.hairlineWidth * 2,
     overflow: 'hidden',
@@ -179,9 +181,9 @@ const styles = StyleSheet.create({
   indicator: {
     position: 'absolute',
     top: 5,
-    width: 44,
+    width: 46,
     height: 44,
-    marginLeft: -22,
+    marginLeft: -23,
     borderRadius: 22,
     borderWidth: StyleSheet.hairlineWidth * 2,
   },
@@ -189,8 +191,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 52,
   },
   iconWrap: { alignItems: 'center', justifyContent: 'center', height: 26 },
-  label: { fontSize: 11, fontWeight: '600', marginTop: 4 },
+  label: { fontSize: 11, fontWeight: '600', marginTop: 3 },
 });

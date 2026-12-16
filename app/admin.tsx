@@ -17,7 +17,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
 import { radius, spacing, useTheme } from '../src/theme';
-import { AnimatedButton, GlassCard, GlassModal, Screen } from '../src/components';
+import {
+  AnimatedButton,
+  GlassCard,
+  GlassModal,
+  GlassSkeleton,
+  LiquidGlassChip,
+  LiquidGlassIconButton,
+  LiquidGlassToolbar,
+  Screen,
+} from '../src/components';
 import { useMotionEnabled } from '../src/hooks/useMotion';
 import { useAuth } from '../src/stores/useAuth';
 import { ApiError } from '../src/api/client';
@@ -129,25 +138,29 @@ export default function AdminPanel() {
 
   return (
     <Screen>
-      <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined} style={styles.head}>
-        <AnimatedButton
-          testID="admin-back"
-          label=""
-          accessibilityLabel="Back"
-          variant="ghost"
-          onPress={() => router.back()}
-          icon={<Ionicons name="arrow-back" size={22} color={colors.textPrimary} />}
-          style={styles.backBtn}
-        />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Admin Panel</Text>
-        <AnimatedButton
-          testID="admin-refresh"
-          label=""
-          accessibilityLabel="Refresh"
-          variant="ghost"
-          onPress={() => void load()}
-          icon={<Ionicons name="refresh" size={20} color={colors.textPrimary} />}
-          style={styles.backBtn}
+      <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined}>
+        <LiquidGlassToolbar
+          title="Admin Panel"
+          left={(
+            <LiquidGlassIconButton
+              testID="admin-back"
+              accessibilityLabel="Back"
+              size={44}
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
+            </LiquidGlassIconButton>
+          )}
+          right={(
+            <LiquidGlassIconButton
+              testID="admin-refresh"
+              accessibilityLabel="Refresh"
+              size={44}
+              onPress={() => void load()}
+            >
+              <Ionicons name="refresh" size={19} color={colors.textPrimary} />
+            </LiquidGlassIconButton>
+          )}
         />
       </Animated.View>
 
@@ -195,9 +208,30 @@ export default function AdminPanel() {
             />
           </GlassCard>
         ) : loading ? (
-          <GlassCard style={styles.notice} enterDelay={-1}>
-            <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>Loading queue…</Text>
-          </GlassCard>
+          <View style={styles.skeletonList} accessibilityLabel="Loading report queue">
+            <Text style={[styles.loadingLabel, { color: colors.textMuted }]}>Loading review queue…</Text>
+            {[0, 1, 2].map((key) => (
+              <View key={key} testID={`admin-skeleton-${key}`}>
+                <GlassCard style={styles.skeletonCard} enterDelay={-1}>
+                  <View style={styles.cardTop}>
+                    <GlassSkeleton width={112} height={22} round />
+                    <GlassSkeleton width={94} height={20} round />
+                  </View>
+                  <GlassSkeleton width="58%" height={16} />
+                  <GlassSkeleton width="42%" height={12} />
+                  <GlassSkeleton width="96%" height={13} />
+                  <GlassSkeleton width="78%" height={13} />
+                  <View style={styles.actions}>
+                    <GlassSkeleton height={48} />
+                    <View style={styles.actionRow}>
+                      <GlassSkeleton width="46%" height={40} />
+                      <GlassSkeleton width="46%" height={40} />
+                    </View>
+                  </View>
+                </GlassCard>
+              </View>
+            ))}
+          </View>
         ) : (
           <>
             {flash ? (
@@ -219,24 +253,14 @@ export default function AdminPanel() {
               contentContainerStyle={styles.filters}
             >
               {FILTERS.map((f) => {
-                const active = filter === f;
                 return (
-                  <AnimatedButton
+                  <LiquidGlassChip
                     key={f || 'all'}
                     testID={`admin-filter-${f || 'all'}`}
                     label={f || 'All'}
-                    variant="ghost"
-                    size="sm"
+                    selected={filter === f}
                     onPress={() => setFilter(f)}
-                    style={[
-                      styles.chip,
-                      active && { backgroundColor: colors.accentFill, borderColor: colors.accentFill },
-                    ]}
-                    textStyle={{
-                      color: active ? '#FFF' : colors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: active ? '700' : '500',
-                    }}
+                    style={styles.chip}
                   />
                 );
               })}
@@ -447,11 +471,14 @@ function ReportCard({
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  backBtn: { width: 44, height: 44, borderRadius: 22 },
-  title: { flex: 1, fontSize: 22, fontWeight: '800' },
   scroll: { flex: 1 },
-  scrollContent: { paddingBottom: spacing.xl, gap: spacing.md },
+  scrollContent: {
+    width: '100%',
+    maxWidth: 840,
+    alignSelf: 'center',
+    paddingBottom: spacing.xxxl,
+    gap: spacing.md,
+  },
   notice: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
   noticeTitle: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
   noticeBody: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
@@ -466,14 +493,11 @@ const styles = StyleSheet.create({
   },
   flashText: { fontSize: 13, fontWeight: '600', flex: 1 },
   filters: { gap: spacing.sm, paddingVertical: 2 },
-  chip: {
-    height: 40,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.full ?? 999,
-    borderWidth: 1,
-    borderColor: 'rgba(148,163,184,0.4)',
-  },
+  chip: { minHeight: 40, paddingHorizontal: spacing.sm, borderRadius: radius.full },
   count: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
+  loadingLabel: { fontSize: 13, fontWeight: '600', marginBottom: spacing.xs },
+  skeletonList: { gap: spacing.md },
+  skeletonCard: { gap: spacing.sm },
   card: { gap: spacing.sm },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   statusChip: {

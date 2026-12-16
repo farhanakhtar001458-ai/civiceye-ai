@@ -6,10 +6,9 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { AccessibilityInfo } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AccessibilityInfo, Platform, useColorScheme } from 'react-native';
 
-import { lightColors, type ThemeColors } from './tokens';
+import { darkColors, lightColors, type ThemeColors } from './tokens';
 
 export type ThemeMode = 'dark' | 'light' | 'system';
 
@@ -24,18 +23,13 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'civiceye.theme.mode';
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Light-only (user request: "sirf white hi rehne do" — Appearance toggle
-  // removed). Any previously stored dark/system preference is cleared so
-  // every user lands on the white glass theme.
-  const [mode, setModeState] = useState<ThemeMode>('light');
+  // The dark Liquid Glass palette is the intentional product default. Keep
+  // the mode API theme-aware so a future appearance control can opt into
+  // light or system colors without changing any screen components.
+  const [mode, setModeState] = useState<ThemeMode>('dark');
+  const systemScheme = useColorScheme();
   const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    AsyncStorage.removeItem(STORAGE_KEY).catch(() => undefined);
-  }, []);
 
   // Track the OS reduced-motion setting.
   useEffect(() => {
@@ -49,27 +43,35 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const resolved: 'dark' | 'light' = 'light';
+  const resolved: 'dark' | 'light' =
+    mode === 'system' ? (systemScheme === 'light' ? 'light' : 'dark') : mode;
+  const colors: ThemeColors = resolved === 'dark' ? darkColors : lightColors;
 
-  // Kept for API compatibility — light-only now, so these are no-ops.
-  const setMode = useCallback(async (_next: ThemeMode) => {
-    setModeState('light');
+  // Keep Tailwind's explicit `dark:` variant and browser-native controls in
+  // sync with the palette selected by this provider (not just the OS theme).
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.setAttribute('data-theme', resolved);
+    root.style.colorScheme = resolved;
+    root.style.backgroundColor = colors.background;
+    if (document.body) document.body.style.backgroundColor = colors.background;
+  }, [colors.background, resolved]);
+
+  const setMode = useCallback(async (next: ThemeMode) => {
+    setModeState(next);
   }, []);
 
   const toggle = useCallback(async () => {
-    setModeState('light');
-  }, []);
+    setModeState((current) => {
+      const active = current === 'system' ? resolved : current;
+      return active === 'dark' ? 'light' : 'dark';
+    });
+  }, [resolved]);
 
   const value = useMemo<ThemeContextValue>(
-    () => ({
-      mode,
-      resolved,
-      colors: lightColors, // light-only: Appearance toggle removed
-      reducedMotion,
-      setMode,
-      toggle,
-    }),
-    [mode, resolved, reducedMotion, setMode, toggle],
+    () => ({ mode, resolved, colors, reducedMotion, setMode, toggle }),
+    [mode, resolved, colors, reducedMotion, setMode, toggle],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

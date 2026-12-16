@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, TextInput, View, type KeyboardTypeOptions, type ReturnKeyTypeOptions } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type KeyboardTypeOptions, type ReturnKeyTypeOptions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { radius, useTheme } from '../../theme';
@@ -42,35 +42,19 @@ export function AuthField({
   onSubmitEditing,
   returnKeyType,
 }: AuthFieldProps) {
-  const { colors, resolved } = useTheme();
+  const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
-
-  // Neumorphic inset: dark top/left rim + light bottom/right edge reads as a
-  // sunken well; focus swaps to a solid accent ring (WCAG focus visibility).
-  const inset =
-    resolved === 'dark'
-      ? {
-          borderTopColor: 'rgba(0,0,0,0.45)',
-          borderLeftColor: 'rgba(0,0,0,0.45)',
-          borderBottomColor: 'rgba(255,255,255,0.08)',
-          borderRightColor: 'rgba(255,255,255,0.08)',
-        }
-      : {
-          borderTopColor: 'rgba(23,23,23,0.14)',
-          borderLeftColor: 'rgba(23,23,23,0.14)',
-          borderBottomColor: 'rgba(255,255,255,0.95)',
-          borderRightColor: 'rgba(255,255,255,0.95)',
-        };
 
   return (
     <View
       style={[
         styles.row,
-        { backgroundColor: colors.inputBg },
-        focused
-          ? { borderColor: colors.accent, borderWidth: 1.5 }
-          : [inset, { borderWidth: 1 }],
+        {
+          backgroundColor: colors.inputBg,
+          borderColor: focused ? colors.accent : colors.glassBorder,
+          borderWidth: focused ? 1.5 : 1,
+        },
       ]}
     >
       <Ionicons
@@ -98,15 +82,17 @@ export function AuthField({
         returnKeyType={returnKeyType}
       />
       {secureTextEntry ? (
-        <Ionicons
+        <Pressable
           testID={testID ? `${testID}-toggle` : undefined}
-          name={revealed ? 'eye-off' : 'eye'}
-          size={20}
-          color={colors.textMuted}
           onPress={() => setRevealed((v) => !v)}
-          suppressHighlighting
+          accessibilityRole="button"
           accessibilityLabel={revealed ? 'Hide password' : 'Show password'}
-        />
+          accessibilityState={{ selected: revealed }}
+          hitSlop={8}
+          style={styles.eyeButton}
+        >
+          <Ionicons name={revealed ? 'eye-off' : 'eye'} size={19} color={colors.textMuted} />
+        </Pressable>
       ) : null}
     </View>
   );
@@ -114,12 +100,14 @@ export function AuthField({
 
 const styles = StyleSheet.create({
   row: {
-    height: 54,
-    borderRadius: radius.md, // input scale (research: controls 8–12)
-    paddingHorizontal: 16,
+    minHeight: 54,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
   },
   icon: { marginRight: 10 },
-  input: { flex: 1, fontSize: 15, height: '100%' },
+  input: { flex: 1, fontSize: 15, minHeight: 52 },
+  eyeButton: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -6 },
 });

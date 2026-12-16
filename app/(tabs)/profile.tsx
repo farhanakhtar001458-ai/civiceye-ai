@@ -10,6 +10,7 @@ import {
   GlassCard,
   GlassModal,
   GlassSkeleton,
+  LiquidGlassSurface,
   Screen,
 } from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
@@ -79,14 +80,13 @@ export default function Profile() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined}>
         <GlassCard style={styles.headerCard} enterDelay={-1}>
-          <View
-            style={[
-              styles.avatar,
-              { backgroundColor: colors.accentSoft, borderColor: colors.border },
-            ]}
+          <LiquidGlassSurface
+            level={3}
+            radius={42}
+            style={[styles.avatar, { backgroundColor: colors.accentSoft }]}
           >
             <Text style={[styles.avatarText, { color: colors.textPrimary }]}>{initials || '?'}</Text>
-          </View>
+          </LiquidGlassSurface>
           <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
             {displayName}
           </Text>
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: '800' },
   statLabel: { fontSize: 11, fontWeight: '600', marginTop: 2 },
   divider: { width: StyleSheet.hairlineWidth, height: 34 },
-  scroll: { paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
+  scroll: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingBottom: spacing.xxxl + 48 },
   section: { marginTop: spacing.lg },
   sectionHead: {
     flexDirection: 'row',

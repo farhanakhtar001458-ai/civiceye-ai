@@ -1,9 +1,16 @@
 import React from 'react';
-import { ActivityIndicator, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import type { CSSProperties } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
-import { GlassButton } from '../liquid-glass';
-import { toDomStyle } from '../liquid/webStyle';
 import { buttonSizes, useTheme } from '../../theme';
 
 export type AnimatedButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dark';
@@ -26,14 +33,7 @@ interface AnimatedButtonProps {
   testID?: string;
 }
 
-/**
- * Web: the app's action button as a Liquid Glass kit button — tinted glass
- * carrying the same fills as native (accent gradient primary, danger,
- * success, auth navy CTA, outlined secondary, ghost link), same sizes
- * (40/48/54) and the same loading/success/error states. Kit keeps the
- * promise-pending semantics; `status` mirrors native double-submit lock.
- * Native keeps AnimatedButton.tsx (RN gradient + spring press).
- */
+/** Web counterpart to the native action button, using the same glass tokens. */
 export function AnimatedButton({
   label,
   onPress,
@@ -46,81 +46,105 @@ export function AnimatedButton({
   textStyle,
   icon,
   accessibilityLabel,
+  testID,
 }: AnimatedButtonProps) {
   const { colors, resolved } = useTheme();
-
-  const locked: boolean = status === 'loading' || disabled;
+  const locked = status === 'loading' || disabled;
   const dims = buttonSizes[size];
-
   const solidPrimary: boolean = variant === 'primary' && (status === 'idle' || status === 'loading');
   const solidDanger: boolean = (variant === 'danger' || status === 'error') && status !== 'success';
   const solidSuccess: boolean = status === 'success';
   const solidDark: boolean = variant === 'dark' && (status === 'idle' || status === 'loading');
-
-  const bgImage = solidPrimary
-    ? `linear-gradient(135deg, ${colors.accent}, ${colors.accentFillDeep})`
-    : undefined;
-  const bgColor = solidSuccess
+  const solid: boolean = solidPrimary || solidDanger || solidSuccess || solidDark || status === 'error';
+  const fill = solidSuccess
     ? colors.successFill
     : status === 'error'
       ? colors.dangerFill
-      : solidPrimary
-        ? colors.accentFillDeep
-        : solidDark
-          ? resolved === 'light'
-            ? '#0F172A'
-            : colors.accentFill
-          : solidDanger
-            ? colors.dangerFill
-            : 'transparent';
-
-  const fg =
-    solidPrimary || solidDanger || solidSuccess || solidDark || status === 'error'
-      ? '#FFFFFF'
-      : variant === 'ghost'
-        ? colors.accent
-        : colors.textPrimary;
-
+      : solidDark
+        ? resolved === 'light' ? '#0F172A' : colors.accentFill
+        : solidDanger
+          ? colors.dangerFill
+          : 'transparent';
+  const foreground = solid ? '#FFFFFF' : variant === 'ghost' ? colors.accent : colors.textPrimary;
   const showSpinner = status === 'loading';
-  const displayLabel = showSpinner ? (loadingLabel ?? 'Please wait…') : label;
-
-  // One height per row: kit sizes (md 40 / lg 48 / xl 64) clamped to ours (40/48/54).
-  const kitSize = size === 'sm' ? 'md' : size === 'md' ? 'lg' : 'xl';
-
-  const dom = toDomStyle(style);
-  const own: CSSProperties = {
-    // minHeight, not height — a fixed height clipped taller labels/spinners.
-    minHeight: dims.minHeight,
-    backgroundColor: bgColor,
-    ...(bgImage ? { backgroundImage: bgImage } : {}),
-    ...(variant === 'secondary'
-      ? { backgroundColor: colors.inputBg, border: `1.5px solid ${colors.btnBorder}` }
-      : {}),
-    ...(locked && status !== 'loading' ? { opacity: 0.45 } : {}),
-  };
+  const displayLabel = showSpinner ? loadingLabel ?? 'Please wait…' : label;
 
   return (
-    <GlassButton
-      material="tinted"
-      size={kitSize}
-      pull={false}
-      onClick={() => onPress()}
+    <Pressable
+      testID={testID}
+      onPress={() => void onPress()}
       disabled={locked}
-      aria-label={accessibilityLabel || displayLabel}
-      aria-busy={showSpinner}
-      style={{ ...own, ...dom }}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || displayLabel}
+      accessibilityState={{ disabled: locked, busy: showSpinner }}
+      style={({ pressed }) => [
+        styles.base,
+        { minHeight: dims.minHeight, paddingHorizontal: dims.paddingHorizontal },
+        variant === 'secondary' && {
+          backgroundColor: colors.inputBg,
+          borderColor: colors.btnBorder,
+          borderWidth: 1.2,
+        },
+        variant === 'ghost' && styles.ghost,
+        (solidPrimary || solidDark) && styles.primaryRim,
+        (solidPrimary || solidDanger) && styles.actionShadow,
+        locked && status !== 'loading' && styles.disabled,
+        locked && status === 'loading' && styles.loading,
+        pressed && !locked && styles.pressed,
+        style,
+      ]}
     >
-      {showSpinner ? (
-        <ActivityIndicator color={fg} size="small" />
+      {solidPrimary ? (
+        <LinearGradient
+          colors={[colors.accentFill, colors.accentFillDeep]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
       ) : (
-        icon
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} pointerEvents="none" />
       )}
-      <Text
-        style={[{ color: fg, fontSize: dims.fontSize, fontWeight: '600' }, textStyle]}
-        numberOfLines={1}
-      >
-        {displayLabel}
-      </Text>
-    </GlassButton>
+      {solidPrimary ? (
+        <LinearGradient
+          colors={['rgba(255,255,255,0.08)', 'transparent']}
+          start={{ x: 0.08, y: 0 }}
+          end={{ x: 0.8, y: 0.9 }}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
+      <View style={styles.content}>
+        {showSpinner ? <ActivityIndicator color={foreground} size="small" /> : icon}
+        <Text
+          style={[styles.label, { color: foreground, fontSize: dims.fontSize }, icon ? styles.withIcon : undefined, textStyle]}
+          numberOfLines={1}
+        >
+          {displayLabel}
+        </Text>
+      </View>
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  base: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  primaryRim: { borderColor: 'rgba(255,255,255,0.16)' },
+  actionShadow: { shadowColor: '#000', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.28, shadowRadius: 15 },
+  ghost: { backgroundColor: 'transparent', borderColor: 'transparent', minHeight: 40 },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  label: { fontWeight: '600', letterSpacing: 0.2 },
+  withIcon: { marginLeft: 2 },
+  disabled: { opacity: 0.45 },
+  loading: { opacity: 0.85 },
+  pressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
+});

@@ -126,7 +126,7 @@ export function LiquidGlassButton({
           {/* Specular sweep — light reflection on press. */}
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.sweepWrap, sweepStyle]}>
             <LinearGradient
-              colors={['transparent', 'rgba(255,255,255,0.85)', 'transparent']}
+              colors={['transparent', 'rgba(255,255,255,0.28)', 'transparent']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={StyleSheet.absoluteFill}

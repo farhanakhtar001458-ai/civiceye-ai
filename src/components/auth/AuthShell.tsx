@@ -13,11 +13,9 @@ interface AuthShellProps {
 }
 
 /**
- * Shared chrome for login/signup (reference: modern light auth screen).
- * - Soft pastel aurora gradient at the bottom (pink → violet → blue).
- * - Top bar: back arrow (when the stack allows), centered title.
- * - Scroll container with keyboard-safe taps.
- * Theme-aware: glows dim on dark, text uses theme tokens.
+ * Shared chrome for login/signup: a midnight canvas, restrained cool aurora,
+ * centered title bar and keyboard-safe scroll container. Theme-aware so the
+ * shared auth flow remains readable if the optional light palette is selected.
  */
 export function AuthShell({ title, children }: AuthShellProps) {
   const { colors, resolved } = useTheme();
@@ -47,10 +45,10 @@ export function AuthShell({ title, children }: AuthShellProps) {
                 'rgba(219,234,254,0.40)',
               ]
             : [
-                'rgba(10,20,40,0)',
-                'rgba(255,255,255,0.05)',
-                'rgba(167,139,250,0.10)',
-                'rgba(96,165,250,0.14)',
+                'rgba(7,17,31,0)',
+                'rgba(87,215,255,0.025)',
+                'rgba(86,168,255,0.07)',
+                'rgba(139,156,255,0.10)',
               ]
         }
         style={StyleSheet.absoluteFill}
@@ -61,7 +59,11 @@ export function AuthShell({ title, children }: AuthShellProps) {
           <Pressable
             testID="auth-back"
             onPress={() => router.back()}
-            style={styles.topSlot}
+            style={[
+              styles.topSlot,
+              styles.backButton,
+              { backgroundColor: colors.glass, borderColor: colors.glassBorder },
+            ]}
             accessibilityRole="button"
             accessibilityLabel="Go back"
             hitSlop={12}
@@ -94,6 +96,9 @@ export function AuthShell({ title, children }: AuthShellProps) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   topBar: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     height: 52,
@@ -101,6 +106,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   topSlot: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  backButton: { borderRadius: 22, borderWidth: 1 },
   topTitleWrap: {
     position: 'absolute',
     left: 0,
@@ -113,6 +119,9 @@ const styles = StyleSheet.create({
   topTitle: { fontSize: 15, fontWeight: '600', letterSpacing: 0.2 },
   scroll: {
     flexGrow: 1,
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,

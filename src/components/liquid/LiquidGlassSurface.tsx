@@ -1,9 +1,9 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { shadows, useTheme } from '../../theme';
+import { useTheme } from '../../theme';
 import { levelBlur, liquid } from '../../theme/liquid';
 
 type GlassLevel = 1 | 2 | 3 | 4;
@@ -13,11 +13,11 @@ interface LiquidGlassSurfaceProps {
   level?: GlassLevel;
   /** Corner radius — defaults per level (cards 24, controls pill). */
   radius?: number;
-  /** Override blur intensity (spec range 18–28). */
+  /** Override blur intensity. Supplying this also opts the surface into blur. */
   intensity?: number;
-  /** Top white sheen (inner highlight). */
+  /** Top light sheen. */
   sheen?: boolean;
-  /** Bottom edge reflection (light diffusing through the glass edge). */
+  /** Optional bottom edge reflection; off by default to prevent visual artifacts. */
   reflection?: boolean;
   /** Stronger ambient shadow (floating elements). */
   elevated?: boolean;
@@ -27,26 +27,35 @@ interface LiquidGlassSurfaceProps {
 }
 
 /**
- * The Liquid Glass engine (spec §11/§12): backdrop blur + translucent white
- * fill + 1px rgba(255,255,255,0.65) border + inner sheen + edge reflection +
- * soft ambient shadow. Theme-aware (dark keeps its deeper glass fill).
- * Perf: one BlurView per surface, no stacked filters, no animated blur.
+ * Shared Liquid Glass material: restrained translucent fill, a fine lit rim,
+ * one optional backdrop blur and a clipped highlight. Card surfaces avoid
+ * blur by default for list performance; controls/overlays opt in. Android
+ * uses the same layered fill and rim as a graceful no-blur fallback.
  */
 export function LiquidGlassSurface({
   level = 2,
   radius = level === 4 ? liquid.radius.nav : level === 3 ? liquid.radius.pill : liquid.radius.card,
   intensity,
   sheen = true,
-  reflection = true,
+  reflection = false,
   elevated = false,
   style,
   children,
   testID,
 }: LiquidGlassSurfaceProps) {
   const { colors, resolved } = useTheme();
-  const blur = intensity ?? levelBlur(level);
-  const shadow = elevated || level >= 4 ? shadows.card : level >= 2 ? shadows.soft : undefined;
-  // Neumorphic edge lighting: bright top-left rim, dark bottom-right hairline.
+  const blur = Math.min(28, Math.max(8, intensity ?? levelBlur(level)));
+  const shouldBlur = Platform.OS !== 'android' && (level >= 3 || intensity !== undefined);
+  const isRaised = elevated || level >= 4;
+  const shadow: ViewStyle | undefined = level < 2
+    ? undefined
+    : {
+        shadowColor: resolved === 'dark' ? '#000000' : '#1B2A4A',
+        shadowOffset: { width: 0, height: isRaised ? 8 : 4 },
+        shadowOpacity: resolved === 'dark' ? (isRaised ? 0.3 : 0.2) : (isRaised ? 0.12 : 0.08),
+        shadowRadius: isRaised ? 22 : 14,
+        elevation: isRaised ? 6 : 3,
+      };
   const edge = resolved === 'dark' ? liquid.edge.dark : liquid.edge.light;
 
   return (
@@ -66,24 +75,27 @@ export function LiquidGlassSurface({
         style,
       ]}
     >
-      <BlurView
-        intensity={resolved === 'dark' ? blur : blur + 8}
-        tint={resolved === 'dark' ? 'dark' : 'light'}
-        style={StyleSheet.absoluteFill}
-      />
+      {shouldBlur ? (
+        <BlurView
+          intensity={resolved === 'dark' ? blur : blur + 8}
+          tint={resolved === 'dark' ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
       {sheen ? (
         <LinearGradient
           colors={[colors.glassHighlight, 'transparent']}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.6, y: 0.55 }}
+          start={{ x: 0.08, y: 0 }}
+          end={{ x: 0.74, y: 0.72 }}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />
       ) : null}
       {reflection ? (
         <LinearGradient
-          colors={['transparent', 'rgba(255,255,255,0.28)']}
-          start={{ x: 0.5, y: 0.65 }}
+          colors={['transparent', 'rgba(255,255,255,0.10)']}
+          start={{ x: 0.5, y: 0.72 }}
           end={{ x: 0.5, y: 1 }}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
@@ -96,8 +108,7 @@ export function LiquidGlassSurface({
 
 const styles = StyleSheet.create({
   surface: {
-    borderWidth: StyleSheet.hairlineWidth * 2, // ~1px spec border
+    borderWidth: StyleSheet.hairlineWidth * 2,
     overflow: 'hidden',
   },
 });
-

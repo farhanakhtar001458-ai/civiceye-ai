@@ -13,7 +13,7 @@ import { spacing, useTheme } from '../../theme';
 import { useMotionEnabled } from '../../hooks/useMotion';
 
 /**
- * Standard screen wrapper: gradient-free themed background + safe area +
+ * Standard screen wrapper: themed gradient, safe-area padding and a
  * consistent entrance animation (staggered via `enterDelay`).
  */
 export function Screen({
@@ -63,6 +63,14 @@ export function Screen({
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
+      <View
+        pointerEvents="none"
+        style={[styles.ambientOrb, styles.topOrb, { backgroundColor: colors.accentSoft }]}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.ambientOrb, styles.bottomOrb, { backgroundColor: colors.infoTint }]}
+      />
       {children}
     </Animated.View>
   );
@@ -94,4 +102,7 @@ export const screenTransition = {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  ambientOrb: { position: 'absolute', borderRadius: 999 },
+  topOrb: { width: 260, height: 260, top: -160, right: -120, opacity: 0.36 },
+  bottomOrb: { width: 340, height: 340, bottom: -250, left: -170, opacity: 0.28 },
 });

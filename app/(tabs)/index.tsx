@@ -21,7 +21,6 @@ import {
   LiquidGlassBadge,
   LiquidGlassButton,
   LiquidGlassHeader,
-  LiquidGlassIconButton,
   LiquidGlassProgress,
   LiquidGlassSurface,
   Screen,
@@ -220,17 +219,12 @@ export default function Dashboard() {
               onPress={() => router.push('/(tabs)/report')}
               accessibilityRole="button"
               accessibilityLabel="See a problem — create a report"
-              style={styles.ctaTop}
+              style={({ pressed }) => [styles.ctaTop, pressed && styles.ctaPressed]}
             >
-              <LiquidGlassIconButton
-                onPress={() => router.push('/(tabs)/report')}
-                accessibilityLabel="Camera"
-                size={58}
-                style={styles.ctaCamera}
-              >
-                <Ionicons name="camera" size={26} color={colors.textPrimary} />
-              </LiquidGlassIconButton>
-              <View style={styles.ctaDivider} />
+              <LiquidGlassSurface level={3} radius={29} style={styles.ctaCamera}>
+                <Ionicons name="camera" size={26} color={colors.accent} />
+              </LiquidGlassSurface>
+              <View style={[styles.ctaDivider, { backgroundColor: colors.border }]} />
               <View style={styles.ctaTextCol}>
                 <Text style={[styles.ctaTitle, { color: colors.textPrimary }]}>See a Problem?</Text>
                 <Text style={[styles.ctaBody, { color: colors.textSecondary }]}>
@@ -280,6 +274,22 @@ export default function Dashboard() {
           </GlassCard>
         </Animated.View>
 
+        {/* Live API values stay in one compact city overview. */}
+        {!error ? (
+          <View style={styles.statsIntro}>
+            <View>
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Civic overview</Text>
+              <Text style={[styles.statsCaption, { color: colors.textMuted }]}>Community reports at a glance</Text>
+            </View>
+            <View style={[styles.livePill, { borderColor: colors.glassBorder, backgroundColor: colors.glass }]}>
+              <View style={[styles.liveDot, { backgroundColor: loading ? colors.warning : colors.success }]} />
+              <Text style={[styles.liveLabel, { color: colors.textSecondary }]}>
+                {loading ? 'SYNCING' : 'LIVE'}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+
         {/* Stats — 2×2 glass grid with animated counting (spec §6). */}
         {error === 'api-unconfigured' ? (
           <GlassCard style={styles.notice} enterDelay={motionEnabled ? 160 : -1}>
@@ -306,6 +316,18 @@ export default function Dashboard() {
               style={styles.retryBtn}
             />
           </GlassCard>
+        ) : loading && !stats ? (
+          <View style={styles.statGrid}>
+            {[0, 1, 2, 3].map((key) => (
+              <GlassCard key={key} style={styles.statCell} enterDelay={-1}>
+                <View style={styles.statSkeleton}>
+                  <GlassSkeleton width={36} height={12} round />
+                  <GlassSkeleton width={58} height={28} />
+                  <GlassSkeleton width={94} height={11} />
+                </View>
+              </GlassCard>
+            ))}
+          </View>
         ) : (
           <View style={styles.statGrid}>
             <AnimatedStat
@@ -503,7 +525,14 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 40 },
+  scroll: {
+    width: '100%',
+    maxWidth: 820,
+    alignSelf: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xxxl + 48,
+  },
   ctaCard: { marginBottom: spacing.lg },
   ctaTop: {
     flexDirection: 'row',
@@ -513,8 +542,9 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 14,
   },
-  ctaCamera: { width: 58, height: 58 },
-  ctaDivider: { width: StyleSheet.hairlineWidth, height: 40, backgroundColor: 'rgba(23,23,23,0.14)' },
+  ctaCamera: { width: 58, height: 58, alignItems: 'center', justifyContent: 'center' },
+  ctaDivider: { width: StyleSheet.hairlineWidth, height: 40 },
+  ctaPressed: { opacity: 0.9, transform: [{ scale: 0.995 }] },
   ctaTextCol: { flex: 1 },
   ctaTitle: { fontSize: 19, fontWeight: '800', letterSpacing: -0.4 },
   ctaBody: { fontSize: 13, marginTop: 3, lineHeight: 18 },
@@ -539,8 +569,14 @@ const styles = StyleSheet.create({
   noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10 },
   noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
   retryBtn: { marginTop: 14, minWidth: 140 },
+  statsIntro: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
+  statsCaption: { fontSize: 12, marginTop: 3 },
+  livePill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 6 },
+  liveDot: { width: 6, height: 6, borderRadius: 3 },
+  liveLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 0.8 },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   statCell: { width: '47.5%', flexGrow: 1 },
+  statSkeleton: { gap: 9 },
   section: { marginTop: spacing.lg },
   lastSection: { marginBottom: spacing.sm },
   sectionHead: {
@@ -586,7 +622,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm, // concentric: card 24 − padding 16 = 8
     overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth * 2,
-    // borderColor set inline from theme (hairline defines the pane on white)
+    // borderColor set inline from theme to define the clipped map pane
   },
   countBadge: { position: 'absolute', left: 10, bottom: 10 },
   countInner: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7 },

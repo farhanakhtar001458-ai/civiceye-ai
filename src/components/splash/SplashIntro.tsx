@@ -71,7 +71,7 @@ export default function SplashIntro({ onDone }: SplashIntroProps) {
       />
       <Animated.View style={[styles.ring, { borderColor: colors.secondary }, ringStyle]} />
       <Animated.View style={[styles.logoWrap, logoStyle]}>
-        <View style={[styles.logoBadge, { backgroundColor: colors.accent }]}>
+        <View style={[styles.logoBadge, { backgroundColor: colors.accentFill, shadowColor: colors.accent }]}>
           <Ionicons name="eye" size={width * 0.14} color="#FFFFFF" />
         </View>
         <Animated.Text entering={FadeIn.delay(400).duration(500)} style={[styles.title, { color: colors.textPrimary }]}>

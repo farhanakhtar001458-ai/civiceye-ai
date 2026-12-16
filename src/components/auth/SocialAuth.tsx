@@ -62,8 +62,8 @@ export function SocialAuth() {
             style={({ pressed }) => [
               styles.button,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: colors.border,
+                backgroundColor: colors.glass,
+                borderColor: colors.glassBorder,
                 opacity: busy !== null ? 0.55 : pressed ? 0.85 : 1,
               },
             ]}

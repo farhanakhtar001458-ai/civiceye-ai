@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -20,6 +19,8 @@ import {
   AnimatedButton,
   ErrorRetryAnimation,
   GlassCard,
+  LiquidGlassButton,
+  LiquidGlassInput,
   ScanAnimation,
   Screen,
   SuccessAnimation,
@@ -277,21 +278,24 @@ export default function ReportIssue() {
               <GlassCard enterDelay={motionEnabled ? 100 : -1} style={styles.card}>
                 {!imageUri ? (
                   <View style={styles.sourceRow}>
-                    <AnimatedButton
+                    <LiquidGlassButton
                       testID="report-camera"
-                      label="Camera"
+                      accessibilityLabel="Take a photo with the camera"
                       onPress={() => void pickImage('camera')}
-                      icon={<Ionicons name="camera" size={18} color="#FFF" />}
                       style={styles.sourceBtn}
-                    />
-                    <AnimatedButton
+                    >
+                      <Ionicons name="camera" size={18} color={colors.accent} />
+                      <Text style={[styles.sourceLabel, { color: colors.textPrimary }]}>Camera</Text>
+                    </LiquidGlassButton>
+                    <LiquidGlassButton
                       testID="report-gallery"
-                      label="Gallery"
-                      variant="secondary"
+                      accessibilityLabel="Choose a photo from the gallery"
                       onPress={() => void pickImage('library')}
-                      icon={<Ionicons name="images" size={18} color={colors.textPrimary} />}
                       style={styles.sourceBtn}
-                    />
+                    >
+                      <Ionicons name="images" size={18} color={colors.accent} />
+                      <Text style={[styles.sourceLabel, { color: colors.textPrimary }]}>Gallery</Text>
+                    </LiquidGlassButton>
                   </View>
                 ) : (
                   <View>
@@ -325,14 +329,17 @@ export default function ReportIssue() {
                     color={location ? colors.success : colors.textMuted}
                   />
                   <Text style={[styles.locLabel, { color: colors.textSecondary }]}>{locationLabel}</Text>
-                  <AnimatedButton
+                  <LiquidGlassButton
                     testID="report-location"
-                    label={location ? 'Update' : 'Attach'}
-                    variant="secondary"
+                    accessibilityLabel={location ? 'Update approximate location' : 'Attach approximate location'}
                     onPress={() => void attachLocation()}
                     style={styles.locBtn}
-                    textStyle={{ fontSize: 13 }}
-                  />
+                  >
+                    <Ionicons name={location ? 'refresh' : 'add'} size={15} color={colors.accent} />
+                    <Text style={[styles.locActionText, { color: colors.textPrimary }]}>
+                      {location ? 'Update' : 'Attach'}
+                    </Text>
+                  </LiquidGlassButton>
                 </View>
                 <Text style={[styles.privacyNote, { color: colors.textMuted }]}>
                   Only an approximate public location is stored — never your exact position.
@@ -341,20 +348,17 @@ export default function ReportIssue() {
 
               {/* DESCRIPTION */}
               <GlassCard enterDelay={motionEnabled ? 260 : -1} style={styles.card}>
-                <Text style={[styles.label, { color: colors.textMuted }]}>DESCRIPTION</Text>
-                <TextInput
+                <LiquidGlassInput
                   testID="report-description"
-                  style={[
-                    styles.textarea,
-                    { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border },
-                  ]}
-                  placeholder="e.g. Large pothole near the bus stop, deep enough to be dangerous for two-wheelers."
-                  placeholderTextColor={colors.textMuted}
+                  label="DESCRIPTION"
+                  accessibilityLabel="Issue description"
+                  placeholder="e.g. A large pothole near the bus stop, deep enough to be dangerous for two-wheelers."
                   multiline
                   maxLength={MAX_DESCRIPTION}
                   value={description}
                   onChangeText={setDescription}
                   editable={phase !== 'uploading'}
+                  inputStyle={styles.textarea}
                 />
                 <Text style={[styles.counter, { color: colors.textMuted }]}>
                   {description.length}/{MAX_DESCRIPTION}
@@ -402,13 +406,21 @@ export default function ReportIssue() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
+  scroll: {
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xxxl + 48,
+  },
   head: { marginBottom: spacing.lg },
   title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 14, marginTop: 4 },
   card: { marginBottom: spacing.md },
   sourceRow: { flexDirection: 'row', gap: spacing.md },
-  sourceBtn: { flex: 1 },
+  sourceBtn: { flex: 1, minHeight: 52 },
+  sourceLabel: { fontSize: 14, fontWeight: '700' },
   preview: {
     borderRadius: 8, // concentric: card 24 − padding 16 = 8
     overflow: 'hidden',
@@ -429,17 +441,10 @@ const styles = StyleSheet.create({
   changeImage: { marginTop: 8, minHeight: 40 },
   locRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   locLabel: { flex: 1, fontSize: 14, fontWeight: '500' },
-  locBtn: { minHeight: 40, paddingHorizontal: 14 },
+  locBtn: { minHeight: 44, paddingHorizontal: 14 },
+  locActionText: { fontSize: 13, fontWeight: '700' },
   privacyNote: { fontSize: 12, marginTop: 10, lineHeight: 17 },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
-  textarea: {
-    minHeight: 110,
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 14,
-    fontSize: 15,
-    textAlignVertical: 'top',
-  },
+  textarea: { minHeight: 132, fontSize: 15, textAlignVertical: 'top' },
   counter: { fontSize: 11, alignSelf: 'flex-end', marginTop: 6 },
   inlineError: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.md, paddingHorizontal: 4 },
   inlineErrorText: { fontSize: 13, flex: 1 },

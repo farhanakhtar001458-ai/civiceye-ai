@@ -5,7 +5,14 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { radius, spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, Screen } from '../../src/components';
+import {
+  AnimatedButton,
+  GlassCard,
+  GlassSkeleton,
+  LiquidGlassIconButton,
+  LiquidGlassToolbar,
+  Screen,
+} from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
 import { apiFetch } from '../../src/api/client';
@@ -92,9 +99,36 @@ export default function ReportDetailsScreen() {
   if (loading) {
     return (
       <Screen>
-        <GlassCard style={styles.notice} enterDelay={-1}>
-          <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>Loading report…</Text>
-        </GlassCard>
+        <LiquidGlassToolbar
+          title="Report Details"
+          left={(
+            <LiquidGlassIconButton
+              testID="report-details-back"
+              accessibilityLabel="Back"
+              size={44}
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
+            </LiquidGlassIconButton>
+          )}
+        />
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+          <GlassCard style={styles.card} enterDelay={-1}>
+            <GlassSkeleton height={184} style={styles.loadingImage} />
+          </GlassCard>
+          <GlassCard style={styles.card} enterDelay={-1}>
+            <GlassSkeleton width="42%" height={12} />
+            <GlassSkeleton width="72%" height={22} style={styles.loadingGap} />
+            <View style={styles.metaRow}>
+              <GlassSkeleton width="30%" height={46} />
+              <GlassSkeleton width="30%" height={46} />
+              <GlassSkeleton width="30%" height={46} />
+            </View>
+            <GlassSkeleton height={14} style={styles.loadingGap} />
+            <GlassSkeleton width="84%" height={14} style={styles.loadingLine} />
+          </GlassCard>
+          <Text style={[styles.loadingLabel, { color: colors.textMuted }]}>Loading report…</Text>
+        </ScrollView>
       </Screen>
     );
   }
@@ -102,18 +136,20 @@ export default function ReportDetailsScreen() {
   if (error || !report) {
     return (
       <Screen>
-        <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined} style={styles.head}>
-          <AnimatedButton
-            testID="report-details-back"
-            label=""
-            accessibilityLabel="Back"
-            variant="ghost"
-            onPress={() => router.back()}
-            icon={<Ionicons name="arrow-back" size={22} color={colors.textPrimary} />}
-            style={styles.backBtn}
+        <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined}>
+          <LiquidGlassToolbar
+            title="Report"
+            left={(
+              <LiquidGlassIconButton
+                testID="report-details-back"
+                accessibilityLabel="Back"
+                size={44}
+                onPress={() => router.back()}
+              >
+                <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
+              </LiquidGlassIconButton>
+            )}
           />
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Report</Text>
-          <View style={styles.backBtn} />
         </Animated.View>
         <GlassCard style={styles.notice} enterDelay={-1}>
           <Ionicons name={error === 'api-unconfigured' ? 'cloud-offline' : 'alert-circle'} size={30} color={error === 'api-unconfigured' ? colors.warning : colors.danger} />
@@ -137,21 +173,26 @@ export default function ReportDetailsScreen() {
 
   return (
     <Screen>
-      <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined} style={styles.head}>
-        <AnimatedButton
-          testID="report-details-back"
-          label=""
-          accessibilityLabel="Back"
-          variant="ghost"
-          onPress={() => router.back()}
-          icon={<Ionicons name="arrow-back" size={22} color={colors.textPrimary} />}
-          style={styles.backBtn}
+      <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined}>
+        <LiquidGlassToolbar
+          title="Report Details"
+          left={(
+            <LiquidGlassIconButton
+              testID="report-details-back"
+              accessibilityLabel="Back"
+              size={44}
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
+            </LiquidGlassIconButton>
+          )}
         />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Report Details</Text>
-        <View style={styles.backBtn} />
       </Animated.View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: spacing.xxxl }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         {report.image_url ? (
           <GlassCard style={styles.card} enterDelay={-1} padded>
             <Image source={{ uri: report.image_url }} style={styles.image} resizeMode="cover" />
@@ -324,9 +365,11 @@ function TimelineDot({ done, tone }: { done: boolean; tone: string }) {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
-  backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '800' },
+  scrollContent: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingBottom: spacing.xxxl + 24 },
+  loadingImage: { width: '100%', borderRadius: radius.sm },
+  loadingGap: { marginTop: 14 },
+  loadingLine: { marginTop: 8 },
+  loadingLabel: { fontSize: 12, textAlign: 'center', paddingVertical: spacing.sm },
   card: { marginBottom: spacing.md },
   image: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.sm }, // concentric in card
   idRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
