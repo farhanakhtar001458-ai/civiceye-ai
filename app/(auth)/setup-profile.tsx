@@ -116,14 +116,14 @@ export default function SetupProfile() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xl },
+  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xxl },
   header: { alignItems: 'center', marginBottom: 24 },
   icon: { width: 68, height: 68, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 26, fontWeight: '800', marginTop: 16, letterSpacing: -0.5 },
+  title: { fontSize: 29, fontWeight: '800', marginTop: 18, letterSpacing: -0.75 },
   subtitle: { fontSize: 14, textAlign: 'center', marginTop: 6, paddingHorizontal: 24 },
   form: { width: '100%' },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
-  input: { height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, fontSize: 15 },
+  input: { height: 54, borderRadius: 15, borderWidth: 1, paddingHorizontal: 14, fontSize: 15 },
   bioInput: { height: 90, textAlignVertical: 'top', paddingTop: 12 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   errorText: { fontSize: 13, flex: 1 },
