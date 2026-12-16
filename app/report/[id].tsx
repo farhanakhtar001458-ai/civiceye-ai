@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { radius, spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, Screen, ScreenHeading } from '../../src/components';
+import { AnimatedButton, GlassCard, Screen, ScreenHeading, ScreenScrollView } from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
 import { apiFetch } from '../../src/api/client';
@@ -151,7 +151,7 @@ export default function ReportDetailsScreen() {
         <View style={styles.backBtn} />
       </Animated.View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScreenScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <ScreenHeading
           eyebrow="REPORT TRACKING"
           title={report.category}
@@ -292,7 +292,7 @@ export default function ReportDetailsScreen() {
             </View>
           ) : null}
         </GlassCard>
-      </ScrollView>
+      </ScreenScrollView>
     </Screen>
   );
 }
@@ -328,7 +328,7 @@ function TimelineDot({ done, tone }: { done: boolean; tone: string }) {
 }
 
 const styles = StyleSheet.create({
-  scrollContent: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingBottom: spacing.xxxl },
+  scrollContent: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
   title: { fontSize: 20, fontWeight: '800' },

@@ -24,6 +24,8 @@ interface LiquidGlassButtonProps {
   circular?: boolean;
   /** Fixed size for circular controls. */
   size?: number;
+  /** Compact horizontal padding for tight, equal-width action rows. */
+  paddingHorizontal?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
@@ -41,6 +43,7 @@ export function LiquidGlassButton({
   disabled = false,
   circular = false,
   size,
+  paddingHorizontal = 18,
   style,
   testID,
   accessibilityLabel,
@@ -94,7 +97,9 @@ export function LiquidGlassButton({
   // Neumorphic press-in: the well deepens while held.
   const shadeStyle = useAnimatedStyle(() => ({ opacity: shade.value * 0.12 }));
 
-  const dimension = circular && size ? { width: size, height: size, borderRadius: size / 2 } : null;
+  const buttonSize = circular ? (size ?? 48) : 48;
+  const buttonRadius = circular ? buttonSize / 2 : liquid.radius.pill;
+  const dimension = circular ? { width: buttonSize, height: buttonSize, borderRadius: buttonRadius } : null;
 
   return (
     <Animated.View style={[styles.wrap, dimension, disabled && styles.disabled, surfaceStyle, style]}>
@@ -112,7 +117,15 @@ export function LiquidGlassButton({
           accessibilityRole="button"
           accessibilityState={{ disabled }}
           accessibilityLabel={accessibilityLabel}
-          style={styles.press}
+          style={[
+            styles.press,
+            {
+              borderRadius: buttonRadius,
+              paddingHorizontal,
+              minHeight: buttonSize,
+              minWidth: circular ? buttonSize : 0,
+            },
+          ]}
         >
           {/* Press-in darkening (neumorphic depth on hold). */}
           <Animated.View
@@ -140,18 +153,18 @@ export function LiquidGlassButton({
 }
 
 const styles = StyleSheet.create({
-  wrap: { overflow: 'hidden' },
+  wrap: { minWidth: 0 },
   pill: { minHeight: 48 },
   press: {
     minHeight: 48,
-    paddingHorizontal: 18,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     overflow: 'hidden',
   },
-  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minWidth: 0, maxWidth: '100%', flexShrink: 1 },
   bloom: {
     position: 'absolute',
     left: 0,

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, UrlTile, PROVIDER_DEFAULT } from '../../src/lib/maps';
 import { TILE_URL_TEMPLATE, TILE_ATTRIBUTION } from '../../src/lib/mapTiles';
 import * as Location from 'expo-location';
@@ -8,8 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 
 import { radius, spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, GlassModal, Screen } from '../../src/components';
-import { useMotionEnabled } from '../../src/hooks/useMotion';
+import { AnimatedButton, GlassCard, GlassModal, LiquidGlassIconButton, Screen } from '../../src/components';
 import { useAuth } from '../../src/stores/useAuth';
 import { apiFetch } from '../../src/api/client';
 import { isApiConfigured } from '../../src/lib/env';
@@ -24,6 +23,25 @@ interface PublicReport {
   /** Expiring signed URL of the report photo (private bucket). */
   image_url?: string | null;
 }
+
+interface MapRegion {
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+}
+
+interface MapCoordinate {
+  latitude: number;
+  longitude: number;
+}
+
+const DEFAULT_MAP_REGION: MapRegion = {
+  latitude: 23.2599, // Bhopal default until permission resolves
+  longitude: 77.4126,
+  latitudeDelta: 0.2,
+  longitudeDelta: 0.2,
+};
 
 type PriorityFilter = 'all' | 'Critical' | 'High' | 'Medium' | 'Low';
 type StatusFilter = 'all' | 'open' | 'resolved';
@@ -45,12 +63,14 @@ export default function ExploreMap() {
   const [reports, setReports] = useState<PublicReport[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [region, setRegion] = useState({
-    latitude: 23.2599, // Bhopal default until permission resolves
-    longitude: 77.4126,
-    latitudeDelta: 0.2,
-    longitudeDelta: 0.2,
-  });
+  const [region, setRegion] = useState<MapRegion>(DEFAULT_MAP_REGION);
+  const [homeRegion, setHomeRegion] = useState<MapRegion>(DEFAULT_MAP_REGION);
+  const [currentLocation, setCurrentLocation] = useState<MapCoordinate | null>(null);
+  const [locationGranted, setLocationGranted] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [mapFeedback, setMapFeedback] = useState<string | null>(null);
+  const mapInteracted = useRef(false);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [priority, setPriority] = useState<PriorityFilter>('all');
   /** Default "open" — resolved issues leave the map as soon as they resolve. */
   const [status, setStatus] = useState<StatusFilter>('open');
@@ -86,35 +106,59 @@ export default function ExploreMap() {
   );
 
   // Persist user pan/zoom (fired by the map after gestures settle).
-  const persistRegion = useCallback(
-    (r: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number }) => {
-      setRegion((prev) =>
-        Math.abs(prev.latitude - r.latitude) < 1e-6 &&
-        Math.abs(prev.longitude - r.longitude) < 1e-6 &&
-        Math.abs(prev.latitudeDelta - r.latitudeDelta) < 1e-9 &&
-        Math.abs(prev.longitudeDelta - r.longitudeDelta) < 1e-9
-          ? prev
-          : { ...r },
-      );
-    },
-    [],
-  );
+  const persistRegion = useCallback((r: MapRegion, details?: { isGesture?: boolean }) => {
+    if (details?.isGesture) mapInteracted.current = true;
+    setRegion((prev) =>
+      Math.abs(prev.latitude - r.latitude) < 1e-6 &&
+      Math.abs(prev.longitude - r.longitude) < 1e-6 &&
+      Math.abs(prev.latitudeDelta - r.latitudeDelta) < 1e-9 &&
+      Math.abs(prev.longitudeDelta - r.longitudeDelta) < 1e-9
+        ? prev
+        : { ...r },
+    );
+  }, []);
 
   useEffect(() => {
-    (async () => {
+    let active = true;
+    const initializeLocation = async () => {
       try {
-        const perm = await Location.getForegroundPermissionsAsync();
-        if (!perm.granted) return;
-        const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-        setRegion((r) => ({
-          ...r,
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        }));
+        const permission = await Location.getForegroundPermissionsAsync();
+        if (!active) return;
+        setLocationGranted(permission.granted);
+        if (!permission.granted) return;
+
+        const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        if (!active) return;
+        const coordinate = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        };
+        const home = { ...DEFAULT_MAP_REGION, ...coordinate };
+        setCurrentLocation(coordinate);
+        setHomeRegion(home);
+        if (!mapInteracted.current) setRegion(home);
       } catch {
-        // Keep default region — map still works.
+        // Keep the current camera — map browsing does not require location.
       }
-    })();
+    };
+
+    void initializeLocation();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const showMapFeedback = useCallback((message: string) => {
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    setMapFeedback(message);
+    feedbackTimer.current = setTimeout(() => {
+      setMapFeedback(null);
+      feedbackTimer.current = null;
+    }, 3800);
+  }, []);
+
+  useEffect(() => () => {
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
   }, []);
 
   const filtered = useMemo(
@@ -127,6 +171,87 @@ export default function ExploreMap() {
       }),
     [reports, priority, status],
   );
+
+  const priorityColor = (value: string) =>
+    value === 'Critical'
+      ? colors.critical
+      : value === 'High'
+        ? colors.danger
+        : value === 'Medium'
+          ? colors.warning
+          : colors.accent;
+
+  const centerOnUser = useCallback(async () => {
+    if (locating) return;
+    setLocating(true);
+    setMapFeedback(null);
+    try {
+      const permission = await Location.getForegroundPermissionsAsync();
+      setLocationGranted(permission.granted);
+      if (!permission.granted) {
+        showMapFeedback('Location access is off. You can still browse the community map.');
+        return;
+      }
+
+      const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const coordinate = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      };
+      const home = { ...DEFAULT_MAP_REGION, ...coordinate };
+      mapInteracted.current = true;
+      setCurrentLocation(coordinate);
+      setHomeRegion(home);
+      setSelected(null);
+      setRegion({ ...home, latitudeDelta: 0.045, longitudeDelta: 0.045 });
+    } catch {
+      showMapFeedback('Could not find your location. The map is still available to explore.');
+    } finally {
+      setLocating(false);
+    }
+  }, [locating, showMapFeedback]);
+
+  const zoomMap = useCallback((direction: 'in' | 'out') => {
+    mapInteracted.current = true;
+    setRegion((previous) => {
+      const factor = direction === 'in' ? 0.5 : 2;
+      return {
+        ...previous,
+        latitudeDelta: Math.max(0.003, Math.min(2.5, previous.latitudeDelta * factor)),
+        longitudeDelta: Math.max(0.003, Math.min(2.5, previous.longitudeDelta * factor)),
+      };
+    });
+  }, []);
+
+  const recenterMap = useCallback(() => {
+    mapInteracted.current = true;
+    setSelected(null);
+    if (filtered.length === 0) {
+      setRegion(homeRegion);
+      return;
+    }
+
+    const firstReport = filtered[0];
+    let minLatitude = firstReport.latitude;
+    let maxLatitude = firstReport.latitude;
+    let minLongitude = firstReport.longitude;
+    let maxLongitude = firstReport.longitude;
+    for (let index = 1; index < filtered.length; index += 1) {
+      const report = filtered[index];
+      minLatitude = Math.min(minLatitude, report.latitude);
+      maxLatitude = Math.max(maxLatitude, report.latitude);
+      minLongitude = Math.min(minLongitude, report.longitude);
+      maxLongitude = Math.max(maxLongitude, report.longitude);
+    }
+    const latSpan = Math.max(maxLatitude - minLatitude, 0.025);
+    const lonSpan = Math.max(maxLongitude - minLongitude, 0.025);
+    setRegion({
+      latitude: (maxLatitude + minLatitude) / 2,
+      longitude: (maxLongitude + minLongitude) / 2,
+      latitudeDelta: Math.min(2.5, latSpan * 1.6),
+      longitudeDelta: Math.min(2.5, lonSpan * 1.6),
+    });
+  }, [filtered, homeRegion]);
 
   const statusTone = (s: string) =>
     s === 'Resolved' ? colors.success : s === 'Rejected' ? colors.danger : colors.warning;
@@ -169,61 +294,93 @@ export default function ExploreMap() {
           provider={PROVIDER_DEFAULT}
           style={StyleSheet.absoluteFill}
           region={region}
+          onRegionChange={(_, details) => {
+            if (details?.isGesture) mapInteracted.current = true;
+          }}
           onRegionChangeComplete={persistRegion}
-          showsUserLocation
+          showsUserLocation={locationGranted}
           showsMyLocationButton={false}
+          scrollEnabled
+          zoomEnabled
+          zoomTapEnabled
+          pitchEnabled
+          rotateEnabled
+          loadingEnabled
+          loadingBackgroundColor="#EEF5FD"
+          onPanDrag={() => {
+            mapInteracted.current = true;
+          }}
           onPress={() => setSelected(null)}
         >
           {/* Geoapify styled tiles (key set) or plain OSM — shared source. */}
-          <UrlTile
-            urlTemplate={TILE_URL_TEMPLATE}
-            maximumZ={19}
-            flipY={false}
-          />
-          {filtered.map((r) => (
+          <UrlTile urlTemplate={TILE_URL_TEMPLATE} maximumZ={19} flipY={false} />
+          {Platform.OS === 'web' && currentLocation ? (
             <Marker
-              key={r.id}
-              coordinate={{ latitude: r.latitude, longitude: r.longitude }}
-              onPress={() => {
-                setSelected(r);
-                // Bring the selected issue into view (map moves to it).
-                setRegion((prev) => ({
-                  ...prev,
-                  latitude: r.latitude,
-                  longitude: r.longitude,
-                  latitudeDelta: Math.min(prev.latitudeDelta, 0.05),
-                  longitudeDelta: Math.min(prev.longitudeDelta, 0.05),
-                }));
-              }}
+              key="current-location"
+              coordinate={currentLocation}
+              title="Your current location"
               tracksViewChanges={false}
             >
-              {r.image_url ? (
-                /* Chota photo marker — every issue shows its actual photo. */
-                <Image
-                  source={{ uri: r.image_url }}
-                  style={[
-                    styles.markerPhoto,
-                    {
-                      borderColor:
-                        r.priority === 'Critical' || r.priority === 'High' ? colors.danger : colors.accent,
-                    },
-                  ]}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.marker,
-                    {
-                      backgroundColor:
-                        r.priority === 'Critical' || r.priority === 'High' ? colors.danger : colors.accent,
-                    },
-                  ]}
-                >
-                  <Ionicons name={CATEGORY_ICONS[r.category] ?? 'pin'} size={14} color="#FFF" />
-                </View>
-              )}
+              <View style={styles.userLocationHalo}>
+                <View style={styles.userLocationDot} />
+              </View>
             </Marker>
-          ))}
+          ) : null}
+          {filtered.map((report) => {
+            const isSelected = selected?.id === report.id;
+            const markerColor = priorityColor(report.priority);
+            return (
+              <Marker
+                key={report.id}
+                coordinate={{ latitude: report.latitude, longitude: report.longitude }}
+                title={report.category}
+                description={`${report.priority} priority · ${report.status}`}
+                onPress={() => {
+                  mapInteracted.current = true;
+                  setSelected(report);
+                  setRegion((previous) => ({
+                    ...previous,
+                    latitude: report.latitude,
+                    longitude: report.longitude,
+                    latitudeDelta: Math.min(previous.latitudeDelta, 0.05),
+                    longitudeDelta: Math.min(previous.longitudeDelta, 0.05),
+                  }));
+                }}
+                tracksViewChanges={isSelected}
+              >
+                {report.image_url ? (
+                  <Image
+                    source={{ uri: report.image_url }}
+                    style={[
+                      styles.markerPhoto,
+                      isSelected && styles.markerPhotoSelected,
+                      { borderColor: isSelected ? colors.warning : markerColor },
+                    ]}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.marker,
+                      { backgroundColor: markerColor },
+                      isSelected && {
+                        borderColor: colors.warning,
+                        borderWidth: 3,
+                        width: 38,
+                        height: 38,
+                        borderRadius: 19,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name={CATEGORY_ICONS[report.category] ?? 'pin'}
+                      size={isSelected ? 16 : 14}
+                      color="#FFF"
+                    />
+                  </View>
+                )}
+              </Marker>
+            );
+          })}
         </MapView>
 
         {/* Tile-source attribution — mandatory for Geoapify free plan & OSM. */}
@@ -309,6 +466,55 @@ export default function ExploreMap() {
             <Text style={[styles.mapNoticeText, { color: colors.textSecondary }]}>Loading nearby reports…</Text>
           </GlassCard>
         ) : null}
+
+        {mapFeedback ? (
+          <GlassCard style={styles.mapFeedback} enterDelay={-1}>
+            <View style={styles.mapFeedbackRow}>
+              <Ionicons name="information-circle-outline" size={18} color={colors.accent} />
+              <Text style={[styles.mapFeedbackText, { color: colors.textSecondary }]}>{mapFeedback}</Text>
+            </View>
+          </GlassCard>
+        ) : null}
+
+        <View pointerEvents="box-none" style={styles.mapControls}>
+          <LiquidGlassIconButton
+            testID="map-current-location"
+            accessibilityLabel={locating ? 'Finding current location' : 'Center on current location'}
+            onPress={() => void centerOnUser()}
+            disabled={locating}
+            size={46}
+          >
+            <Ionicons name={locating ? 'locate' : 'locate-outline'} size={20} color={colors.accent} />
+          </LiquidGlassIconButton>
+          <LiquidGlassIconButton
+            testID="map-recenter"
+            accessibilityLabel="Recenter to visible reports"
+            onPress={recenterMap}
+            size={46}
+          >
+            <Ionicons name="scan-outline" size={19} color={colors.accent} />
+          </LiquidGlassIconButton>
+          <View style={styles.zoomControls}>
+            <LiquidGlassIconButton
+              testID="map-zoom-in"
+              accessibilityLabel="Zoom in"
+              onPress={() => zoomMap('in')}
+              disabled={region.latitudeDelta <= 0.003}
+              size={44}
+            >
+              <Ionicons name="add" size={22} color={colors.textPrimary} />
+            </LiquidGlassIconButton>
+            <LiquidGlassIconButton
+              testID="map-zoom-out"
+              accessibilityLabel="Zoom out"
+              onPress={() => zoomMap('out')}
+              disabled={region.latitudeDelta >= 2.5}
+              size={44}
+            >
+              <Ionicons name="remove" size={22} color={colors.textPrimary} />
+            </LiquidGlassIconButton>
+          </View>
+        </View>
       </View>
 
       {/* Selected report sheet */}
@@ -330,7 +536,16 @@ export default function ExploreMap() {
                   {selected.category}
                 </Text>
               </View>
-              <Ionicons name="pin" size={19} color={colors.accent} />
+              <Pressable
+                testID="map-clear-selection"
+                accessibilityRole="button"
+                accessibilityLabel="Close selected report"
+                onPress={() => setSelected(null)}
+                style={styles.sheetClose}
+                hitSlop={8}
+              >
+                <Ionicons name="close" size={20} color={colors.textSecondary} />
+              </Pressable>
             </View>
             <View style={styles.sheetMeta}>
               <View style={[styles.pill, { backgroundColor: colors.accentSoft }]}>
@@ -368,19 +583,19 @@ export default function ExploreMap() {
 
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: 0 },
-  mapWrap: { flex: 1 },
+  mapWrap: { flex: 1, backgroundColor: '#EAF2FC' },
   attribution: {
     position: 'absolute',
-    right: spacing.sm,
-    bottom: 88, // above the floating tab bar (was 8 — hidden behind it)
+    left: spacing.sm,
+    right: 78,
+    bottom: spacing.sm,
     fontSize: 9,
     color: '#333',
-    backgroundColor: 'rgba(255,255,255,0.75)',
+    backgroundColor: 'rgba(255,255,255,0.82)',
     paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    paddingVertical: 3,
+    borderRadius: 5,
     overflow: 'hidden',
-    maxWidth: '80%',
   },
   filters: { position: 'absolute', top: spacing.md, left: spacing.md, right: spacing.md, maxWidth: 620, alignSelf: 'center' },
   filterCard: { paddingVertical: 5, paddingHorizontal: 5 },
@@ -399,14 +614,32 @@ const styles = StyleSheet.create({
   chip: { minHeight: 30, paddingHorizontal: 10, borderRadius: radius.full },
   mapNotice: {
     position: 'absolute',
-    bottom: 88, // above the floating tab bar (was 24 — hidden behind it)
-    left: spacing.lg,
-    right: spacing.lg,
+    top: 196,
+    left: spacing.md,
+    right: 76,
     maxWidth: 520,
-    alignSelf: 'center',
+    alignSelf: 'flex-start',
     alignItems: 'center',
   },
   mapNoticeText: { fontSize: 13, textAlign: 'center', marginTop: 8, lineHeight: 18 },
+  mapFeedback: {
+    position: 'absolute',
+    bottom: spacing.md,
+    left: spacing.md,
+    right: 72,
+    maxWidth: 430,
+    alignSelf: 'flex-start',
+  },
+  mapFeedbackRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  mapFeedbackText: { flex: 1, minWidth: 0, fontSize: 12, lineHeight: 17, fontWeight: '600' },
+  mapControls: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.md,
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  zoomControls: { alignItems: 'center', gap: spacing.sm },
   marker: {
     width: 30,
     height: 30,
@@ -424,6 +657,25 @@ const styles = StyleSheet.create({
     borderColor: '#FFF',
     backgroundColor: '#1E293B',
   },
+  markerPhotoSelected: { width: 48, height: 48, borderRadius: 24, borderWidth: 4 },
+  userLocationHalo: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(23,104,200,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(23,104,200,0.36)',
+  },
+  userLocationDot: {
+    width: 13,
+    height: 13,
+    borderRadius: 7,
+    backgroundColor: '#1768C8',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
   sheetImage: {
     width: '100%',
     height: 150,
@@ -434,6 +686,7 @@ const styles = StyleSheet.create({
   placeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: spacing.sm },
   placeText: { fontSize: 13, lineHeight: 18, flex: 1, fontWeight: '600' },
   sheetHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 2 },
+  sheetClose: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(23,104,200,0.08)' },
   sheetTitleCol: { flex: 1, minWidth: 0 },
   sheetEyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   sheetTitle: { fontSize: 21, fontWeight: '800', letterSpacing: -0.45, marginTop: 3 },

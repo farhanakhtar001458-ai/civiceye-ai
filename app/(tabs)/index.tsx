@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -27,6 +26,7 @@ import {
   ScreenHeading,
   LiquidGlassSurface,
   Screen,
+  ScreenScrollView,
   statusTone,
   staggerDelay,
   timeGreeting,
@@ -199,7 +199,7 @@ export default function Dashboard() {
 
   return (
     <Screen padded={false}>
-      <ScrollView
+      <ScreenScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
@@ -265,6 +265,7 @@ export default function Dashboard() {
                 <LiquidGlassButton
                   onPress={() => router.push('/(tabs)/report')}
                   accessibilityLabel="Report with camera"
+                  paddingHorizontal={8}
                   style={styles.ctaAction}
                 >
                   <Ionicons name="camera-outline" size={17} color={colors.textPrimary} />
@@ -274,6 +275,7 @@ export default function Dashboard() {
                   testID="dashboard-gallery"
                   onPress={() => router.push('/(tabs)/report?source=gallery')}
                   accessibilityLabel="Report from gallery"
+                  paddingHorizontal={8}
                   style={styles.ctaAction}
                 >
                   <Ionicons name="image-outline" size={17} color={colors.textPrimary} />
@@ -283,6 +285,7 @@ export default function Dashboard() {
                   testID="dashboard-voice"
                   onPress={showVoiceNotice}
                   accessibilityLabel="Voice reporting"
+                  paddingHorizontal={8}
                   style={styles.ctaAction}
                 >
                   <Ionicons name="mic-outline" size={17} color={colors.textPrimary} />
@@ -540,13 +543,13 @@ export default function Dashboard() {
             </View>
           ) : null}
         </GlassCard>
-      </ScrollView>
+      </ScreenScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 140 },
+  scroll: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   ctaCard: { marginBottom: spacing.xl },
   heroStage: { overflow: 'hidden', position: 'relative' },
   heroTopline: {
@@ -585,8 +588,8 @@ const styles = StyleSheet.create({
   ctaDivider: { height: StyleSheet.hairlineWidth, marginHorizontal: 16 },
   ctaActions: {
     flexDirection: 'row',
-    gap: 9,
-    paddingHorizontal: 14,
+    gap: 6,
+    paddingHorizontal: 10,
     paddingVertical: 13,
   },
   // Tighter side padding: three nowrap kit buttons (icon+label) must fit

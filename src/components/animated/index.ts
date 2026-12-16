@@ -8,3 +8,4 @@ export { ScanAnimation } from './ScanAnimation';
 export { AnimatedStat } from './AnimatedStat';
 export { GlassModal } from './GlassModal';
 export { Screen, EnterRight, staggerDelay, screenTransition } from './ScreenTransition';
+export { ScreenScrollView } from './ScreenScrollView';

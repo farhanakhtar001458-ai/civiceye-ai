@@ -17,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
 import { radius, spacing, useTheme } from '../src/theme';
-import { AnimatedButton, GlassCard, GlassModal, Screen, ScreenHeading } from '../src/components';
+import { AnimatedButton, GlassCard, GlassModal, Screen, ScreenHeading, ScreenScrollView } from '../src/components';
 import { useMotionEnabled } from '../src/hooks/useMotion';
 import { useAuth } from '../src/stores/useAuth';
 import { ApiError } from '../src/api/client';
@@ -157,7 +157,7 @@ export default function AdminPanel() {
         />
       </Animated.View>
 
-      <ScrollView
+      <ScreenScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -306,7 +306,7 @@ export default function AdminPanel() {
             )}
           </>
         )}
-      </ScrollView>
+      </ScreenScrollView>
 
       <GlassModal
         visible={confirmReject !== null}
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   adminEyebrow: { fontSize: 9, fontWeight: '800', letterSpacing: 1 },
   adminTopTitle: { fontSize: 17, fontWeight: '800', marginTop: 2 },
   scroll: { flex: 1 },
-  scrollContent: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingBottom: spacing.xl, gap: spacing.md },
+  scrollContent: { width: '100%', maxWidth: 720, alignSelf: 'center', gap: spacing.md },
   notice: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
   noticeTitle: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
   noticeBody: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
