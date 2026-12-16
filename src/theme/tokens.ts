@@ -139,41 +139,39 @@ export const darkColors: ThemeColors = {
  * btnBorder 4.6:1 (UI ≥3:1). White label on accentFill 5.9:1.
  */
 export const lightColors: ThemeColors = {
-  background: '#FFFFFF', // user requirement: white background
-  // Near-white diagonal with the faintest cool tint — enough substrate for
-  // blur/refraction while the screen still reads pure white.
-  backgroundGradient: ['#FFFFFF', '#FAFBFF', '#F3F6FE'],
-  surface: '#F6F8FC',
-  glass: 'rgba(255,255,255,0.72)', // white glass 72% — pane over white
-  glassBorder: 'rgba(255,255,255,0.95)', // lit rim (definition = shadow)
+  background: '#FFFFFF',
+  backgroundGradient: ['#FFFFFF', '#F8FBFF', '#F1F6FF'],
+  surface: '#F5F8FE',
+  glass: 'rgba(255,255,255,0.86)',
+  glassBorder: 'rgba(64,105,174,0.16)',
   glassHighlight: 'rgba(255,255,255,0.98)',
-  glassShadow: 'rgba(23,23,23,0.12)',
-  textPrimary: '#171717',
-  textSecondary: '#77746F', // 4.6:1 on white
-  textMuted: '#8A867F', // 3.4:1 — captions/placeholders (was 2.4)
-  accent: '#2E5FB0', // 5.4:1 on white
-  accentSoft: 'rgba(46,95,176,0.10)',
-  accentFill: '#2E5FB0', // white 5.9:1
-  accentFillDeep: '#234B8A',
-  dangerFill: palette.red600, // white 4.83:1
-  successFill: palette.emerald700, // white 5.48:1
-  btnBorder: '#77746F', // 4.6:1 on white (UI ≥3:1)
-  secondary: '#77746F',
-  success: '#1B6E3F', // 5.4:1
-  warning: '#92400E', // 6.0:1
-  danger: '#B91C1C', // 5.6:1
-  info: '#2E5FB0',
-  critical: '#F04444', // icon fills only
-  successTint: '#B8E8C5',
-  warningTint: '#F3CB8D',
-  dangerTint: 'rgba(240,68,68,0.16)',
-  infoTint: '#8FAFD9',
-  border: 'rgba(23,23,23,0.08)', // hairline — the definition line on white
-  overlay: 'rgba(23,23,23,0.45)',
-  tabBar: 'rgba(255,255,255,0.82)', // research: floating header white 70–90%
-  tabBarBorder: 'rgba(23,23,23,0.06)',
-  inputBg: 'rgba(255,255,255,0.85)', // denser than cards (0.72) → fields read solid-enough
-  skeleton: 'rgba(23,23,23,0.08)',
+  glassShadow: 'rgba(25,55,105,0.12)',
+  textPrimary: '#13233D',
+  textSecondary: '#536780',
+  textMuted: '#71839C',
+  accent: '#2457D6',
+  accentSoft: 'rgba(36,87,214,0.10)',
+  accentFill: '#2457D6',
+  accentFillDeep: '#173FA8',
+  dangerFill: '#B42332',
+  successFill: '#137A56',
+  btnBorder: '#8EA2C1',
+  secondary: '#0E7490',
+  success: '#137A56',
+  warning: '#92530A',
+  danger: '#B42332',
+  info: '#2457D6',
+  critical: '#D92D3A',
+  successTint: 'rgba(19,122,86,0.12)',
+  warningTint: 'rgba(146,83,10,0.12)',
+  dangerTint: 'rgba(180,35,50,0.10)',
+  infoTint: 'rgba(36,87,214,0.10)',
+  border: 'rgba(45,82,145,0.12)',
+  overlay: 'rgba(12,28,54,0.48)',
+  tabBar: 'rgba(255,255,255,0.90)',
+  tabBarBorder: 'rgba(48,82,140,0.12)',
+  inputBg: '#F5F8FD',
+  skeleton: 'rgba(42,76,132,0.08)',
 };
 
 export const spacing = {
@@ -214,9 +212,9 @@ export const buttonSizes = {
 } as const;
 
 export const typography = {
-  hero: { fontSize: 32, lineHeight: 40, fontWeight: '700' as const, letterSpacing: -0.5 },
-  title: { fontSize: 24, lineHeight: 32, fontWeight: '700' as const, letterSpacing: -0.3 },
-  heading: { fontSize: 18, lineHeight: 26, fontWeight: '600' as const },
+  hero: { fontSize: 34, lineHeight: 42, fontWeight: '700' as const, letterSpacing: -0.8 },
+  title: { fontSize: 26, lineHeight: 34, fontWeight: '700' as const, letterSpacing: -0.55 },
+  heading: { fontSize: 19, lineHeight: 27, fontWeight: '600' as const },
   body: { fontSize: 15, lineHeight: 22, fontWeight: '400' as const },
   bodyMedium: { fontSize: 15, lineHeight: 22, fontWeight: '600' as const },
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' as const },
@@ -240,17 +238,17 @@ export const motion = {
  */
 export const shadows = {
   soft: {
-    shadowColor: '#1B2A4A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.10,
-    shadowRadius: 14,
+    shadowColor: '#244B86',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.09,
+    shadowRadius: 16,
     elevation: 3,
   },
   card: {
     shadowColor: '#1B2A4A',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 26,
     elevation: 6,
   },
   /** Colored elevation for solid action buttons (dark-mode depth). */

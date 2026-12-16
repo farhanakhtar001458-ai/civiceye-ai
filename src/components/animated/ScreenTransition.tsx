@@ -37,14 +37,14 @@ export function Screen({
 
   const entering = motionEnabled
     ? enterDelay > 0
-      ? FadeInDown.duration(320).delay(enterDelay)
-      : FadeIn.duration(300)
+      ? FadeInDown.springify().damping(25).stiffness(185).delay(enterDelay)
+      : FadeIn.duration(280)
     : FadeIn.duration(1);
 
   return (
     <Animated.View
       entering={entering}
-      exiting={FadeOut.duration(150)}
+      exiting={FadeOut.duration(170)}
       style={[
         styles.root,
         {

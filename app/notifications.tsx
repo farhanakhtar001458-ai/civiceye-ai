@@ -152,15 +152,15 @@ export default function Notifications() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.xxxl + 16 },
+  scroll: { paddingTop: spacing.sm, paddingBottom: spacing.xxxl + 24 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '800' },
+  title: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
   notice: { alignItems: 'center' },
   noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10, textAlign: 'center' },
   noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
   retryBtn: { marginTop: 14, minWidth: 140 },
-  item: { marginBottom: 10 },
+  item: { marginBottom: 12 },
   itemRow: { flexDirection: 'row', gap: 12 },
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
   itemText: { flex: 1 },

@@ -223,7 +223,7 @@ function MenuRow({
 }
 
 const styles = StyleSheet.create({
-  headerCard: { alignItems: 'center' },
+  headerCard: { alignItems: 'center', paddingVertical: spacing.xl },
   avatar: {
     width: 84,
     height: 84,
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   avatarText: { fontSize: 30, fontWeight: '800' },
-  name: { fontSize: 21, fontWeight: '800', marginTop: 14 },
+  name: { fontSize: 23, fontWeight: '800', letterSpacing: -0.5, marginTop: 16 },
   email: { fontSize: 13, marginTop: 4 },
   statsRow: {
     flexDirection: 'row',
@@ -245,8 +245,8 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: '800' },
   statLabel: { fontSize: 11, fontWeight: '600', marginTop: 2 },
   divider: { width: StyleSheet.hairlineWidth, height: 34 },
-  scroll: { paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
-  section: { marginTop: spacing.lg },
+  scroll: { paddingTop: spacing.sm, paddingBottom: spacing.xxxl + 48 }, // clears the floating tab bar
+  section: { marginTop: spacing.xl },
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',

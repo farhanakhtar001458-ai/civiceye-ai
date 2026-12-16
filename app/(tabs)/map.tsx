@@ -364,11 +364,11 @@ const styles = StyleSheet.create({
     maxWidth: '80%',
   },
   filters: { position: 'absolute', top: spacing.lg, left: spacing.lg, right: spacing.lg },
-  filterCard: { paddingVertical: 8, paddingHorizontal: 10 },
+  filterCard: { paddingVertical: 11, paddingHorizontal: 12 },
   chipLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   rowLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5, width: 46 },
   chipRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  chip: { minHeight: 30, paddingHorizontal: 10, borderRadius: radius.full },
+  chip: { minHeight: 34, paddingHorizontal: 12, borderRadius: radius.full },
   mapNotice: {
     position: 'absolute',
     bottom: 88, // above the floating tab bar (was 24 — hidden behind it)
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   },
   placeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: spacing.sm },
   placeText: { fontSize: 13, lineHeight: 18, flex: 1, fontWeight: '600' },
-  sheetTitle: { fontSize: 19, fontWeight: '800' },
+  sheetTitle: { fontSize: 21, fontWeight: '800', letterSpacing: -0.4 },
   sheetMeta: { flexDirection: 'row', gap: 8, marginTop: 12 },
   pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full },
   pillText: { fontSize: 12, fontWeight: '700' },

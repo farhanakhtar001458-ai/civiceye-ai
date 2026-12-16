@@ -14,10 +14,10 @@
  */
 export const liquid = {
   blur: {
-    level1: 14,
+    level1: 12,
     level2: 16,
-    level3: 20,
-    level4: 24,
+    level3: 18,
+    level4: 22,
   },
   radius: {
     inline: 8, // chips, tags, nested thumbs (concentric in cards: 24−16)
@@ -28,7 +28,7 @@ export const liquid = {
     sheet: 28, // modal sheets
     pill: 999, // "tap me" capsules only
   },
-  border: 'rgba(255,255,255,0.65)',
+  border: 'rgba(64,105,174,0.16)',
   /**
    * Glass edge (research: a lit top-left rim + faint bottom hairline reads
    * as a real pane; the bottom line must stay whisper-light — a dark
@@ -39,7 +39,7 @@ export const liquid = {
       top: 'rgba(255,255,255,0.95)',
       left: 'rgba(255,255,255,0.85)',
       right: 'rgba(255,255,255,0.55)',
-      bottom: 'rgba(23,23,23,0.06)',
+      bottom: 'rgba(36,87,214,0.10)',
     },
     dark: {
       top: 'rgba(255,255,255,0.20)',

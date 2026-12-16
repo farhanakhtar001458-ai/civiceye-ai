@@ -172,9 +172,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
   },
-  brand: { fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
+  brand: { fontSize: 13, fontWeight: '900', letterSpacing: 1.8 },
   slide: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl, flex: 1 },
-  iconCard: { padding: 28, borderRadius: 28 }, // sheet scale (was 32 — off-scale)
+  iconCard: { padding: 30, borderRadius: 30 }, // sheet scale (was 32 — off-scale)
   iconCircle: {
     width: 120,
     height: 120,
@@ -183,11 +183,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: 26,
+    fontSize: 30,
     fontWeight: '800',
     textAlign: 'center',
-    marginTop: 36,
-    letterSpacing: -0.5,
+    marginTop: 32,
+    letterSpacing: -0.8,
   },
   body: { fontSize: 15, lineHeight: 23, textAlign: 'center', marginTop: 14 },
   step: { fontSize: 12, fontWeight: '600', marginTop: 24, letterSpacing: 0.5 },

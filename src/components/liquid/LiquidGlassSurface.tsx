@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -66,11 +66,13 @@ export function LiquidGlassSurface({
         style,
       ]}
     >
-      <BlurView
-        intensity={resolved === 'dark' ? blur : blur + 8}
-        tint={resolved === 'dark' ? 'dark' : 'light'}
-        style={StyleSheet.absoluteFill}
-      />
+      {Platform.OS !== 'android' ? (
+        <BlurView
+          intensity={resolved === 'dark' ? blur : blur + 8}
+          tint={resolved === 'dark' ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
       {sheen ? (
         <LinearGradient
           colors={[colors.glassHighlight, 'transparent']}
@@ -82,7 +84,7 @@ export function LiquidGlassSurface({
       ) : null}
       {reflection ? (
         <LinearGradient
-          colors={['transparent', 'rgba(255,255,255,0.28)']}
+          colors={['transparent', 'rgba(89,151,255,0.13)']}
           start={{ x: 0.5, y: 0.65 }}
           end={{ x: 0.5, y: 1 }}
           style={StyleSheet.absoluteFill}

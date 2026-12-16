@@ -154,9 +154,9 @@ export default function Leaderboard() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
-  head: { marginBottom: spacing.lg },
-  title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
+  scroll: { paddingTop: spacing.sm, paddingBottom: spacing.xxxl + 48 }, // clears the floating tab bar
+  head: { marginBottom: spacing.xl },
+  title: { fontSize: 29, fontWeight: '800', letterSpacing: -0.75 },
   subtitle: { fontSize: 13, marginTop: 6, lineHeight: 19 },
   scopeRow: { flexDirection: 'row', gap: 10, marginBottom: spacing.lg },
   scopeBtn: { flex: 1, minHeight: 44 },
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10 },
   noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
   retryBtn: { marginTop: 14, minWidth: 140 },
-  row: { marginBottom: 10, paddingVertical: 4 },
+  row: { marginBottom: 12, paddingVertical: 5 },
   rowInner: { flexDirection: 'row', alignItems: 'center' },
   rankBadge: {
     width: 40,

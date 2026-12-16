@@ -402,15 +402,15 @@ export default function ReportIssue() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 40 }, // clears the floating tab bar
+  scroll: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxxl + 48 }, // clears the floating tab bar
   head: { marginBottom: spacing.lg },
-  title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
+  title: { fontSize: 29, fontWeight: '800', letterSpacing: -0.75 },
   subtitle: { fontSize: 14, marginTop: 4 },
-  card: { marginBottom: spacing.md },
+  card: { marginBottom: spacing.lg },
   sourceRow: { flexDirection: 'row', gap: spacing.md },
   sourceBtn: { flex: 1 },
   preview: {
-    borderRadius: 8, // concentric: card 24 − padding 16 = 8
+    borderRadius: 14, // softened media frame inside the glass card
     overflow: 'hidden',
     aspectRatio: 4 / 3,
     backgroundColor: '#000',
@@ -433,8 +433,8 @@ const styles = StyleSheet.create({
   privacyNote: { fontSize: 12, marginTop: 10, lineHeight: 17 },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 6 },
   textarea: {
-    minHeight: 110,
-    borderRadius: 12,
+    minHeight: 124,
+    borderRadius: 16,
     borderWidth: 1,
     padding: 14,
     fontSize: 15,
