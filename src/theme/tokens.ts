@@ -130,50 +130,46 @@ export const darkColors: ThemeColors = {
 };
 
 /**
- * Light theme — white glassmorphism system (research: glass over white is
- * defined by fill opacity + hairline + SHADOW, not blur alone; card white
- * 72% with a soft 0.14 shadow reads as a floating pane on #FFFFFF).
- * Contrast re-verified on #FFFFFF:
- * textPrimary 16.9:1 · textSecondary 4.6:1 · textMuted 3.4:1 (captions) ·
- * accent 5.4:1 · success 5.4:1 · warning 6.0:1 · danger 5.6:1 ·
- * btnBorder 4.6:1 (UI ≥3:1). White label on accentFill 5.9:1.
+ * Light theme — white-first civic blue glass. Cool-tinted surfaces, a restrained
+ * blue wash and defined rims keep the UI crisp on mobile and desktop. Primary,
+ * secondary and muted text stay comfortably legible on white; solid action fills
+ * retain white-label contrast and status colours are never used without labels.
  */
 export const lightColors: ThemeColors = {
-  background: '#FFFFFF', // user requirement: white background
-  // Near-white diagonal with the faintest cool tint — enough substrate for
-  // blur/refraction while the screen still reads pure white.
-  backgroundGradient: ['#FFFFFF', '#FAFBFF', '#F3F6FE'],
-  surface: '#F6F8FC',
-  glass: 'rgba(255,255,255,0.72)', // white glass 72% — pane over white
-  glassBorder: 'rgba(255,255,255,0.95)', // lit rim (definition = shadow)
+  background: '#FFFFFF',
+  // A quiet cool-blue wash keeps the canvas white while giving glass a little depth.
+  backgroundGradient: ['#FFFFFF', '#F9FBFF', '#F1F6FF'],
+  surface: '#F7FAFF',
+  glass: 'rgba(255,255,255,0.84)',
+  glassBorder: 'rgba(255,255,255,0.96)',
   glassHighlight: 'rgba(255,255,255,0.98)',
-  glassShadow: 'rgba(23,23,23,0.12)',
-  textPrimary: '#171717',
-  textSecondary: '#77746F', // 4.6:1 on white
-  textMuted: '#8A867F', // 3.4:1 — captions/placeholders (was 2.4)
-  accent: '#2E5FB0', // 5.4:1 on white
-  accentSoft: 'rgba(46,95,176,0.10)',
-  accentFill: '#2E5FB0', // white 5.9:1
-  accentFillDeep: '#234B8A',
-  dangerFill: palette.red600, // white 4.83:1
-  successFill: palette.emerald700, // white 5.48:1
-  btnBorder: '#77746F', // 4.6:1 on white (UI ≥3:1)
-  secondary: '#77746F',
-  success: '#1B6E3F', // 5.4:1
-  warning: '#92400E', // 6.0:1
-  danger: '#B91C1C', // 5.6:1
-  info: '#2E5FB0',
-  critical: '#F04444', // icon fills only
-  successTint: '#B8E8C5',
-  warningTint: '#F3CB8D',
-  dangerTint: 'rgba(240,68,68,0.16)',
-  infoTint: '#8FAFD9',
-  border: 'rgba(23,23,23,0.08)', // hairline — the definition line on white
-  overlay: 'rgba(23,23,23,0.45)',
-  tabBar: 'rgba(255,255,255,0.82)', // research: floating header white 70–90%
-  tabBarBorder: 'rgba(23,23,23,0.06)',
-  inputBg: 'rgba(255,255,255,0.85)', // denser than cards (0.72) → fields read solid-enough
-  skeleton: 'rgba(23,23,23,0.08)',
+  glassShadow: 'rgba(24,67,124,0.12)',
+  textPrimary: '#142943',
+  textSecondary: '#50657E',
+  textMuted: '#60748D',
+  accent: '#1768C8',
+  accentSoft: 'rgba(23,104,200,0.10)',
+  accentFill: '#1768C8',
+  accentFillDeep: '#104F9D',
+  dangerFill: palette.red600,
+  successFill: palette.emerald700,
+  btnBorder: '#71849B',
+  secondary: '#506A88',
+  success: '#176B46',
+  warning: '#945400',
+  danger: '#B42336',
+  info: '#1768C8',
+  critical: '#D9364F',
+  successTint: 'rgba(26,139,91,0.12)',
+  warningTint: 'rgba(220,145,38,0.14)',
+  dangerTint: 'rgba(217,54,79,0.12)',
+  infoTint: 'rgba(23,104,200,0.12)',
+  border: 'rgba(32,75,129,0.12)',
+  overlay: 'rgba(11,31,57,0.44)',
+  tabBar: 'rgba(255,255,255,0.92)',
+  tabBarBorder: 'rgba(32,75,129,0.10)',
+  inputBg: '#F6F9FE',
+  skeleton: 'rgba(38,91,157,0.09)',
 };
 
 export const spacing = {

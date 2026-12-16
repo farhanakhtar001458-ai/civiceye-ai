@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, TextInput, View, type KeyboardTypeOptions, type ReturnKeyTypeOptions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { radius, useTheme } from '../../theme';
+import { useTheme } from '../../theme';
 
 interface AuthFieldProps {
   /** Leading Ionicons name (person / mail / lock — reference design). */
@@ -57,8 +57,8 @@ export function AuthField({
           borderRightColor: 'rgba(255,255,255,0.08)',
         }
       : {
-          borderTopColor: 'rgba(23,23,23,0.14)',
-          borderLeftColor: 'rgba(23,23,23,0.14)',
+          borderTopColor: 'rgba(32,75,129,0.14)',
+          borderLeftColor: 'rgba(32,75,129,0.14)',
           borderBottomColor: 'rgba(255,255,255,0.95)',
           borderRightColor: 'rgba(255,255,255,0.95)',
         };
@@ -114,8 +114,8 @@ export function AuthField({
 
 const styles = StyleSheet.create({
   row: {
-    height: 54,
-    borderRadius: radius.md, // input scale (research: controls 8–12)
+    height: 56,
+    borderRadius: 16,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',

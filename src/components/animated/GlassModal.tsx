@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Modal, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Animated, {
   FadeIn,
@@ -76,11 +76,13 @@ export function GlassModal({
         {backdrop && (
           <>
             <Animated.View entering={FadeIn.duration(motion.quick)} exiting={FadeOut.duration(motion.quick)} style={StyleSheet.absoluteFill}>
-              <BlurView
-                intensity={resolved === 'dark' ? 30 : 45}
-                tint={resolved === 'dark' ? 'dark' : 'light'}
-                style={StyleSheet.absoluteFill}
-              />
+              {Platform.OS !== 'android' ? (
+                <BlurView
+                  intensity={resolved === 'dark' ? 24 : 30}
+                  tint={resolved === 'dark' ? 'dark' : 'light'}
+                  style={StyleSheet.absoluteFill}
+                />
+              ) : null}
               <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} />
             </Animated.View>
             <Pressable

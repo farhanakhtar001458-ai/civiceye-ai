@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
 import { spacing, useTheme } from '../src/theme';
-import { AnimatedButton, GlassCard, Screen, staggerDelay } from '../src/components';
+import { AnimatedButton, GlassCard, Screen, ScreenHeading, staggerDelay } from '../src/components';
 import { useMotionEnabled } from '../src/hooks/useMotion';
 import { useAuth } from '../src/stores/useAuth';
 import { apiFetch } from '../src/api/client';
@@ -63,10 +63,12 @@ export default function Notifications() {
     }
   };
 
+  const unreadCount = items.filter((item) => !item.read).length;
+
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-      <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined} style={styles.head}>
+      <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined} style={styles.backRow}>
         <AnimatedButton
           testID="notifications-back"
           label=""
@@ -76,8 +78,20 @@ export default function Notifications() {
           icon={<Ionicons name="arrow-back" size={22} color={colors.textPrimary} />}
           style={styles.backBtn}
         />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Notifications</Text>
-        {items.some((n) => !n.read) ? (
+      </Animated.View>
+      <ScreenHeading
+        eyebrow="YOUR INBOX"
+        title="Notifications"
+        description="Updates on your reports and the issues your community is tackling."
+      />
+      <View style={styles.inboxActions}>
+        <View style={[styles.unreadSummary, { backgroundColor: colors.accentSoft }]}>
+          <View style={[styles.unreadDot, { backgroundColor: unreadCount > 0 ? colors.accent : colors.textMuted }]} />
+          <Text style={[styles.unreadText, { color: colors.textSecondary }]}>
+            {unreadCount} unread
+          </Text>
+        </View>
+        {unreadCount > 0 ? (
           <AnimatedButton
             testID="notifications-read-all"
             label="Mark all read"
@@ -85,10 +99,8 @@ export default function Notifications() {
             onPress={() => void markAllRead()}
             textStyle={{ color: colors.accent, fontSize: 13 }}
           />
-        ) : (
-          <View style={styles.backBtn} />
-        )}
-      </Animated.View>
+        ) : null}
+      </View>
 
       {error === 'api-unconfigured' ? (
         <GlassCard style={styles.notice} enterDelay={-1}>
@@ -135,7 +147,14 @@ export default function Notifications() {
                   ]}
                 />
                 <View style={styles.itemText}>
-                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>{n.title}</Text>
+                  <View style={styles.itemTitleRow}>
+                    <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>{n.title}</Text>
+                    {!n.read ? (
+                      <View style={[styles.newBadge, { backgroundColor: colors.accentSoft }]}>
+                        <Text style={[styles.newBadgeText, { color: colors.accent }]}>NEW</Text>
+                      </View>
+                    ) : null}
+                  </View>
                   <Text style={[styles.itemBody, { color: colors.textSecondary }]}>{n.body}</Text>
                   <Text style={[styles.itemTime, { color: colors.textMuted }]}>
                     {new Date(n.created_at).toLocaleString()}
@@ -152,10 +171,13 @@ export default function Notifications() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: spacing.xxxl + 16 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
-  backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '800' },
+  scroll: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingBottom: 72 },
+  backRow: { height: 44, justifyContent: 'center', marginBottom: spacing.sm },
+  backBtn: { width: 44, height: 44, justifyContent: 'center' },
+  inboxActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: spacing.md },
+  unreadSummary: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 7 },
+  unreadDot: { width: 7, height: 7, borderRadius: 4 },
+  unreadText: { fontSize: 12, fontWeight: '700' },
   notice: { alignItems: 'center' },
   noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10, textAlign: 'center' },
   noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
@@ -163,8 +185,11 @@ const styles = StyleSheet.create({
   item: { marginBottom: 10 },
   itemRow: { flexDirection: 'row', gap: 12 },
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 6 },
-  itemText: { flex: 1 },
-  itemTitle: { fontSize: 15, fontWeight: '700' },
+  itemText: { flex: 1, minWidth: 0 },
+  itemTitleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
+  itemTitle: { flex: 1, fontSize: 15, fontWeight: '800' },
+  newBadge: { borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 },
+  newBadgeText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.7 },
   itemBody: { fontSize: 13, marginTop: 4, lineHeight: 19 },
   itemTime: { fontSize: 11, marginTop: 6 },
 });

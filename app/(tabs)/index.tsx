@@ -10,6 +10,7 @@ import {
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
 import { radius, spacing, useTheme } from '../../src/theme';
@@ -23,6 +24,7 @@ import {
   LiquidGlassHeader,
   LiquidGlassIconButton,
   LiquidGlassProgress,
+  ScreenHeading,
   LiquidGlassSurface,
   Screen,
   statusTone,
@@ -212,75 +214,102 @@ export default function Dashboard() {
           onNotifications={() => router.push('/notifications')}
         />
 
-        {/* Main report card — Liquid Glass, camera circle + Report/Gallery/Voice (spec §5). */}
+        {/* A clear, single-action entry point; quick actions keep the existing camera, gallery and voice flows. */}
         <Animated.View entering={motionEnabled ? FadeInDown.duration(340).delay(60) : undefined}>
           <GlassCard enterDelay={-1} style={styles.ctaCard} padded={false}>
-            <Pressable
-              testID="dashboard-quick-report"
-              onPress={() => router.push('/(tabs)/report')}
-              accessibilityRole="button"
-              accessibilityLabel="See a problem — create a report"
-              style={styles.ctaTop}
-            >
-              <LiquidGlassIconButton
-                onPress={() => router.push('/(tabs)/report')}
-                accessibilityLabel="Camera"
-                size={58}
-                style={styles.ctaCamera}
-              >
-                <Ionicons name="camera" size={26} color={colors.textPrimary} />
-              </LiquidGlassIconButton>
-              <View style={styles.ctaDivider} />
-              <View style={styles.ctaTextCol}>
-                <Text style={[styles.ctaTitle, { color: colors.textPrimary }]}>See a Problem?</Text>
-                <Text style={[styles.ctaBody, { color: colors.textSecondary }]}>
-                  Snap a photo and let AI build the report.
-                </Text>
+            <View style={styles.heroStage}>
+              <LinearGradient
+                colors={['#F2F8FF', '#E5F2FF', '#F2FAFF']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+                pointerEvents="none"
+              />
+              <View style={styles.heroTopline}>
+                <View style={[styles.heroDot, { backgroundColor: colors.accent }]} />
+                <Text style={[styles.heroKicker, { color: colors.accent }]}>CIVIC ACTION</Text>
+                <View style={styles.heroAiBadge}>
+                  <Ionicons name="sparkles" size={12} color={colors.secondary} />
+                  <Text style={[styles.heroAiText, { color: colors.secondary }]}>AI assisted</Text>
+                </View>
               </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-            </Pressable>
-
-            <View style={styles.ctaActions}>
-              <LiquidGlassButton
-                onPress={() => router.push('/(tabs)/report')}
-                accessibilityLabel="Report with camera"
-                style={styles.ctaAction}
-              >
-                <Ionicons name="camera-outline" size={17} color={colors.textPrimary} />
-                <Text style={[styles.ctaActionText, { color: colors.textPrimary }]}>Report</Text>
-              </LiquidGlassButton>
-              <LiquidGlassButton
-                testID="dashboard-gallery"
-                onPress={() => router.push('/(tabs)/report?source=gallery')}
-                accessibilityLabel="Report from gallery"
-                style={styles.ctaAction}
-              >
-                <Ionicons name="image-outline" size={17} color={colors.textPrimary} />
-                <Text style={[styles.ctaActionText, { color: colors.textPrimary }]}>Gallery</Text>
-              </LiquidGlassButton>
-              <LiquidGlassButton
-                testID="dashboard-voice"
-                onPress={showVoiceNotice}
-                accessibilityLabel="Voice reporting"
-                style={styles.ctaAction}
-              >
-                <Ionicons name="mic-outline" size={17} color={colors.textPrimary} />
-                <Text style={[styles.ctaActionText, { color: colors.textPrimary }]}>Voice</Text>
-              </LiquidGlassButton>
+              <View style={styles.ctaTop}>
+                <LiquidGlassIconButton
+                  onPress={() => router.push('/(tabs)/report')}
+                  accessibilityLabel="Camera — create a report"
+                  size={58}
+                  style={styles.ctaCamera}
+                >
+                  <Ionicons name="camera" size={24} color={colors.accent} />
+                </LiquidGlassIconButton>
+                <Pressable
+                  testID="dashboard-quick-report"
+                  onPress={() => router.push('/(tabs)/report')}
+                  accessibilityRole="button"
+                  accessibilityLabel="See a problem — create a report"
+                  style={styles.ctaTextAction}
+                >
+                  <View style={styles.ctaTextCol}>
+                    <Text style={[styles.ctaTitle, { color: colors.textPrimary }]}>See a problem?</Text>
+                    <Text style={[styles.ctaBody, { color: colors.textSecondary }]}>
+                      Capture it. We’ll help get it noticed.
+                    </Text>
+                  </View>
+                  <View style={[styles.ctaArrow, { backgroundColor: 'rgba(255,255,255,0.78)' }]}>
+                    <Ionicons name="arrow-forward" size={17} color={colors.accent} />
+                  </View>
+                </Pressable>
+              </View>
+              <View style={[styles.ctaDivider, { backgroundColor: 'rgba(23,104,200,0.12)' }]} />
+              <View style={styles.ctaActions}>
+                <LiquidGlassButton
+                  onPress={() => router.push('/(tabs)/report')}
+                  accessibilityLabel="Report with camera"
+                  style={styles.ctaAction}
+                >
+                  <Ionicons name="camera-outline" size={17} color={colors.textPrimary} />
+                  <Text style={[styles.ctaActionText, { color: colors.textPrimary }]}>Report</Text>
+                </LiquidGlassButton>
+                <LiquidGlassButton
+                  testID="dashboard-gallery"
+                  onPress={() => router.push('/(tabs)/report?source=gallery')}
+                  accessibilityLabel="Report from gallery"
+                  style={styles.ctaAction}
+                >
+                  <Ionicons name="image-outline" size={17} color={colors.textPrimary} />
+                  <Text style={[styles.ctaActionText, { color: colors.textPrimary }]}>Gallery</Text>
+                </LiquidGlassButton>
+                <LiquidGlassButton
+                  testID="dashboard-voice"
+                  onPress={showVoiceNotice}
+                  accessibilityLabel="Voice reporting"
+                  style={styles.ctaAction}
+                >
+                  <Ionicons name="mic-outline" size={17} color={colors.textPrimary} />
+                  <Text style={[styles.ctaActionText, { color: colors.textPrimary }]}>Voice</Text>
+                </LiquidGlassButton>
+              </View>
+              {voiceNotice ? (
+                <Text
+                  testID="dashboard-voice-notice"
+                  accessibilityRole="alert"
+                  style={[styles.voiceNotice, { color: colors.textSecondary }]}
+                >
+                  Voice reporting is coming soon — use Report or Gallery for now.
+                </Text>
+              ) : null}
             </View>
-            {voiceNotice ? (
-              <Text
-                testID="dashboard-voice-notice"
-                accessibilityRole="alert"
-                style={[styles.voiceNotice, { color: colors.textSecondary }]}
-              >
-                Voice reporting is coming soon — use Report or Gallery for now.
-              </Text>
-            ) : null}
           </GlassCard>
         </Animated.View>
 
-        {/* Stats — 2×2 glass grid with animated counting (spec §6). */}
+        <ScreenHeading
+          eyebrow="YOUR IMPACT"
+          title="Community impact"
+          description="A live view of the issues you’re helping move forward."
+          compact
+        />
+
+        {/* Live totals stay connected to the dashboard API. */}
         {error === 'api-unconfigured' ? (
           <GlassCard style={styles.notice} enterDelay={motionEnabled ? 160 : -1}>
             <Ionicons name="cloud-offline" size={30} color={colors.warning} />
@@ -345,8 +374,17 @@ export default function Dashboard() {
           </View>
         )}
 
-        {/* Contribution & rewards (spec §7): animated ring + rank + rewards. */}
+        {/* Contribution ladder remains derived from the live API point total. */}
         <GlassCard style={styles.section} enterDelay={motionEnabled ? 320 : -1}>
+          <View style={styles.contribHeading}>
+            <View>
+              <Text style={[styles.miniEyebrow, { color: colors.accent }]}>YOUR CONTRIBUTION</Text>
+              <Text style={[styles.contribTitle, { color: colors.textPrimary }]}>Every report moves things</Text>
+            </View>
+            <View style={[styles.rankIcon, { backgroundColor: colors.accentSoft }]}>
+              <Ionicons name="trophy" size={17} color={colors.accent} />
+            </View>
+          </View>
           <View style={styles.contribRow}>
             <LiquidGlassProgress progress={Math.min(1, points / 500)} size={72} enterDelay={400}>
               <Ionicons name="star" size={26} color={colors.accent} />
@@ -378,8 +416,13 @@ export default function Dashboard() {
         {/* Recent activity (spec §8): badge + time + press to details. */}
         <GlassCard style={styles.section} enterDelay={motionEnabled ? 400 : -1}>
           <View style={styles.sectionHead}>
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Activity</Text>
-            <Ionicons name="pulse" size={18} color={colors.textSecondary} />
+            <View>
+              <Text style={[styles.miniEyebrow, { color: colors.accent }]}>LATEST UPDATES</Text>
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent activity</Text>
+            </View>
+            <View style={[styles.sectionIcon, { backgroundColor: colors.accentSoft }]}>
+              <Ionicons name="pulse" size={17} color={colors.accent} />
+            </View>
           </View>
           {loading && recent.length === 0 ? (
             <View style={styles.skeletonCol}>
@@ -503,26 +546,48 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 40 },
-  ctaCard: { marginBottom: spacing.lg },
+  scroll: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 140 },
+  ctaCard: { marginBottom: spacing.xl },
+  heroStage: { overflow: 'hidden', position: 'relative' },
+  heroTopline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginHorizontal: 16,
+    marginTop: 16,
+  },
+  heroDot: { width: 7, height: 7, borderRadius: 4 },
+  heroKicker: { fontSize: 10, fontWeight: '800', letterSpacing: 1.2, flex: 1 },
+  heroAiBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(255,255,255,0.72)',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+  },
+  heroAiText: { fontSize: 11, fontWeight: '700' },
   ctaTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 13,
     paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 14,
+    paddingTop: 15,
+    paddingBottom: 17,
   },
   ctaCamera: { width: 58, height: 58 },
-  ctaDivider: { width: StyleSheet.hairlineWidth, height: 40, backgroundColor: 'rgba(23,23,23,0.14)' },
-  ctaTextCol: { flex: 1 },
-  ctaTitle: { fontSize: 19, fontWeight: '800', letterSpacing: -0.4 },
-  ctaBody: { fontSize: 13, marginTop: 3, lineHeight: 18 },
+  ctaTextAction: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58 },
+  ctaTextCol: { flex: 1, minWidth: 0 },
+  ctaTitle: { fontSize: 20, fontWeight: '800', letterSpacing: -0.55 },
+  ctaBody: { fontSize: 13, marginTop: 4, lineHeight: 18 },
+  ctaArrow: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  ctaDivider: { height: StyleSheet.hairlineWidth, marginHorizontal: 16 },
   ctaActions: {
     flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    gap: 9,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
   },
   // Tighter side padding: three nowrap kit buttons (icon+label) must fit
   // one row inside the card — default px-5 overflowed and clipped Voice.
@@ -550,7 +615,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
-  sectionTitle: { fontSize: 16, fontWeight: '700' },
+  sectionTitle: { fontSize: 17, fontWeight: '800', letterSpacing: -0.25, marginTop: 2 },
+  miniEyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
+  sectionIcon: { width: 34, height: 34, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  contribHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  contribTitle: { fontSize: 16, fontWeight: '700', marginTop: 4, letterSpacing: -0.2 },
+  rankIcon: { width: 34, height: 34, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   contribRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   contribPoints: { flex: 1 },
   pointsValue: { fontSize: 28, fontWeight: '800', letterSpacing: -0.6 },
