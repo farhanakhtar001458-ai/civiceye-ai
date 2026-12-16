@@ -326,14 +326,14 @@ function TimelineDot({ done, tone }: { done: boolean; tone: string }) {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '800' },
-  card: { marginBottom: spacing.md },
+  title: { fontSize: 23, fontWeight: '800', letterSpacing: -0.4 },
+  card: { marginBottom: spacing.lg },
   image: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.sm }, // concentric in card
   idRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   reportId: { fontSize: 13, fontWeight: '800', fontVariant: ['tabular-nums'], flex: 1 },
   pill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full },
   pillText: { fontSize: 11, fontWeight: '800' },
-  category: { fontSize: 21, fontWeight: '800', marginTop: 10 },
+  category: { fontSize: 23, fontWeight: '800', letterSpacing: -0.5, marginTop: 12 },
   metaRow: { flexDirection: 'row', gap: 12, marginTop: 14 },
   metaItem: { flex: 1 },
   metaLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 1 },
