@@ -252,8 +252,8 @@ export default function Register() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { alignItems: 'center', marginBottom: 26 },
-  title: { fontSize: 32, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center' },
+  header: { alignItems: 'center', marginBottom: 30 },
+  title: { fontSize: 34, fontWeight: '800', letterSpacing: -1, textAlign: 'center' },
   subtitle: { fontSize: 14.5, textAlign: 'center', marginTop: 8, maxWidth: 300, lineHeight: 21 },
   form: { width: '100%' },
   gap: { marginTop: 14 },
