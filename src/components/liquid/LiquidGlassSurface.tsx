@@ -46,8 +46,7 @@ export function LiquidGlassSurface({
   const { colors, resolved } = useTheme();
   const blur = intensity ?? levelBlur(level);
   const shadow = elevated || level >= 4 ? shadows.card : level >= 2 ? shadows.soft : undefined;
-  // Neumorphic edge lighting: bright top-left rim, dark bottom-right hairline.
-  const edge = resolved === 'dark' ? liquid.edge.dark : liquid.edge.light;
+  const layerStyle = [StyleSheet.absoluteFill, { borderRadius: radius }];
 
   return (
     <View
@@ -57,10 +56,7 @@ export function LiquidGlassSurface({
         {
           borderRadius: radius,
           backgroundColor: colors.glass,
-          borderTopColor: edge.top,
-          borderLeftColor: edge.left,
-          borderRightColor: edge.right,
-          borderBottomColor: edge.bottom,
+          borderColor: colors.glassBorder,
         },
         shadow,
         style,
@@ -68,33 +64,27 @@ export function LiquidGlassSurface({
     >
       {Platform.OS !== 'android' ? (
         <BlurView
-          intensity={resolved === 'dark' ? blur : blur + 8}
+          intensity={resolved === 'dark' ? blur : Math.min(28, blur + 4)}
           tint={resolved === 'dark' ? 'dark' : 'light'}
-          style={StyleSheet.absoluteFill}
+          style={layerStyle}
           pointerEvents="none"
-        />
-      ) : null}
-      {Platform.OS === 'android' ? (
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(244,249,255,0.58)' }]}
         />
       ) : null}
       {sheen ? (
         <LinearGradient
-          colors={[colors.glassHighlight, 'transparent']}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.6, y: 0.55 }}
-          style={StyleSheet.absoluteFill}
+          colors={['rgba(255,255,255,0.20)', 'transparent']}
+          start={{ x: 0.08, y: 0 }}
+          end={{ x: 0.62, y: 0.5 }}
+          style={layerStyle}
           pointerEvents="none"
         />
       ) : null}
       {reflection ? (
         <LinearGradient
-          colors={['transparent', 'rgba(255,255,255,0.28)']}
+          colors={['transparent', 'rgba(23,104,200,0.04)']}
           start={{ x: 0.5, y: 0.65 }}
           end={{ x: 0.5, y: 1 }}
-          style={StyleSheet.absoluteFill}
+          style={layerStyle}
           pointerEvents="none"
         />
       ) : null}
@@ -105,7 +95,8 @@ export function LiquidGlassSurface({
 
 const styles = StyleSheet.create({
   surface: {
-    borderWidth: StyleSheet.hairlineWidth * 2, // ~1px spec border
+    borderWidth: StyleSheet.hairlineWidth,
+    position: 'relative',
     overflow: 'hidden',
   },
 });

@@ -3,7 +3,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -23,6 +22,7 @@ import {
   ScanAnimation,
   Screen,
   ScreenHeading,
+  ScreenScrollView,
   SuccessAnimation,
   UploadProgress,
 } from '../../src/components';
@@ -191,8 +191,16 @@ export default function ReportIssue() {
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0}
+      >
+        <ScreenScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        >
           <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined}>
             <ScreenHeading
               eyebrow="COMMUNITY REPORT"
@@ -460,7 +468,7 @@ export default function ReportIssue() {
               )}
             </>
           )}
-        </ScrollView>
+        </ScreenScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -474,7 +482,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: 144,
   },
   stepper: {
     flexDirection: 'row',

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
 import { spacing, useTheme } from '../src/theme';
-import { AnimatedButton, GlassCard, Screen, ScreenHeading, staggerDelay } from '../src/components';
+import { AnimatedButton, GlassCard, Screen, ScreenHeading, ScreenScrollView, staggerDelay } from '../src/components';
 import { useMotionEnabled } from '../src/hooks/useMotion';
 import { useAuth } from '../src/stores/useAuth';
 import { apiFetch } from '../src/api/client';
@@ -67,7 +67,7 @@ export default function Notifications() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Animated.View entering={motionEnabled ? FadeInDown.duration(300) : undefined} style={styles.backRow}>
         <AnimatedButton
           testID="notifications-back"
@@ -165,13 +165,13 @@ export default function Notifications() {
           </Animated.View>
         ))
       )}
-      </ScrollView>
+      </ScreenScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingBottom: 72 },
+  scroll: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   backRow: { height: 44, justifyContent: 'center', marginBottom: spacing.sm },
   backBtn: { width: 44, height: 44, justifyContent: 'center' },
   inboxActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: spacing.md },

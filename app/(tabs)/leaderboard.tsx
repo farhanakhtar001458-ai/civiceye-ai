@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
 import { palette, radius, spacing, useTheme } from '../../src/theme';
-import { AnimatedButton, GlassCard, Screen, ScreenHeading, staggerDelay } from '../../src/components';
+import { AnimatedButton, GlassCard, Screen, ScreenHeading, ScreenScrollView, staggerDelay } from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
 import { apiFetch } from '../../src/api/client';
@@ -65,7 +65,7 @@ export default function Leaderboard() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <Animated.View entering={motionEnabled ? FadeInDown.duration(320) : undefined}>
         <ScreenHeading
           eyebrow="CIVIC CONTRIBUTIONS"
@@ -90,33 +90,31 @@ export default function Leaderboard() {
       </View>
 
       {error === 'api-unconfigured' ? (
-        <GlassCard style={styles.notice} enterDelay={-1}>
-          <Ionicons name="cloud-offline" size={30} color={colors.warning} />
-          <Text style={[styles.noticeTitle, { color: colors.textPrimary }]}>Backend not connected</Text>
-          <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>
-            Rankings are computed server-side from verified database values. Configure
-            the API to see them.
-          </Text>
-        </GlassCard>
+        <LeaderboardNotice icon="cloud-offline" title="Backend not connected">
+          Rankings are computed server-side from verified database values. Configure the API to see them.
+        </LeaderboardNotice>
       ) : error ? (
-        <GlassCard style={styles.notice} enterDelay={-1}>
-          <Ionicons name="alert-circle" size={30} color={colors.danger} />
-          <Text style={[styles.noticeTitle, { color: colors.textPrimary }]}>Couldn't load rankings</Text>
-          <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>{error}</Text>
-          <AnimatedButton label="Retry" variant="secondary" onPress={() => void load()} testID="leaderboard-retry" style={styles.retryBtn} />
-        </GlassCard>
+        <LeaderboardNotice
+          icon="alert-circle"
+          title="Couldn't load rankings"
+          action={
+            <AnimatedButton
+              label="Retry"
+              variant="secondary"
+              onPress={() => void load()}
+              testID="leaderboard-retry"
+              style={styles.retryBtn}
+            />
+          }
+        >
+          {error}
+        </LeaderboardNotice>
       ) : loading ? (
-        <GlassCard style={styles.notice} enterDelay={-1}>
-          <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>Loading rankings…</Text>
-        </GlassCard>
+        <LeaderboardNotice loading>Loading rankings…</LeaderboardNotice>
       ) : entries.length === 0 ? (
-        <GlassCard style={styles.notice} enterDelay={-1}>
-          <Ionicons name="people" size={30} color={colors.textMuted} />
-          <Text style={[styles.noticeTitle, { color: colors.textPrimary }]}>No rankings yet</Text>
-          <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>
-            Be the first to earn contribution points with an accepted report.
-          </Text>
-        </GlassCard>
+        <LeaderboardNotice icon="people" title="No rankings yet">
+          Be the first to earn contribution points with an accepted report.
+        </LeaderboardNotice>
       ) : (
         <>
           {leader ? (
@@ -202,22 +200,57 @@ export default function Leaderboard() {
           ))}
         </>
       )}
-      </ScrollView>
+      </ScreenScrollView>
     </Screen>
   );
 }
 
+function LeaderboardNotice({
+  icon,
+  title,
+  loading = false,
+  action,
+  children,
+}: {
+  icon?: keyof typeof Ionicons.glyphMap;
+  title?: string;
+  loading?: boolean;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const { colors } = useTheme();
+  const iconColor = icon === 'alert-circle' ? colors.danger : icon === 'cloud-offline' ? colors.warning : colors.textMuted;
+
+  return (
+    <GlassCard style={styles.notice} enterDelay={-1}>
+      <View style={styles.noticeContent}>
+        {loading ? <ActivityIndicator size="small" color={colors.accent} /> : null}
+        {icon ? <Ionicons name={icon} size={30} color={iconColor} /> : null}
+        {title ? (
+          <Text accessibilityRole="header" style={[styles.noticeTitle, { color: colors.textPrimary }]}>
+            {title}
+          </Text>
+        ) : null}
+        <Text style={[styles.noticeBody, { color: colors.textSecondary }]}>{children}</Text>
+        {action ? <View style={styles.noticeAction}>{action}</View> : null}
+      </View>
+    </GlassCard>
+  );
+}
+
 const styles = StyleSheet.create({
-  scroll: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingBottom: 140 },
+  scroll: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   head: { marginBottom: spacing.lg },
   title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
   subtitle: { fontSize: 13, marginTop: 6, lineHeight: 19 },
   scopeRow: { flexDirection: 'row', gap: 8, marginBottom: spacing.lg, padding: 5, borderRadius: radius.full, borderWidth: StyleSheet.hairlineWidth },
   scopeBtn: { flex: 1, minHeight: 44 },
-  notice: { alignItems: 'center' },
-  noticeTitle: { fontSize: 16, fontWeight: '700', marginTop: 10 },
-  noticeBody: { fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
-  retryBtn: { marginTop: 14, minWidth: 140 },
+  notice: { width: '100%' },
+  noticeContent: { width: '100%', alignItems: 'center', justifyContent: 'center' },
+  noticeTitle: { width: '100%', fontSize: 16, lineHeight: 22, fontWeight: '700', textAlign: 'center', marginTop: 10 },
+  noticeBody: { width: '100%', maxWidth: 480, alignSelf: 'center', fontSize: 13, textAlign: 'center', marginTop: 7, lineHeight: 20 },
+  noticeAction: { width: '100%', alignItems: 'center', marginTop: 14 },
+  retryBtn: { minWidth: 140 },
   leaderCard: { marginBottom: spacing.lg, overflow: 'hidden' },
   leaderTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   leaderMedal: { width: 42, height: 42, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
@@ -13,6 +13,7 @@ import {
   GlassSkeleton,
   Screen,
   ScreenHeading,
+  ScreenScrollView,
 } from '../../src/components';
 import { useMotionEnabled } from '../../src/hooks/useMotion';
 import { useAuth } from '../../src/stores/useAuth';
@@ -78,7 +79,7 @@ export default function Profile() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <ScreenHeading
         eyebrow="ACCOUNT"
         title="Your profile"
@@ -181,7 +182,7 @@ export default function Profile() {
 
       <Text style={[styles.version, { color: colors.textMuted }]}>CivicEye AI · v1.0.0</Text>
 
-      </ScrollView>
+      </ScreenScrollView>
 
       <GlassModal visible={confirmLogout} onClose={() => setConfirmLogout(false)} placement="center" testID="logout-modal">
         <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Sign out?</Text>
@@ -281,7 +282,7 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: '800' },
   statLabel: { fontSize: 11, fontWeight: '600', marginTop: 2 },
   divider: { width: StyleSheet.hairlineWidth, height: 34 },
-  scroll: { width: '100%', maxWidth: 680, alignSelf: 'center', paddingBottom: 140 },
+  scroll: { width: '100%', maxWidth: 680, alignSelf: 'center' },
   section: { marginTop: spacing.lg },
   sectionHead: {
     flexDirection: 'row',
