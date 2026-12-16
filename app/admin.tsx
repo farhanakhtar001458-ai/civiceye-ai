@@ -449,9 +449,9 @@ function ReportCard({
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
   backBtn: { width: 44, height: 44, borderRadius: 22 },
-  title: { flex: 1, fontSize: 22, fontWeight: '800' },
+  title: { flex: 1, fontSize: 25, fontWeight: '800', letterSpacing: -0.5 },
   scroll: { flex: 1 },
-  scrollContent: { paddingBottom: spacing.xl, gap: spacing.md },
+  scrollContent: { paddingBottom: spacing.xxl, gap: spacing.lg },
   notice: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
   noticeTitle: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
   noticeBody: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(148,163,184,0.4)',
   },
   count: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
-  card: { gap: spacing.sm },
+  card: { gap: spacing.md },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   statusChip: {
     flexDirection: 'row',
