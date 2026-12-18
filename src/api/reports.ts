@@ -126,7 +126,7 @@ export async function submitReport({
 
     xhr.open('POST', url, true);
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-    xhr.timeout = 60_000;
+    xhr.timeout = 180_000; // Allow Render cold starts + image processing + Gemini analysis.
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && onProgress) {
@@ -160,7 +160,7 @@ export async function submitReport({
     };
 
     xhr.onerror = () => fail('Network error during upload. Check your connection and retry.', true);
-    xhr.ontimeout = () => fail('Upload timed out. Retry when your connection is stable.', true);
+    xhr.ontimeout = () => fail('Submission is taking longer than expected. Keep the app open and retry; your report is not marked successful until the server confirms it.', true);
     xhr.onabort = () => reject(new Error('Upload cancelled.'));
 
     if (signal) {
