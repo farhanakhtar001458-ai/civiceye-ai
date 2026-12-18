@@ -7,7 +7,6 @@ import Animated, {
   withDelay,
   withTiming,
   cancelAnimation,
-  type SharedValue,
 } from 'react-native-reanimated';
 
 import { useTheme } from '../../theme';

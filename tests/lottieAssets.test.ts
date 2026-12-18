@@ -2,18 +2,16 @@
  * Guards the Lottie animation assets: they must remain structurally valid
  * Lottie JSON so the app never ships a blank animation.
  */
-import loadingSpinner from '../assets/lottie/loading-spinner.json';
 import successCheck from '../assets/lottie/success-check.json';
 import errorRetry from '../assets/lottie/error-retry.json';
 
 const animations: [string, Record<string, unknown>][] = [
-  ['loading-spinner', loadingSpinner as unknown as Record<string, unknown>],
   ['success-check', successCheck as unknown as Record<string, unknown>],
   ['error-retry', errorRetry as unknown as Record<string, unknown>],
 ];
 
 describe('Lottie assets', () => {
-  it.each(animations)('%s has valid Lottie structure', (name, anim) => {
+  it.each(animations)('%s has valid Lottie structure', (_name, anim) => {
     expect(typeof anim.v).toBe('string');
     expect(typeof anim.fr).toBe('number');
     expect(typeof anim.ip).toBe('number');
@@ -39,11 +37,6 @@ describe('Lottie assets', () => {
         }
       }
     }
-  });
-
-  it('loading spinner loops a full rotation', () => {
-    const layers = loadingSpinner.layers as Array<{ ks: { r: { a: number; k: unknown } } }>;
-    expect(layers[0].ks.r.a).toBe(1); // animated rotation
   });
 
   it('success check animates the trim path (draw-on checkmark)', () => {

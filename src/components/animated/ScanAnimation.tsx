@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -64,17 +64,17 @@ export function ScanAnimation({ active = true, style, testID }: ScanAnimationPro
     opacity: glow.value,
   }));
 
-  const bracketStyle = (corner: 'tl' | 'tr' | 'bl' | 'br') =>
+  const bracketStyle = () =>
     useAnimatedStyle(() => ({
       borderColor: shouldRun
         ? `rgba(103, 232, 249, ${0.35 + glow.value * 0.5})`
         : colors.secondary + '66',
     }));
 
-  const tl = bracketStyle('tl');
-  const tr = bracketStyle('tr');
-  const bl = bracketStyle('bl');
-  const br = bracketStyle('br');
+  const tl = bracketStyle();
+  const tr = bracketStyle();
+  const bl = bracketStyle();
+  const br = bracketStyle();
 
   return (
     <View

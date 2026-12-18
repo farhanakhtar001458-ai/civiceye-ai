@@ -23,7 +23,7 @@ cd server
 npm install
 cp ../.env.example .env   # fill in SUPABASE_* + GEMINI_* values
 npm run dev               # http://localhost:3000
-npm test                  # 43 unit tests
+npm test                  # 61 unit tests
 ```
 Render deployment: Web Service → build `cd server && npm install && npm run build`,
 start `npm start`, env vars as in `.env.example`, health check `/healthz`.

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, UrlTile, PROVIDER_DEFAULT } from '../../src/lib/maps';
 import { TILE_URL_TEMPLATE, TILE_ATTRIBUTION } from '../../src/lib/mapTiles';

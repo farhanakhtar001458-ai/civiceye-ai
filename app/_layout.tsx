@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -7,9 +7,6 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import { ThemeProvider, useTheme, darkColors, lightColors } from '../src/theme';
 import { screenTransition } from '../src/components';
-// Liquid Glass kit stylesheet (web) — native resolves the no-op stub.
-import '../src/styles/kit-css';
-
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function RootStack() {

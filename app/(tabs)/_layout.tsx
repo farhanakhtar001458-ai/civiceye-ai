@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Tabs } from 'expo-router/tabs';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

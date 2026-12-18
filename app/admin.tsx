@@ -10,7 +10,7 @@
  * - Touch targets from buttonSizes (md 48 ≥ 44pt HIG / 48dp Material);
  *   palette from tokens (accentFill #2563EB 5.17:1, dangerFill 4.83:1).
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
