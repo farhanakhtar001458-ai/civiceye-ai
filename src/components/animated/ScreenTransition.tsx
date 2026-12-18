@@ -1,10 +1,9 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   FadeIn,
   FadeInDown,
-  FadeInRight,
   FadeOut,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,18 +18,14 @@ import { useMotionEnabled } from '../../hooks/useMotion';
 export function Screen({
   children,
   style,
-  scroll = false,
   enterDelay = 0,
   padded = true,
 }: {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
-  /** Reserved for future ScrollView integration — kept for API stability. */
-  scroll?: boolean;
   enterDelay?: number;
   padded?: boolean;
 }) {
-  void scroll;
   const { colors } = useTheme();
   const motionEnabled = useMotionEnabled();
   const insets = useSafeAreaInsets();
@@ -63,16 +58,6 @@ export function Screen({
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
-      {children}
-    </Animated.View>
-  );
-}
-
-/** Card entrance: horizontal slide — used in lists/details. */
-export function EnterRight({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-  const motionEnabled = useMotionEnabled();
-  return (
-    <Animated.View entering={motionEnabled ? FadeInRight.duration(300).delay(delay) : FadeIn.duration(1)}>
       {children}
     </Animated.View>
   );
